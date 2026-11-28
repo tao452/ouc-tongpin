@@ -1,7 +1,12 @@
 openapi: 3.1.0
 # ============================================================
-# OUC同频 · 接口契约 v0.1（草案）
-# 状态：草案，待 M5（后端主责）评审定稿
+# OUC同频 · 接口契约 v0.1
+# 状态：v0.1 已定稿（2026-11-15，M1 代做；原主责 M5）
+#       定稿 = 字段与错误码冻结，**不等于全部实装**：
+#       8 个 path 中 6 个已实装；POST /api/auth/student-verify 与
+#       PUT /api/user/profile 仍实测 404；11/16 #85 合入后已接入签名 JWT
+#       与服务端归属校验，但真实微信平台验证 / 业务验收仍未完成。
+#       逐条实装状态见 docs/api/接口契约与实装状态-v0.1.md。
 # 说明：本文件是仓库内唯一事实源；Apifox 导入此文件做协作界面，双向同步。
 #      改接口先改这里 → 发 PR（M5 + 调用方批准）→ 再改实现。
 #      契约未合并前，前端按本文件生成 Mock，不等后端。
@@ -11,7 +16,8 @@ info:
   title: OUC同频 API
   version: 0.1.0
   description: >
-    校园搭子匹配与情绪安全社交平台。
+    校园搭子匹配与情绪安全社交平台。接口契约 v0.1 于 2026-11-15 定稿（M1 代做），
+    字段与错误码冻结；实装状态、已知差异与数据表映射见 docs/api/接口契约与实装状态-v0.1.md。
     实现要点（方案已定）：打卡幂等；树洞 24h 焚毁仅留哈希；匿名 ID 脱敏；学号认证抽象为 AuthProvider。
 servers:
   - url: http://localhost:8080
@@ -307,6 +313,42 @@ paths:
           description: >
             内容安全服务不可用，未发布且未落库；审核失败不得静默放行，可稍后重试。
 
+  /api/match/needs/square:
+    post:
+      tags: [match]
+      summary: 搭子广场列表（US-11）
+      description: >
+        游标分页：按自增 id 倒序，首次 cursorId=0，后续用上一页最后一条的 id 作游标；
+        返回条数不足 size 即为末页。关键词、分类、时间、标签筛选与排序在端侧对当前页生效。
+        title/category/time/peopleCount 由既有列派生，不是独立数据库字段。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cursorId: { type: integer, minimum: 0, default: 0 }
+                myLongitude: { type: number, nullable: true }
+                myLatitude: { type: number, nullable: true }
+                radius: { type: integer, minimum: 1, maximum: 50000, default: 5000, description: 单位米 }
+                size: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        '200':
+          description: 广场当前游标页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/SquareItem' }
+        '400':
+          description: 参数越界（cursorId 为负、size 不在 1..50、radius 不在 1..50000）
+
   # ---------------- 内容风控 US-24 ----------------
   /api/moderation/check:
     post:
@@ -342,7 +384,7 @@ paths:
                         word: { type: string }
                         level: { type: string, enum: [LOW, MEDIUM, HIGH] }
 
-      # 16 KiB 请求限制由网关执行；服务限制 text 字符数。
+        # 16 KiB 请求限制由网关执行；服务限制 text 字符数。
         '422':
           description: 参数无效（不回显输入）
         '413':
@@ -370,7 +412,96 @@ paths:
         '200':
           description: 更新成功
 
-  # ---------------- 内部评分 US-12（W6草案，M1/M5待审核） ----------------
+  # ---------------- 组队空间 US-17 + 画像聚合 US-04（W6 新增） ----------------
+  /api/teams:
+    post:
+      tags: [team]
+      summary: 创建组队（US-17）
+      description: 创建即成为组长并生成 8 位邀请码，7 天有效；一人同一时间只能在一个组队。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 32 }
+                notice: { type: string, maxLength: 200 }
+      responses:
+        '201':
+          description: 创建成功，返回组队信息（含邀请码与过期时间）
+        '409': { description: 已在一个组队中 }
+    get:
+      tags: [team]
+      summary: 我的组队空间
+      responses:
+        '200':
+          description: inTeam=false 表示未加入任何组队（兜底，不报错）
+  /api/teams/join:
+    post:
+      tags: [team]
+      summary: 凭邀请码加入组队
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [inviteCode]
+              properties:
+                inviteCode: { type: string }
+      responses:
+        '200': { description: 加入成功，返回组队信息 }
+        '400': { description: 邀请码无效或已过期（含已撤销） }
+        '409': { description: 已在一个组队中，或组队人数已满 }
+  /api/teams/mine/notice:
+    put:
+      tags: [team]
+      summary: 更新组队公告（仅组长）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notice: { type: string, maxLength: 200 }
+      responses:
+        '200': { description: 更新成功 }
+        '403': { description: 非组长 }
+  /api/teams/mine/invite:
+    delete:
+      tags: [team]
+      summary: 撤销邀请码（仅组长）
+      description: 撤销后旧邀请码立刻失效；需要再次邀请须（后续版本）重新生成。
+      responses:
+        '200': { description: 已撤销，inviteCode/inviteExpiresAt 返回 null }
+        '403': { description: 非组长 }
+  /api/teams/mine/members/me:
+    delete:
+      tags: [team]
+      summary: 退出组队
+      description: 组长退出时自动转让给最早加入的成员；最后一人退出则解散。
+      responses:
+        '200': { description: 已退出 }
+        '404': { description: 未加入任何组队 }
+  /api/user/profile/weekly:
+    get:
+      tags: [user]
+      summary: 画像周聚合（US-04）
+      description: 按自然周（周一起始）聚合打卡数据；Redis 缓存 10 分钟，打卡后主动失效。本周无数据时各项为 0/空集合兜底。
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema: { type: string, format: date }
+          description: 定位目标周的任意一天，默认本周
+      responses:
+        '200':
+          description: 周画像；字段见 WeeklyProfile schema
+
+  # 内部同频评分契约，保留与最新资料和组队接口并存。
   /score:
     post:
       tags: [match]
@@ -408,6 +539,7 @@ paths:
         '503':
           description: 计算预算耗尽；不返回部分排序
 
+
 components:
   securitySchemes:
     bearerAuth:
@@ -418,6 +550,23 @@ components:
         校验签名、有效期、issuer/audience 及账号状态。缺失或无效凭证返回 401，
         无权限返回 403；角色不从客户端提交或任意 JWT role 声明授予。
   schemas:
+    SquareItem:
+      type: object
+      description: 广场列表项；字段来自 buddy_demand 既有列或其派生值
+      properties:
+        id: { type: string }
+        title: { type: string, description: 由 scene 派生 }
+        description: { type: string, description: 由 remark 派生 }
+        category: { type: string, enum: [学习交流, 生活兴趣, 其他] }
+        scene: { type: string }
+        time: { type: string, description: event_time 格式化文本，或「时间待定」 }
+        location: { type: string, description: location_address，或「地点待定」 }
+        distance: { type: number, nullable: true, description: 单位 km；未传坐标时为 null }
+        tags: { type: array, items: { type: string } }
+        peopleCount: { type: integer, description: 表内无参与人数字段，恒为 1 }
+        publishTime: { type: string, nullable: true }
+        publishText: { type: string }
+        status: { type: string, example: OPEN }
     Checkin:
       type: object
       properties:
@@ -444,6 +593,45 @@ components:
           format: date-time
           description: 24h 后焚毁；到期列表与详情均不可见，库里仅留内容哈希
         hugCount: { type: integer, description: 抱抱数，每人每帖每日限 1 次（Redis SETNX + 24h） }
+    TeamResponse:
+      type: object
+      properties:
+        inTeam: { type: boolean }
+        id: { type: string }
+        name: { type: string }
+        notice: { type: string, nullable: true }
+        isOwner: { type: boolean, nullable: true }
+        inviteCode: { type: string, nullable: true, description: 撤销后为 null }
+        inviteExpiresAt: { type: string, format: date-time, nullable: true }
+        members:
+          type: array
+          items:
+            type: object
+            properties:
+              userId: { type: string }
+              nickname: { type: string }
+              role: { type: string, enum: [OWNER, MEMBER] }
+              joinedAt: { type: string, format: date-time }
+    WeeklyProfile:
+      type: object
+      properties:
+        weekStart: { type: string, format: date }
+        weekEnd: { type: string, format: date }
+        daysCheckedIn: { type: integer }
+        totalCheckins: { type: integer }
+        avgIntensity: { type: number }
+        streakDays: { type: integer }
+        emotionCounts:
+          type: object
+          additionalProperties: { type: integer }
+        trend:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string, format: date }
+              emotion: { type: string }
+              intensity: { type: integer }
 
     MatchCandidate:
       additionalProperties: false
