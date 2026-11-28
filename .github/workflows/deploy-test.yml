@@ -12,6 +12,8 @@ jobs:
     name: Deploy and verify temporary test environment
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: ouc-us12-ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - name: Generate isolated credentials
@@ -44,6 +46,10 @@ jobs:
           python services/algo/scripts/evaluate_dataset.py docs/qa/data/w2-moderation-regression.jsonl --base-url http://127.0.0.1:8080 --min-benign 200 --min-blocked 100 --output qa-private/w2-moderation-http.json
           python scripts/qa/verify_treehole_moderation.py --output qa-private/w2-treehole-http.json
           docker compose --env-file .env -f infra/docker-compose.yml images --format json > qa-private/w2-images.json
+      - name: 验证W5特征导出和5000条MySQL往返
+        run: |
+          python services/algo/scripts/build_match_features.py --output qa-private/us12-w5-features-sql.jsonl
+          python scripts/qa/verify_match_feature_store.py --features qa-private/us12-w5-features-sql.jsonl --project "$COMPOSE_PROJECT_NAME" --output qa-private/us12-w5-feature-sql.json
       - name: Execute existing API and high-priority catalogue regression
         run: python scripts/qa/run_existing_api_regression.py --output qa-private/existing-api-regression.json
       - name: Execute 30 W3 login, check-in and treehole API cases
@@ -73,6 +79,9 @@ jobs:
             qa-private/mysql-initialization.json
             qa-private/us12-score-http.json
             qa-private/us12-match-http.json
+            qa-private/us12-w5-features-sql.jsonl
+            qa-private/us12-w5-features-sql.manifest.json
+            qa-private/us12-w5-feature-sql.json
           if-no-files-found: warn
       - name: Upload Java scoring interop separately
         if: always()

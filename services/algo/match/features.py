@@ -59,7 +59,7 @@ def features(left: Profile, right: Profile, scale_m=5000.0):
     meters = distance_m(left.location, right.location) if has_distance else None
     return {
         "emotion_similarity": similarity,
-        # Mathematical dissimilarity only; business "comfort/complement" semantics await M1.
+        # 按M1确认口径仅表示数学差异，不表示业务互补，也不参与评分。
         "emotion_complement": 1 - similarity if has_emotion else 0.0,
         "interest_jaccard": interest_jaccard(left.interests, right.interests),
         "time_jaccard": time_jaccard(left.availability, right.availability),

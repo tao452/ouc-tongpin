@@ -23,7 +23,7 @@ class Location(StrictModel):
 
 
 class TimeSlot(StrictModel):
-    # JSON RFC3339 strings are accepted; naive dates have no shared comparison meaning.
+    # 接收带时区的RFC3339字符串，不接受无法比较绝对时刻的无时区日期。
     model_config = ConfigDict(extra="forbid", frozen=True)
     start: Timestamp
     end: Timestamp
@@ -110,7 +110,8 @@ class ScoreConfig(StrictModel):
 
 class FeatureValues(StrictModel):
     emotion_similarity: UnitFloat
-    emotion_complement: UnitFloat
+    emotion_complement: Annotated[float, Field(
+        ge=0, le=1, allow_inf_nan=False, description="数学差异，非业务互补；不参与评分")]
     interest_jaccard: UnitFloat
     time_jaccard: UnitFloat
     distance_decay: UnitFloat

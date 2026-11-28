@@ -1,9 +1,10 @@
-"""Compare US-12 and pure-tag rankings on the sealed synthetic fixture."""
+"""在封存模拟数据上复现四维与纯标签基线，保留相对比较及业务验收边界。"""
 
 import argparse
 import gzip
 import hashlib
 import json
+import math
 import platform
 import subprocess
 import sys
@@ -26,9 +27,17 @@ from match.metrics import ndcg  # noqa: E402
 from match.models import ScoreRequest  # noqa: E402
 from match.scorer import Scorer  # noqa: E402
 
+REFERENCE_METRIC_ATOL = 1e-12
+
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def reference_agrees(actual, expected):
+    """仅按绝对容差校核参考公式，不把模拟NDCG数值作为业务验收门槛。"""
+    return (math.isfinite(actual) and math.isfinite(expected)
+            and math.isclose(actual, expected, rel_tol=0.0, abs_tol=REFERENCE_METRIC_ATOL))
 
 
 def load(dataset, manifest_path):
@@ -39,7 +48,14 @@ def load(dataset, manifest_path):
     if hashlib.sha256(raw).hexdigest() != manifest["raw_sha256"]:
         raise ValueError("Synthetic raw dataset hash changed")
     for name, digest in manifest["feature_code_sha256"].items():
-        if sha(ROOT / name) != digest:
+        source = (ROOT / name).resolve()
+        if not source.is_relative_to(ROOT):
+            raise ValueError("Feature source path escapes repository")
+        if manifest.get("code_hash_policy") == "git_lf":
+            actual = hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        else:
+            actual = sha(source)
+        if actual != digest:
             raise ValueError("Frozen feature/schema changed; create another experiment version")
     protocol = ROOT / "docs/algorithms/US12-W5W6-特征与评估方案.md"
     if sha(protocol) != manifest["protocol_sha256"]:
@@ -104,7 +120,7 @@ def evaluate(dataset, manifest_path, output, base_url=None):
         weighted_ndcg, baseline_ndcg = ndcg(labels, predicted), ndcg(labels, baseline)
         for scores, actual in [(predicted, weighted_ndcg), (baseline, baseline_ndcg)]:
             expected = float(ndcg_score(np.array([labels]), np.array([scores]), k=10))
-            if abs(actual - expected) > 1e-12:
+            if not reference_agrees(actual, expected):
                 raise ValueError("NDCG disagrees with pinned scikit-learn reference")
         queries.append(dict(query_id=qid, split=first["split"], cohort=first["cohort"],
             candidates=len(candidates), zero_gain_query=not any(labels),
@@ -131,10 +147,15 @@ def evaluate(dataset, manifest_path, output, base_url=None):
         label_counts=dict(Counter(row["relevance"] for row in rows)),
         p95_ms=float(np.percentile(timings, 95)), max_ms=max(timings),
         reference_metric_crosschecks=len(queries) * 2,
+        reference_metric_absolute_tolerance=REFERENCE_METRIC_ATOL,
+        business_metric_threshold=None,
         dependency_versions=dict(python=platform.python_version(), numpy=np.__version__,
                                   pandas=pd.__version__, sklearn=sklearn.__version__),
         semantic_scope="Synthetic threshold labels; no independent human match-quality acceptance",
-        business_acceptance=False, m1_metric_review="PENDING", m3_reproduction="PENDING")
+        business_acceptance=False, m1_metric_review="PENDING_REAL_LABELS_AND_THRESHOLD",
+        m1_comparison_scope_review="CONFIRMED",
+        m1_confirmation="https://github.com/tao452/ouc-tongpin/pull/97#issuecomment-7154213548",
+        comparison_conclusion="相对基线提升，非业务验收结论", m3_reproduction="PENDING")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
@@ -145,7 +166,7 @@ def main():
     data = ROOT / "docs/algorithms/data"
     parser.add_argument("--dataset", type=Path, default=data / "us12-synthetic.v1.jsonl.gz")
     parser.add_argument("--manifest", type=Path,
-                        default=data / "us12-synthetic.v1.validation-v1_1.manifest.json")
+                        default=data / "us12-synthetic.v1.validation-v1_2.manifest.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--base-url")
     args = parser.parse_args()
