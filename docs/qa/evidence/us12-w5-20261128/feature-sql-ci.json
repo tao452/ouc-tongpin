@@ -1,0 +1,38 @@
+{
+  "executed_at_utc": "2026-11-28T15:29:42.697050+00:00",
+  "project": "ouc-us12-ci-46159888828-1",
+  "actual_rows": 5000,
+  "query_groups": 100,
+  "round_trip_rows": 5000,
+  "row_count_after_rejected_writes": 5000,
+  "checks": {
+    "duplicate": {
+      "status": "PASS",
+      "mysql_error": 1062
+    },
+    "feature_range": {
+      "status": "PASS",
+      "mysql_error": 3819
+    },
+    "negative_distance": {
+      "status": "PASS",
+      "mysql_error": 3819
+    },
+    "availability_boolean": {
+      "status": "PASS",
+      "mysql_error": 3819
+    },
+    "public_reader_denied": {
+      "status": "PASS",
+      "mysql_error": 1142
+    }
+  },
+  "feature_artifact_sha256": "f564557b8cca5d14797f4b4c4ed997a2e87d6f215b8d118c9861171d73cd938b",
+  "source_dataset_sha256": "93c8760ac25c74fd5a0c3442dbae6b186ee5e0e9edd3c5f7d24ff01d59f0e1df",
+  "feature_definition_sha256": "fbce719f2d163b4e1ab67269ef5895dc2042c965b4ac5449b3a028226c78038c",
+  "ddl_sha256": "13fb6fd8906ae88e04bc5818074e3fae8e38cf90276f20c5fa7c3212483b2afb",
+  "sql_value_comparison_tolerance": 1e-12,
+  "raw_profile_columns": false,
+  "business_acceptance": false,
+  "schema_status": "仅隔离库验证草案，正式迁移及权限待M5审核"
+}

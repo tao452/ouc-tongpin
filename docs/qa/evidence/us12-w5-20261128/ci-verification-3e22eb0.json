@@ -1,0 +1,51 @@
+{
+  "pr_head": "3e22eb0e87fc240693b83fc7e80e98cb4f6b2d7e",
+  "tested_merge_commit": "0b920559de929152ab2640b9b5054e93e4b2fc42",
+  "tested_tree": "b96ea24de7a54e3c75781cd59d349221054da728",
+  "runs": [
+    {
+      "name": "CI",
+      "id": 46159888828,
+      "conclusion": "success",
+      "url": "https://github.com/tao452/ouc-tongpin/actions/runs/46159888828"
+    },
+    {
+      "name": "Release candidate",
+      "id": 46159888801,
+      "conclusion": "success",
+      "url": "https://github.com/tao452/ouc-tongpin/actions/runs/46159888801"
+    }
+  ],
+  "linux_python": {
+    "passed": 337,
+    "failed": 0,
+    "skipped": 0,
+    "coverage_percent": 98.39
+  },
+  "java": {
+    "tests": 182,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "java_docker_interop": {
+    "passed": 1,
+    "failed": 0
+  },
+  "score_http": {
+    "passed": 17,
+    "failed": 0
+  },
+  "feature_sql": {
+    "rows": 5000,
+    "round_trip_rows": 5000,
+    "constraint_and_access_checks": 5
+  },
+  "function_and_http_evaluation_rows": 5000,
+  "reference_metric_crosschecks_per_mode": 200,
+  "historical_and_http_metric_max_absolute_difference": 2.220446049250313e-16,
+  "m1_review_scope": "R02终态；R03初版、R04演示基线、R05比较口径、R06划分已确认",
+  "m5_mapping_and_integration": "PENDING",
+  "m3_independent_reproduction": "PENDING",
+  "business_acceptance": false
+}
