@@ -1,0 +1,18 @@
+{
+  "feature_version": "features-v0.1-proposed",
+  "definition_revision": "w5-dictionary-v1",
+  "emotion_vector_order": ["HAPPY", "DOWN", "CALM", "ANXIOUS", "LONELY", "IRRITABLE"],
+  "upstream_profile_mapping_status": "PENDING_M5",
+  "features": {
+    "emotion_similarity": {"range": [0, 1], "definition": "六维非负向量的余弦相似度", "missing": 0, "participates_in_score": true},
+    "emotion_complement": {"range": [0, 1], "definition": "有效向量时为1减相似度；数学差异，非业务互补", "missing": 0, "participates_in_score": false, "m1_confirmation": "https://github.com/tao452/ouc-tongpin/pull/97#issuecomment-7154213548"},
+    "interest_jaccard": {"range": [0, 1], "definition": "NFKC、去首尾空白、小写及去重后计算兴趣交并比", "missing": 0, "participates_in_score": true},
+    "time_jaccard": {"range": [0, 1], "definition": "时区转换为UTC，合并各侧重叠时间段，再计算交并时长比", "missing": 0, "participates_in_score": true},
+    "distance_decay": {"range": [0, 1], "definition": "exp(-distance_m/distance_scale_m)，5km为演示基线", "missing": 0, "participates_in_score": true},
+    "distance_m": {"minimum": 0, "definition": "Haversine球面距离，单位为米", "missing": null, "participates_in_score": false},
+    "available": {"definition": "emotion/interests/time/distance四个布尔值，标记两侧输入可用性", "participates_in_score": false}
+  },
+  "distance_scale_m": 5000.0,
+  "status": "计算定义已记录；真实画像来源、授权及正式距离尺度待审核",
+  "business_acceptance": false
+}

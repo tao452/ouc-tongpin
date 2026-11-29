@@ -1,0 +1,33 @@
+{
+  "executed_at_utc": "2026-11-28T15:23:07.786266+00:00",
+  "pipeline": "w5-features-v1",
+  "rows": 5000,
+  "queries": 100,
+  "split_rows": {
+    "test": 1000,
+    "train": 3000,
+    "development": 1000
+  },
+  "unavailable_feature_rows": {
+    "emotion": 500,
+    "interests": 1241,
+    "time": 500,
+    "distance": 500
+  },
+  "source_dataset_sha256": "93c8760ac25c74fd5a0c3442dbae6b186ee5e0e9edd3c5f7d24ff01d59f0e1df",
+  "compressed_source_sha256": "72271a8e8c026dd15359c0d0dc9c66191dc203e3f6275975efb3a51707dfd0ea",
+  "source_manifest_sha256": "cdbf1c7a7322824cfcdd8dabe05b2919a668d1f97cf60579a726ecfb06e581ca",
+  "feature_definition_sha256": "fbce719f2d163b4e1ab67269ef5895dc2042c965b4ac5449b3a028226c78038c",
+  "config_sha256": "b8e68b934515ba1d18cf5bad83519c7d563d876dd41ea07d8ef1823268941e38",
+  "feature_version": "features-v0.1-proposed",
+  "output_sha256": "d9002e3ffda5d2a4211af7b47ad98fa666e953ae5f43110d4e6afb09521deefa",
+  "output_bytes": 3278031,
+  "raw_profile_fields_exported": false,
+  "scores_or_labels_exported": false,
+  "emotion_complement_semantics": "数学差异，非业务互补；不参与评分",
+  "source_mapping_review": "PENDING_M5",
+  "business_acceptance": false,
+  "m3_reproduction": "PENDING",
+  "excluded_rows": 0,
+  "reproducibility": "封存原始数据逐行保留；输出SHA标识实际产物，跨平台数值比较使用容差"
+}

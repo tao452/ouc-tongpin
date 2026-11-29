@@ -1,0 +1,8 @@
+# 仅用于隔离测试；公开网关不开放评分接口，数据库标签用于防止误连共享库。
+services:
+  mysql:
+    labels:
+      com.ouc.qa.scope: us12-w5-features
+  algo:
+    ports:
+      - "127.0.0.1:${MATCH_TEST_PORT:-18000}:8000"

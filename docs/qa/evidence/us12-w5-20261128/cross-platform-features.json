@@ -1,0 +1,27 @@
+{
+  "compared_rows": 5000,
+  "lineage_and_missing_flags_equal": true,
+  "windows_output_sha256": "d9002e3ffda5d2a4211af7b47ad98fa666e953ae5f43110d4e6afb09521deefa",
+  "linux_output_sha256": "f564557b8cca5d14797f4b4c4ed997a2e87d6f215b8d118c9861171d73cd938b",
+  "numerically_different_rows": 120,
+  "maximum_absolute_difference": {
+    "emotion_similarity": 0.0,
+    "emotion_complement": 0.0,
+    "interest_jaccard": 0.0,
+    "time_jaccard": 0.0,
+    "distance_decay": 1.1102230246251565e-16,
+    "distance_m": 7.275957614183426e-12
+  },
+  "relative_tolerance": 1e-12,
+  "absolute_tolerance": 1e-12,
+  "within_tolerance": true,
+  "linux_python": {
+    "tests": 337,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "business_acceptance": false,
+  "source_pr_head": "3e22eb0e87fc240693b83fc7e80e98cb4f6b2d7e",
+  "workflow_url": "https://github.com/tao452/ouc-tongpin/actions/runs/46159888828"
+}
