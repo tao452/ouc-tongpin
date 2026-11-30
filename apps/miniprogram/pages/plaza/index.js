@@ -84,9 +84,9 @@ Page({
     })
   },
 
-  // 进入发布页
+  // 进入发布页（发布是 tabBar 页，必须用 switchTab）
   goToPublish() {
-    wx.navigateTo({
+    wx.switchTab({
       url: '/pages/plaza/publish/publish'
     })
   }

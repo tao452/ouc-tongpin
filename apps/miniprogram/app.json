@@ -4,6 +4,7 @@
     "pages/plaza/index",
     "pages/plaza/list/list",
     "pages/plaza/publish/publish",
+    "pages/message/index",
     "pages/mine/index",
     "pages/student-verify/index",
     "pages/profile/profile"
@@ -29,6 +30,14 @@
       {
         "pagePath": "pages/plaza/index",
         "text": "找搭子"
+      },
+      {
+        "pagePath": "pages/plaza/publish/publish",
+        "text": "发布"
+      },
+      {
+        "pagePath": "pages/message/index",
+        "text": "消息"
       },
       {
         "pagePath": "pages/mine/index",

@@ -62,24 +62,6 @@
       <text class="feature-link">去逛逛 →</text>
     </view>
 
-    <!-- 其他功能入口：双列布局 -->
-    <view class="feature-grid">
-      <!-- 学号认证 -->
-      <view class="small-card" bindtap="goStudentVerify">
-        <text class="small-card-tag">VERIFY</text>
-        <text class="small-card-title">学号认证</text>
-        <text class="small-card-desc">完成校内身份认证</text>
-        <text class="feature-link">去认证 →</text>
-      </view>
-
-      <!-- 个人资料 -->
-      <view class="small-card" bindtap="goProfile">
-        <text class="small-card-tag">MY PROFILE</text>
-        <text class="small-card-title">个人资料</text>
-        <text class="small-card-desc">查看和维护个人信息</text>
-        <text class="feature-link">进入个人中心 →</text>
-      </view>
-    </view>
   </view>
 
   <!-- 底部说明 -->
