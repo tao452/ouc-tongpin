@@ -19,3 +19,7 @@ CREATE TABLE buddy_demand (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT,
 CREATE TABLE team (id BIGINT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(32), notice VARCHAR(200),
  owner_user_id BIGINT, invite_code VARCHAR(16), invite_expires_at TIMESTAMP, created_at TIMESTAMP,
  updated_at TIMESTAMP, deleted INT);
+CREATE TABLE match_application (id BIGINT AUTO_INCREMENT PRIMARY KEY, applicant_user_id BIGINT NOT NULL,
+ target_user_id BIGINT NOT NULL, source VARCHAR(16) NOT NULL, demand_id BIGINT DEFAULT 0,
+ status VARCHAR(16) DEFAULT 'PENDING', context VARCHAR(200), created_at TIMESTAMP, updated_at TIMESTAMP,
+ deleted INT DEFAULT 0, UNIQUE(applicant_user_id, target_user_id, source, demand_id));

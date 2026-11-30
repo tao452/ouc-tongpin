@@ -304,6 +304,92 @@ paths:
         '401':
           description: 未登录
 
+  # ---------------- 三入口申请 US-19（W8） ----------------
+  /api/match/applications:
+    post:
+      tags: [match]
+      summary: 申请成为搭子（推荐卡 / 需求详情 / 24h 状态三入口共用）
+      description: >
+        身份只从 JWT 取，请求体不接受 applicantUserId。未认证（无学号）403、自申请 400、
+        重复申请 409、需求不存在或已关闭 400。STATUS 入口自动带「回应你的状态」上下文。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetUserId, source]
+              properties:
+                targetUserId: { type: integer, description: 申请对象用户 id }
+                source: { type: string, enum: [PROFILE, NEEDS, STATUS], description: 申请入口 }
+                demandId: { type: integer, nullable: true, description: source=NEEDS 时必填，其余入口忽略 }
+                context: { type: string, maxLength: 200, nullable: true }
+      responses:
+        '200':
+          description: 申请已创建，状态 PENDING
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data: { $ref: '#/components/schemas/MatchApplicationView' }
+        '400': { description: 参数不合法、自申请、需求已关闭或需求发布人不匹配 }
+        '401': { description: 未登录 }
+        '403': { description: 未学号认证 }
+        '409': { description: 重复申请 }
+    get:
+      tags: [match]
+      summary: 我的申请列表（收件箱 / 发件箱）
+      parameters:
+        - in: query
+          name: role
+          required: false
+          schema: { type: string, enum: [INBOUND, OUTBOUND], default: OUTBOUND }
+          description: INBOUND=收到的申请，OUTBOUND=我发出的申请
+        - in: query
+          name: status
+          required: false
+          schema: { type: string, enum: [PENDING, ACCEPTED, REJECTED] }
+      responses:
+        '200':
+          description: 最多 100 条，按 id 降序
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/MatchApplicationView' }
+        '400': { description: role 取值不合法 }
+        '401': { description: 未登录 }
+  /api/match/applications/{id}/accept:
+    post:
+      tags: [match]
+      summary: 申请对象接受申请（进入同频对话的前置步骤）
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: 状态变为 ACCEPTED；会话创建由同频对话故事负责，不在本接口假造
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  data: { $ref: '#/components/schemas/MatchApplicationView' }
+        '401': { description: 未登录 }
+        '403': { description: 非申请对象本人 }
+        '404': { description: 申请不存在 }
+        '409': { description: 申请已处理，不能重复接受 }
+
   # ---------------- 组队空间 US-17 + 画像聚合 US-04（W6 新增） ----------------
   /api/teams:
     post:
@@ -478,3 +564,18 @@ components:
         wantHits: { type: integer, description: 想找命中数（推荐理由） }
         sharedSkills: { type: integer, description: 共同活动偏好数（推荐理由） }
         tabooHits: { type: integer, description: 雷点冲突数（不展示为同频） }
+
+    MatchApplicationView:
+      type: object
+      description: 搭子申请；三个入口共用同一表与同一状态机（PENDING → ACCEPTED / REJECTED）
+      properties:
+        id: { type: integer }
+        applicantUserId: { type: integer, description: 申请人 }
+        targetUserId: { type: integer, description: 申请对象 }
+        source: { type: string, enum: [PROFILE, NEEDS, STATUS] }
+        demandId: { type: integer, nullable: true, description: 对人申请为 null，对事申请为需求 id }
+        status: { type: string, enum: [PENDING, ACCEPTED, REJECTED] }
+        context: { type: string, nullable: true, description: STATUS 入口为「回应你的状态：...」 }
+        counterpartUserId: { type: integer, description: 对侧用户 id（收件箱为申请人，发件箱为申请对象） }
+        counterpartNickname: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
