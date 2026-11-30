@@ -258,11 +258,51 @@ paths:
                 nickname: { type: string }
                 avatarUrl: { type: string }
                 bio: { type: string, maxLength: 100 }
-                interestTags: { type: array, items: { type: string } }
-                skillTags: { type: array, items: { type: string } }
+                interestTags: { type: array, items: { type: string }, description: 四栏之「我喜欢」 }
+                skillTags: { type: array, items: { type: string }, description: 活动偏好 / 技能标签 }
+                tabooTags: { type: array, items: { type: string }, description: 四栏之「我的雷点」，契合度减分 }
+                wantTags: { type: array, items: { type: string }, description: 四栏之「我想找」，契合度加分 }
       responses:
         '200':
-          description: 更新成功
+          description: 更新成功；四栏字段回显（关于我=bio，我喜欢=interestTags，我的雷点=tabooTags，我想找=wantTags）
+
+  # ---------------- 首页一键匹配 US-12 / US-14 / US-15 ----------------
+  /api/match/recommendations:
+    post:
+      tags: [match]
+      summary: 首页一键匹配：按画像契合度推荐搭子（推人不推帖）
+      description: >
+        用稳定画像标签算契合度：兴趣交集 +12、想找命中 +10、活动偏好交集 +6、雷点冲突 -15、距离 5km 内 +10（每远 5km 减 2），
+        基准 40 分，封顶 100、下限 0。情绪与 24h 状态不进算法，只在画像卡展示。候选为已填画像的其他用户，按契合度降序。
+        身份只从 JWT 取，请求体不接受 userId。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scene: { type: string, description: 活动类型偏好，并入「我想找」加权 }
+                myLatitude: { type: number, nullable: true, minimum: -90, maximum: 90 }
+                myLongitude: { type: number, nullable: true, minimum: -180, maximum: 180 }
+                size: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        '200':
+          description: 契合度降序的搭子画像卡列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/RecommendationItem' }
+        '400':
+          description: 经纬度或 size 越界，未查询
+        '401':
+          description: 未登录
 
   # ---------------- 组队空间 US-17 + 画像聚合 US-04（W6 新增） ----------------
   /api/teams:
@@ -419,3 +459,22 @@ components:
         verifiedUserTotal: { type: integer, description: 完成学号认证的用户数（auth.student_no 非空） }
         teamTotal: { type: integer, description: 组队空间数（team, deleted=0） }
         computedAt: { type: string, format: date-time, description: 统计生成时间 }
+
+    RecommendationItem:
+      type: object
+      description: 首页推荐卡；推的是人（画像卡），不是需求帖。推荐理由只用稳定画像维度。
+      properties:
+        userId: { type: integer, description: 对方用户 id（内部身份，可展示为昵称） }
+        nickname: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        bio: { type: string, nullable: true, description: 关于我 }
+        interestTags: { type: array, items: { type: string } }
+        skillTags: { type: array, items: { type: string } }
+        tabooTags: { type: array, items: { type: string } }
+        wantTags: { type: array, items: { type: string } }
+        score: { type: integer, minimum: 0, maximum: 100, description: 契合度百分比 }
+        distanceKm: { type: number, nullable: true, description: 距离公里；无坐标为 null }
+        sharedInterests: { type: integer, description: 共同兴趣数（推荐理由） }
+        wantHits: { type: integer, description: 想找命中数（推荐理由） }
+        sharedSkills: { type: integer, description: 共同活动偏好数（推荐理由） }
+        tabooHits: { type: integer, description: 雷点冲突数（不展示为同频） }

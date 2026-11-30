@@ -1,0 +1,171 @@
+package com.ouctongpin.apiserver.match.service;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ouctongpin.apiserver.auth.entity.User;
+import com.ouctongpin.apiserver.auth.mapper.UserMapper;
+import com.ouctongpin.apiserver.buddy.entity.BuddyDemand;
+import com.ouctongpin.apiserver.buddy.mapper.BuddyDemandMapper;
+import com.ouctongpin.apiserver.match.dto.RecommendationItem;
+import com.ouctongpin.apiserver.match.dto.RecommendReq;
+import com.ouctongpin.apiserver.match.dto.ScoreBreakdown;
+import com.ouctongpin.apiserver.user.entity.UserProfile;
+import com.ouctongpin.apiserver.user.entity.UserTag;
+import com.ouctongpin.apiserver.user.mapper.UserProfileMapper;
+import com.ouctongpin.apiserver.user.mapper.UserTagMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 首页一键匹配：按稳定画像标签算契合度，推人不推帖（US-12 欠账）。
+ * 候选集为已填画像的在校用户（排除自己与已删除），情绪 / 状态不参与计算。
+ */
+@Service
+public class MatchService {
+
+    @Autowired private UserMapper users;
+    @Autowired private UserProfileMapper profiles;
+    @Autowired private UserTagMapper tags;
+    @Autowired private BuddyDemandMapper demands;
+
+    /** 返回按契合度降序的推荐列表；无候选 / 未填画像时返回空列表，不报错。 */
+    public List<RecommendationItem> recommend(Long myId, RecommendReq req) {
+        // 我的四栏
+        TagBundle mine = loadBundle(myId);
+
+        // 偏好场景并入「我想找」，命中对方标签即加权
+        List<String> myWants = new ArrayList<>(mine.getWants());
+        if (req.getScene() != null && !req.getScene().isBlank()
+                && !myWants.contains(req.getScene().trim())) {
+            myWants.add(req.getScene().trim());
+        }
+
+        // 一次性加载候选画像与标签，避免逐人查询（N+1）
+        Map<Long, UserProfile> profileByUser = loadProfiles();
+        Map<Long, TagBundle> bundleByUser = loadAllBundles();
+        Map<Long, double[]> coordByUser = loadLatestCoordinates();
+
+        List<RecommendationItem> result = new ArrayList<>();
+        for (User candidate : users.selectList(new LambdaQueryWrapper<User>()
+                .ne(User::getId, myId).eq(User::getDeleted, 0))) {
+            UserProfile profile = profileByUser.get(candidate.getId());
+            // 只推荐已填画像（有昵称或简介）的用户，避免空卡
+            if (profile == null || (isBlank(profile.getNickname()) && isBlank(profile.getBio()))) {
+                continue;
+            }
+            TagBundle other = bundleByUser.getOrDefault(candidate.getId(), new TagBundle());
+
+            Double distanceKm = haversine(req.getMyLatitude(), req.getMyLongitude(),
+                    coordByUser.get(candidate.getId()));
+            ScoreBreakdown b = MatchScorer.score(
+                    mine.getInterests(), mine.getSkills(), mine.getTaboos(), myWants,
+                    other.getInterests(), other.getSkills(), other.getTaboos(), other.getWants(),
+                    distanceKm);
+
+            RecommendationItem item = new RecommendationItem();
+            item.setUserId(candidate.getId());
+            item.setNickname(profile.getNickname());
+            item.setAvatarUrl(profile.getAvatar());
+            item.setBio(profile.getBio());
+            item.setInterestTags(other.getInterests());
+            item.setSkillTags(other.getSkills());
+            item.setTabooTags(other.getTaboos());
+            item.setWantTags(other.getWants());
+            item.setScore(b.getScore());
+            item.setDistanceKm(b.getDistanceKm());
+            item.setSharedInterests(b.getSharedInterests());
+            item.setWantHits(b.getWantHits());
+            item.setSharedSkills(b.getSharedSkills());
+            item.setTabooHits(b.getTabooHits());
+            result.add(item);
+        }
+
+        result.sort(Comparator.comparingInt(RecommendationItem::getScore).reversed()
+                .thenComparing(RecommendationItem::getUserId));
+        int size = req.getSize() == null ? 10 : req.getSize();
+        return result.size() <= size ? result : new ArrayList<>(result.subList(0, size));
+    }
+
+    private TagBundle loadBundle(Long userId) {
+        TagBundle b = new TagBundle();
+        for (UserTag t : tags.selectList(new LambdaQueryWrapper<UserTag>()
+                .eq(UserTag::getUserId, userId))) {
+            b.add(t.getTagType(), t.getTagName());
+        }
+        return b;
+    }
+
+    private Map<Long, TagBundle> loadAllBundles() {
+        Map<Long, TagBundle> map = new HashMap<>();
+        for (UserTag t : tags.selectList(null)) {
+            map.computeIfAbsent(t.getUserId(), k -> new TagBundle())
+                    .add(t.getTagType(), t.getTagName());
+        }
+        return map;
+    }
+
+    private Map<Long, UserProfile> loadProfiles() {
+        Map<Long, UserProfile> map = new LinkedHashMap<>();
+        for (UserProfile p : profiles.selectList(null)) {
+            map.put(p.getId(), p);
+        }
+        return map;
+    }
+
+    /** 每个用户最近一条需求的经纬度；无坐标或不发布需求的用户不参与距离加分。 */
+    private Map<Long, double[]> loadLatestCoordinates() {
+        Map<Long, double[]> map = new HashMap<>();
+        List<BuddyDemand> all = demands.selectList(new LambdaQueryWrapper<BuddyDemand>()
+                .eq(BuddyDemand::getDeleted, 0).orderByDesc(BuddyDemand::getId));
+        for (BuddyDemand d : all) {
+            if (d.getLatitude() != null && d.getLongitude() != null && !map.containsKey(d.getUserId())) {
+                map.put(d.getUserId(), new double[]{
+                        d.getLatitude().doubleValue(), d.getLongitude().doubleValue()});
+            }
+        }
+        return map;
+    }
+
+    private static Double haversine(Double myLat, Double myLng, double[] other) {
+        if (myLat == null || myLng == null || other == null) return null;
+        double lat1 = Math.toRadians(myLat);
+        double lat2 = Math.toRadians(other[0]);
+        double dLat = lat2 - lat1;
+        double dLng = Math.toRadians(other[1] - myLng);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return Math.round(6371.0 * c * 10) / 10.0;
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
+
+    /** user_tag 按类型分组的内存视图。 */
+    private static class TagBundle {
+        private final List<String> interests = new ArrayList<>();
+        private final List<String> skills = new ArrayList<>();
+        private final List<String> taboos = new ArrayList<>();
+        private final List<String> wants = new ArrayList<>();
+
+        void add(String type, String name) {
+            if (name == null) return;
+            if ("INTEREST".equals(type)) interests.add(name);
+            else if ("SKILL".equals(type)) skills.add(name);
+            else if ("TABOO".equals(type)) taboos.add(name);
+            else if ("WANT".equals(type)) wants.add(name);
+        }
+
+        List<String> getInterests() { return interests; }
+        List<String> getSkills() { return skills; }
+        List<String> getTaboos() { return taboos; }
+        List<String> getWants() { return wants; }
+    }
+}

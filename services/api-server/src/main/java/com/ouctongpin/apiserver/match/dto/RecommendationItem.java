@@ -1,0 +1,27 @@
+package com.ouctongpin.apiserver.match.dto;
+
+import lombok.Data;
+
+import java.util.List;
+
+/** 首页推荐卡：一个人的画像卡 + 契合度 + 推荐理由维度。 */
+@Data
+public class RecommendationItem {
+    private Long userId;
+    private String nickname;
+    private String avatarUrl;
+    /** 关于我。 */
+    private String bio;
+    private List<String> interestTags;
+    private List<String> skillTags;
+    private List<String> tabooTags;
+    private List<String> wantTags;
+    /** 契合度百分比 0..100。 */
+    private Integer score;
+    private Double distanceKm;
+    /** 推荐理由维度，供 #15 展示「我们哪里同频」。 */
+    private Integer sharedInterests;
+    private Integer wantHits;
+    private Integer sharedSkills;
+    private Integer tabooHits;
+}

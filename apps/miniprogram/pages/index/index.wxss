@@ -201,3 +201,215 @@ page {
   color: #b1b5bd;
   font-size: 20rpx;
 }
+
+/* ===== 一键匹配（首页核心） ===== */
+.match-card {
+  background: linear-gradient(135deg, #e4eef2, #d5e6ec);
+}
+
+.match-scene {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 28rpx;
+  padding: 18rpx 24rpx;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 14rpx;
+}
+
+.match-scene-label {
+  font-size: 24rpx;
+  color: #5a7180;
+}
+
+.match-scene-value {
+  font-size: 26rpx;
+  color: #2f5566;
+  font-weight: 600;
+}
+
+.match-btn {
+  margin-top: 24rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  border-radius: 999rpx;
+  background: #426b7a;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+/* 匹配结果 */
+.reco-list {
+  margin: 24rpx 0;
+}
+
+.reco-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.reco-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #334b5c;
+}
+
+.reco-note {
+  font-size: 20rpx;
+  color: #93a2ab;
+}
+
+.reco-card {
+  background: #ffffff;
+  border-radius: 18rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.reco-row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.reco-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: #426b7a;
+  color: #ffffff;
+  font-size: 32rpx;
+  line-height: 72rpx;
+  text-align: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.reco-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.reco-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reco-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #334b5c;
+}
+
+.reco-score {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #2f8f5b;
+}
+
+.reco-bio {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #7c8c96;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.reco-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.reason-chip {
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: #eef4f6;
+  color: #52748b;
+  font-size: 20rpx;
+}
+
+/* 画像弹层 */
+.modal-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(20, 35, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal {
+  width: 84%;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f2d33;
+}
+
+.modal-close {
+  font-size: 40rpx;
+  color: #9aa7ad;
+  line-height: 1;
+}
+
+.modal-score {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  background: #eef4f6;
+  border-radius: 12rpx;
+  color: #2f8f5b;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.modal-field {
+  margin-top: 20rpx;
+}
+
+.modal-field-label {
+  font-size: 22rpx;
+  color: #8295a5;
+}
+
+.modal-field-value {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  color: #334b5c;
+  line-height: 1.6;
+}
+
+.modal-apply {
+  margin-top: 32rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  border-radius: 999rpx;
+  background: #426b7a;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+}

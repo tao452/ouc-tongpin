@@ -9,28 +9,30 @@ const {
 } = require('../utils/profile.js');
 
 test('空态：首次进入或脏数据不会让页面白屏', () => {
-  assert.deepEqual(normalizeProfile(null), {
+  const emptyShape = {
     nickname: '', avatarUrl: '', bio: '', interestTags: [], skillTags: [],
-  });
-  assert.deepEqual(normalizeProfile({ interestTags: 'not-an-array' }), {
-    nickname: '', avatarUrl: '', bio: '', interestTags: [], skillTags: [],
-  });
+    tabooTags: [], wantTags: [],
+  };
+  assert.deepEqual(normalizeProfile(null), emptyShape);
+  assert.deepEqual(normalizeProfile({ interestTags: 'not-an-array' }), emptyShape);
   const empty = validateProfile({});
   assert.equal(empty.valid, false);
   assert.ok(empty.errors[0].includes('昵称'));
 });
 
-test('请求体严格等于 openapi 契约的 5 个字段', () => {
+test('请求体严格等于 openapi 契约的 7 个字段（四栏画像）', () => {
   const payload = buildPayload({
     nickname: '  林同学  ',
     avatarUrl: 'https://example.invalid/a.png',
     bio: '喜欢夜跑',
     interestTags: ['跑步'],
     skillTags: ['Python'],
+    tabooTags: ['烟味'],
+    wantTags: ['饭搭'],
     unexpected: 'should-not-leak',
   });
   assert.deepEqual(Object.keys(payload).sort(), [
-    'avatarUrl', 'bio', 'interestTags', 'nickname', 'skillTags',
+    'avatarUrl', 'bio', 'interestTags', 'nickname', 'skillTags', 'tabooTags', 'wantTags',
   ]);
   assert.equal(payload.nickname, '林同学');
   assert.equal('unexpected' in payload, false);
@@ -82,4 +84,22 @@ test('正常资料通过校验，可直接提交', () => {
   assert.equal(result.valid, true);
   assert.deepEqual(result.errors, []);
   assert.equal(result.profile.nickname, '林同学');
+});
+
+test('四栏画像：雷点与想找字段同样归一化和校验', () => {
+  const result = validateProfile({
+    nickname: '小林',
+    tabooTags: [' 烟味 ', '烟味', ''],
+    wantTags: [' 饭搭 ', '球友'],
+  });
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.profile.tabooTags, ['烟味']);
+  assert.deepEqual(result.profile.wantTags, ['饭搭', '球友']);
+
+  const tooMany = validateProfile({
+    nickname: '小林',
+    wantTags: Array.from({ length: LIMITS.tags + 1 }, (_, i) => `想找${i}`),
+  });
+  assert.equal(tooMany.valid, false);
+  assert.ok(tooMany.errors.some(e => e.includes('想找')));
 });

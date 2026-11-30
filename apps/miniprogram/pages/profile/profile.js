@@ -17,6 +17,8 @@ Page({
     profile: normalizeProfile(EMPTY_PROFILE),
     interestInput: '',
     skillInput: '',
+    tabooInput: '',
+    wantInput: '',
     bioLength: 0,
     limits: LIMITS,
     isEmpty: true,
@@ -35,7 +37,9 @@ Page({
         !profile.nickname &&
         !profile.bio &&
         profile.interestTags.length === 0 &&
-        profile.skillTags.length === 0,
+        profile.skillTags.length === 0 &&
+        profile.tabooTags.length === 0 &&
+        profile.wantTags.length === 0,
     })
   },
 
@@ -55,14 +59,28 @@ Page({
   },
 
   onTagInput(e) {
-    const key = e.currentTarget.dataset.field === 'interest' ? 'interestInput' : 'skillInput'
-    this.setData({ [key]: e.detail.value })
+    // field -> 输入框 key，四栏画像统一走这里
+    const INPUT_KEYS = {
+      interest: 'interestInput',
+      skill: 'skillInput',
+      taboo: 'tabooInput',
+      want: 'wantInput',
+    }
+    const key = INPUT_KEYS[e.currentTarget.dataset.field]
+    if (key) this.setData({ [key]: e.detail.value })
   },
 
   addTag(e) {
-    const isInterest = e.currentTarget.dataset.field === 'interest'
-    const inputKey = isInterest ? 'interestInput' : 'skillInput'
-    const field = isInterest ? 'interestTags' : 'skillTags'
+    const TAG_FIELDS = {
+      interest: { input: 'interestInput', field: 'interestTags' },
+      skill: { input: 'skillInput', field: 'skillTags' },
+      taboo: { input: 'tabooInput', field: 'tabooTags' },
+      want: { input: 'wantInput', field: 'wantTags' },
+    }
+    const conf = TAG_FIELDS[e.currentTarget.dataset.field]
+    if (!conf) return
+    const inputKey = conf.input
+    const field = conf.field
     const incoming = parseTagInput(this.data[inputKey])
     if (incoming.length === 0) {
       wx.showToast({ title: '请先输入标签', icon: 'none' })
@@ -82,7 +100,14 @@ Page({
 
   removeTag(e) {
     const { field, index } = e.currentTarget.dataset
-    const key = field === 'interest' ? 'interestTags' : 'skillTags'
+    const TAG_KEYS = {
+      interest: 'interestTags',
+      skill: 'skillTags',
+      taboo: 'tabooTags',
+      want: 'wantTags',
+    }
+    const key = TAG_KEYS[field]
+    if (!key) return
     const next = this.data.profile[key].slice()
     next.splice(Number(index), 1)
     this.setData({ [`profile.${key}`]: next })

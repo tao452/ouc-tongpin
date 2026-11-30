@@ -13,6 +13,8 @@ const EMPTY_PROFILE = {
   bio: '',
   interestTags: [],
   skillTags: [],
+  tabooTags: [],
+  wantTags: [],
 }
 
 function toText(value) {
@@ -48,6 +50,8 @@ function normalizeProfile(raw) {
     bio: toText(source.bio).slice(0, LIMITS.bio),
     interestTags: normalizeTags(source.interestTags),
     skillTags: normalizeTags(source.skillTags),
+    tabooTags: normalizeTags(source.tabooTags),
+    wantTags: normalizeTags(source.wantTags),
   }
 }
 
@@ -71,6 +75,8 @@ function validateProfile(raw) {
   const groups = [
     ['兴趣标签', source.interestTags],
     ['技能标签', source.skillTags],
+    ['雷点标签', source.tabooTags],
+    ['想找类型', source.wantTags],
   ]
   for (const [label, value] of groups) {
     if (!Array.isArray(value)) {
@@ -110,6 +116,8 @@ function buildPayload(raw) {
     bio: profile.bio,
     interestTags: profile.interestTags,
     skillTags: profile.skillTags,
+    tabooTags: profile.tabooTags,
+    wantTags: profile.wantTags,
   }
 }
 
