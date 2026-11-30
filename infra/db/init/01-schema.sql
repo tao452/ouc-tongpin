@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS `auth` (
   UNIQUE KEY `uk_auth_openid` (`openid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 每日情绪打卡表
+-- [已废弃 · Beta 重构] 每日情绪打卡表：页面与应用代码已下线，表保留不 DROP（可回滚）。
 CREATE TABLE IF NOT EXISTS `checkin` (
   `id`           BIGINT      NOT NULL AUTO_INCREMENT,
   `user_id`      BIGINT      NOT NULL,
@@ -67,7 +67,8 @@ CREATE TABLE IF NOT EXISTS `checkin` (
   UNIQUE KEY `uk_checkin_user_date` (`user_id`, `checkin_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 树洞帖子表
+-- [已废弃 · Beta 重构] 树洞相关表：应用代码已下线，表保留不 DROP（可回滚）。
+-- 焚毁机制已抽到 expiry burn 通用框架（BurnHandler），供 24h 状态复用。
 CREATE TABLE IF NOT EXISTS `treehole_post` (
   `id`                  BIGINT       NOT NULL AUTO_INCREMENT,
   `anonymous_id`        VARCHAR(64)  NOT NULL,

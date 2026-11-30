@@ -42,10 +42,10 @@
     <view class="section">
       <view class="section-title">我的记录</view>
 
-      <view class="menu-item" bindtap="goCheckinRecords">
+      <view class="menu-item" bindtap="goProfile">
         <view class="menu-left">
-          <view class="menu-name">情绪打卡记录</view>
-          <view class="menu-desc">回顾自己的情绪变化</view>
+          <view class="menu-name">我的画像</view>
+          <view class="menu-desc">查看和维护我的四栏画像</view>
         </view>
         <view class="arrow">›</view>
       </view>

@@ -20,32 +20,32 @@ class CataloguePrivacyExecutionTest {
 
     @Test void S1_069_stableAlias() {
         AnonymousIdGenerator g = new AnonymousIdGenerator(key);
-        String result = g.generate("synthetic-user-a", "treehole");
-        assertEquals(result, g.generate("synthetic-user-a", "treehole"));
+        String result = g.generate("synthetic-user-a", "buddy");
+        assertEquals(result, g.generate("synthetic-user-a", "buddy"));
         assertFalse(result.contains("synthetic-user-a"));
     }
 
     @Test void S1_070_userIsolation() {
         AnonymousIdGenerator g = new AnonymousIdGenerator(key);
-        assertNotEquals(g.generate("synthetic-user-a", "treehole"),
-                g.generate("synthetic-user-b", "treehole"));
+        assertNotEquals(g.generate("synthetic-user-a", "buddy"),
+                g.generate("synthetic-user-b", "buddy"));
     }
 
     @Test void S1_071_purposeIsolation() {
         AnonymousIdGenerator g = new AnonymousIdGenerator(key);
-        assertNotEquals(g.generate("synthetic-user-a", "treehole"),
+        assertNotEquals(g.generate("synthetic-user-a", "buddy"),
                 g.generate("synthetic-user-a", "match"));
     }
 
     @Test void S1_072_keyChange() {
-        assertNotEquals(new AnonymousIdGenerator(key).generate("synthetic-user-a", "treehole"),
-                new AnonymousIdGenerator(key + "-second").generate("synthetic-user-a", "treehole"));
+        assertNotEquals(new AnonymousIdGenerator(key).generate("synthetic-user-a", "buddy"),
+                new AnonymousIdGenerator(key + "-second").generate("synthetic-user-a", "buddy"));
     }
 
     @Test void S1_073_weakKeyRejected() {
         for (String secret : new String[]{null, "", "too-short"}) {
             assertThrows(IllegalStateException.class,
-                    () -> new AnonymousIdGenerator(secret).generate("synthetic-user-a", "treehole"));
+                    () -> new AnonymousIdGenerator(secret).generate("synthetic-user-a", "buddy"));
         }
     }
 

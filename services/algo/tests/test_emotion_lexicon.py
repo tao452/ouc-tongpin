@@ -1,25 +1,12 @@
 import json
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_emotion_lexicon_matches_contract():
-    data = json.loads((ROOT / "packages/contract/emotions.v1.json").read_text(encoding="utf-8"))
-    contract = yaml.safe_load((ROOT / "packages/contract/openapi.yaml").read_text(encoding="utf-8"))
-    schema = contract["paths"]["/api/emotions/checkins"]["post"]["requestBody"]["content"][
-        "application/json"]["schema"]["properties"]
-    assert data["version"] == "1.0.0"
-    assert [w["code"] for w in data["words"]] == schema["emotion"]["enum"]
-    assert len({w["label"] for w in data["words"]}) == 6
-    assert [w["displayOrder"] for w in data["words"]] == list(range(1, 7))
-    scale = data["intensityScale"]
-    assert scale["min"] == schema["intensity"]["minimum"] == 1
-    assert scale["max"] == schema["intensity"]["maximum"] == 5
-    assert [level["value"] for level in scale["levels"]] == list(range(1, 6))
-    assert all(level["label"] and level["description"] for level in scale["levels"])
+# test_emotion_lexicon_matches_contract 已随 Beta 重构下线：
+# 情绪打卡与 /api/emotions/checkins 已删除，词库一致性校验不再适用。
+# 24h 状态的分组词库由 #105 单独定义并配测试。
 
 
 def test_poc_corpus_has_distinct_categories_and_ids():

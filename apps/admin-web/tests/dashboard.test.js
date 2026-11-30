@@ -11,26 +11,30 @@ vi.mock('echarts', () => ({
 
 afterEach(() => vi.clearAllMocks())
 
-describe('数据看板组件', () => {
-  it('展示统计卡片，并把趋势和分布数据交给两个图表', () => {
+describe('数据看板组件（真实查库口径，不再写死假数据）', () => {
+  it('展示 5 张真实字段卡与一个概览图，无情绪/树洞假指标', () => {
     const wrapper = mount(DataBoard, { global: { plugins: [ElementPlus] } })
-    expect(wrapper.findAll('.stat-card')).toHaveLength(4)
-    expect(wrapper.text()).toContain('今日打卡次数')
-    expect(echarts.init).toHaveBeenCalledTimes(2)
-    const trend = echarts.init.mock.results[0].value
-    const distribution = echarts.init.mock.results[1].value
-    expect(trend.setOption.mock.calls[0][0].series[0].data).toHaveLength(7)
-    expect(distribution.setOption.mock.calls[0][0].series[0].data.length).toBeGreaterThan(0)
+    expect(wrapper.findAll('.stat-card')).toHaveLength(5)
+    expect(wrapper.text()).toContain('发布需求总数')
+    expect(wrapper.text()).toContain('开放中需求')
+    expect(wrapper.text()).toContain('已认证用户')
+    expect(wrapper.text()).not.toContain('今日打卡次数')
+    expect(wrapper.text()).not.toContain('树洞发帖数')
+    expect(echarts.init).toHaveBeenCalledTimes(1)
+    const overview = echarts.init.mock.results[0].value
+    // 图表数据直接来自 stats 卡片，5 项，初始空库为 0
+    expect(overview.setOption.mock.calls[0][0].series[0].data).toHaveLength(5)
+    expect(overview.setOption.mock.calls[0][0].series[0].data.every(v => v === 0)).toBe(true)
   })
 
   it('窗口变化时调整图表，离开页面后销毁图表并解除监听', () => {
     const wrapper = mount(DataBoard, { global: { plugins: [ElementPlus] } })
-    const charts = echarts.init.mock.results.map(result => result.value)
+    const chart = echarts.init.mock.results[0].value
     window.dispatchEvent(new Event('resize'))
-    charts.forEach(chart => expect(chart.resize).toHaveBeenCalledOnce())
+    expect(chart.resize).toHaveBeenCalledOnce()
     wrapper.unmount()
-    charts.forEach(chart => expect(chart.dispose).toHaveBeenCalledOnce())
+    expect(chart.dispose).toHaveBeenCalledOnce()
     window.dispatchEvent(new Event('resize'))
-    charts.forEach(chart => expect(chart.resize).toHaveBeenCalledOnce())
+    expect(chart.resize).toHaveBeenCalledOnce()
   })
 })

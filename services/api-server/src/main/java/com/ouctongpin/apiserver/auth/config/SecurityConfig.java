@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(c -> c
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/internal/health", "/api/emotions/words").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/internal/health").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // 管理端接口只对服务端白名单用户开放（ROLE_ADMIN 由 filter 下发，不看 JWT claim）。
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

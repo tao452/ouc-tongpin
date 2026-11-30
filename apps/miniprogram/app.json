@@ -1,20 +1,12 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/checkin/index",
-    "pages/treehole/index",
     "pages/plaza/index",
     "pages/plaza/list/list",
     "pages/plaza/publish/publish",
     "pages/mine/index",
     "pages/student-verify/index",
-    "pages/checkin/form",
-    "pages/checkin/rule",
-    "pages/checkin/records",
-    "pages/checkin/result",
-    "pages/checkin-calendar/checkin-calendar",
-    "pages/profile/profile",
-    "pages/logs/logs"
+    "pages/profile/profile"
   ],
   "requiredPrivateInfos": [
     "chooseLocation"
@@ -35,16 +27,8 @@
         "text": "首页"
       },
       {
-        "pagePath": "pages/checkin/index",
-        "text": "打卡"
-      },
-      {
-        "pagePath": "pages/treehole/index",
-        "text": "树洞"
-      },
-      {
         "pagePath": "pages/plaza/index",
-        "text": "广场"
+        "text": "找搭子"
       },
       {
         "pagePath": "pages/mine/index",
