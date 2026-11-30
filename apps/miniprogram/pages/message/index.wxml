@@ -1,0 +1,32 @@
+<view class="page">
+  <view class="header">
+    <view class="title">同频对话</view>
+    <view class="subtitle">聊得来的搭子，都在这里</view>
+  </view>
+
+  <!-- 搭子簿入口：活动分组 + 备注 + 再约 -->
+  <view class="book-card" bindtap="goBuddyBook">
+    <view class="book-left">
+      <view class="book-name">搭子簿</view>
+      <view class="book-desc">按活动分组记住搭子，一键再约</view>
+    </view>
+    <view class="arrow">›</view>
+  </view>
+
+  <!-- 会话列表（待 #16 接入）；空态给出明确引导 -->
+  <view class="section">
+    <view class="section-title">最近对话</view>
+
+    <view wx:if="{{conversations.length === 0}}" class="empty">
+      <view class="empty-icon">✦</view>
+      <view class="empty-title">还没有对话</view>
+      <view class="empty-desc">匹配成功或申请通过后，在这里和搭子打个招呼</view>
+      <view class="empty-actions">
+        <view class="btn btn-primary" bindtap="goMatch">去匹配</view>
+        <view class="btn btn-plain" bindtap="goPlaza">逛找搭子</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="footer">OUC 同频 · 从同频到同行</view>
+</view>

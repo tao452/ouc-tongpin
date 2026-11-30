@@ -46,13 +46,6 @@ Page({
     })
   },
 
-  // 跳转到个人资料页面
-  goProfile() {
-    wx.navigateTo({
-      url: '/pages/profile/profile'
-    })
-  },
-
   // 进入搭子广场
   goPlaza() {
     wx.switchTab({

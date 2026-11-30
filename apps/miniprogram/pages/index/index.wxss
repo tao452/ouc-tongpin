@@ -155,8 +155,7 @@ page {
   justify-content: space-between;
 }
 
-.feature-tag,
-.small-card-tag {
+.feature-tag {
   color: #8295a5;
   font-size: 19rpx;
   letter-spacing: 2rpx;
@@ -185,38 +184,6 @@ page {
   color: #52748b;
   font-size: 24rpx;
   font-weight: 600;
-}
-
-.feature-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-top: 22rpx;
-}
-
-.small-card {
-  display: flex;
-  flex-direction: column;
-  width: 48%;
-  box-sizing: border-box;
-  min-height: 230rpx;
-  padding: 26rpx 22rpx;
-  margin-bottom: 22rpx;
-  border-radius: 22rpx;
-  background: #ffffff;
-}
-
-.small-card-title {
-  margin-top: 26rpx;
-  color: #414957;
-  font-size: 30rpx;
-  font-weight: 600;
-}
-
-.small-card-desc {
-  margin-top: 10rpx;
-  color: #9298a5;
-  font-size: 22rpx;
 }
 
 .coming-soon {
