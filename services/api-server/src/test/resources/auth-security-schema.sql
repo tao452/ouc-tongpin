@@ -16,3 +16,6 @@ CREATE TABLE treehole_identity (post_id BIGINT PRIMARY KEY, user_id BIGINT NOT N
 CREATE TABLE buddy_demand (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT, scene VARCHAR(64),
  event_time TIMESTAMP, location_address VARCHAR(255), latitude DECIMAL(10,6), longitude DECIMAL(10,6),
  skill_tags VARCHAR(512), remark VARCHAR(200), status VARCHAR(16), created_at TIMESTAMP, deleted INT);
+CREATE TABLE team (id BIGINT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(32), notice VARCHAR(200),
+ owner_user_id BIGINT, invite_code VARCHAR(16), invite_expires_at TIMESTAMP, created_at TIMESTAMP,
+ updated_at TIMESTAMP, deleted INT);
