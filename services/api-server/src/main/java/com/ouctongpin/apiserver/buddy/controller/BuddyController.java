@@ -4,6 +4,7 @@ import com.ouctongpin.apiserver.auth.config.CallerIdentity;
 import com.ouctongpin.apiserver.buddy.dto.BuddyCreateReq;
 import com.ouctongpin.apiserver.buddy.dto.BuddyQueryReq;
 import com.ouctongpin.apiserver.buddy.dto.BuddyResponse;
+import com.ouctongpin.apiserver.buddy.dto.NeedDetailResponse;
 import com.ouctongpin.apiserver.buddy.dto.SquareItemResponse;
 import com.ouctongpin.apiserver.buddy.service.BuddyService;
 import com.ouctongpin.apiserver.common.Result;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.List;
 
@@ -34,5 +36,14 @@ public class BuddyController {
     @PostMapping("/needs/square")
     public Result<List<SquareItemResponse>> getSquareList(@Valid @RequestBody BuddyQueryReq req) {
         return Result.ok(buddyService.getSquareList(req));
+    }
+
+    // 3. 单条需求详情 (US-12). 列表卡片点进来必须有真实内容并可发起申请。
+    //    坐标可选，只为复用广场的距离展示口径；绝不从请求体接收 userId。
+    @GetMapping("/needs/{id}")
+    public Result<NeedDetailResponse> getNeedDetail(@PathVariable Long id,
+            @RequestParam(required = false) BigDecimal myLongitude,
+            @RequestParam(required = false) BigDecimal myLatitude) {
+        return Result.ok(buddyService.getNeedDetail(id, myLongitude, myLatitude));
     }
 }

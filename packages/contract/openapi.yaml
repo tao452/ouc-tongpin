@@ -201,6 +201,45 @@ paths:
         '400':
           description: 参数越界（cursorId 为负、size 不在 1..50、radius 不在 1..50000）
 
+  /api/match/needs/{id}:
+    get:
+      tags: [match]
+      summary: 搭子需求详情（US-12）
+      description: >
+        广场列表卡片点进来的单条详情；只返回未删除且仍为 OPEN 的需求。
+        展示字段与 SquareItem 同源派生，publisher 带昵称/头像和申请所需的 userId，
+        不包含学号、手机号等认证信息。可选坐标仅用于计算 distance。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+        - name: myLongitude
+          in: query
+          required: false
+          schema: { type: number, nullable: true }
+        - name: myLatitude
+          in: query
+          required: false
+          schema: { type: number, nullable: true }
+      responses:
+        '200':
+          description: 需求详情
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data: { $ref: '#/components/schemas/NeedDetail' }
+        '400':
+          description: id 非正整数，或坐标参数格式不合法
+        '401':
+          description: 未登录
+        '404':
+          description: 需求不存在、已删除或已关闭
+
   # ---------------- 内容风控 US-24 ----------------
   /api/moderation/check:
     post:
@@ -516,6 +555,30 @@ components:
         publishTime: { type: string, nullable: true }
         publishText: { type: string }
         status: { type: string, example: OPEN }
+    NeedDetail:
+      type: object
+      description: 单条需求详情；与 SquareItem 同源派生，额外带发布人展示卡
+      properties:
+        id: { type: string }
+        title: { type: string, description: 由 scene 派生 }
+        description: { type: string, description: 由 remark 派生 }
+        category: { type: string, enum: [学习交流, 生活兴趣, 其他] }
+        scene: { type: string }
+        time: { type: string, description: event_time 格式化文本，或「时间待定」 }
+        location: { type: string, description: location_address，或「地点待定」 }
+        distance: { type: number, nullable: true, description: 单位 km；未传坐标时为 null }
+        tags: { type: array, items: { type: string } }
+        peopleCount: { type: integer, description: 表内无参与人数字段，恒为 1 }
+        publishTime: { type: string, nullable: true }
+        publishText: { type: string }
+        status: { type: string, example: OPEN }
+        publisher:
+          type: object
+          description: 发布人展示卡，不含学号/手机号等认证信息
+          properties:
+            userId: { type: string, description: 申请接口需要的接收人 id }
+            nickname: { type: string }
+            avatar: { type: string, nullable: true }
     TeamResponse:
       type: object
       properties:

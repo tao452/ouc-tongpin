@@ -1,6 +1,7 @@
 package com.ouctongpin.apiserver.common;
 
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -33,6 +34,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Result<?>> handleUnreadableBody(HttpMessageNotReadableException e) {
         return ResponseEntity.badRequest().body(Result.fail(400, "请求格式不合法"));
+    }
+
+    // 路径/查询参数类型不合法属于客户端错误，不能被通用 500 掩盖。
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Result<?>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        return ResponseEntity.badRequest().body(Result.fail(400, "请求参数格式不合法"));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
