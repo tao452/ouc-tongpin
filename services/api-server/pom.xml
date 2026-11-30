@@ -19,6 +19,8 @@
 
   <properties>
     <java.version>17</java.version>
+    <!-- 中文验收文案必须按 UTF-8 编译，否则 Windows 默认 GBK 会把测试与响应里的中文变成 ? -->
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
 
   <dependencies>

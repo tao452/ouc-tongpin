@@ -18,7 +18,7 @@ public class GlobalExceptionHandler {
         String message = switch (status) {
             case 422 -> "内容未通过安全检查";
             case 503 -> "服务暂不可用，请稍后重试";
-            default -> "请求未通过检查";
+            default -> e.getReason() != null && !e.getReason().isBlank() ? e.getReason() : "请求未通过检查";
         };
         return ResponseEntity.status(e.getStatusCode()).body(Result.fail(status, message));
     }
