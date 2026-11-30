@@ -30,9 +30,9 @@ Page({
       })
     },
 
-    goCheckinRecords() {
+    goProfile() {
       wx.navigateTo({
-        url: '/pages/checkin/records'
+        url: '/pages/profile/profile'
       })
     }
   })

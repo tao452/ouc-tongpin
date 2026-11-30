@@ -19,8 +19,8 @@
 
   <!-- 欢迎区域 -->
   <view class="welcome">
-    <text class="welcome-title">今天，也要好好照顾自己。</text>
-    <text class="welcome-desc">记录心情，表达自己，遇见同频的人。</text>
+    <text class="welcome-title">今天，去遇见同频的人。</text>
+    <text class="welcome-desc">找搭子、去认证，遇见聊得来的校园伙伴。</text>
   </view>
 
   <!-- 学号认证提醒 -->
@@ -48,44 +48,28 @@
   <view class="section">
     <view class="section-heading">
       <text class="section-title">发现同频</text>
-      <text class="section-desc">从了解自己开始</text>
+      <text class="section-desc">从找到搭子开始</text>
     </view>
 
-    <!-- 情绪打卡 -->
-    <view class="feature-card checkin-card" bindtap="goCheckin">
+    <!-- 核心功能：搭子广场 -->
+    <view class="feature-card plaza-card" bindtap="goPlaza">
       <view class="feature-top">
-        <text class="feature-tag">DAILY MOOD</text>
+        <text class="feature-tag">FIND BUDDY</text>
         <text class="feature-arrow">↗</text>
       </view>
-      <text class="feature-title">情绪打卡</text>
-      <text class="feature-desc">记录此刻的心情，关注自己的情绪变化。</text>
-      <text class="feature-link">记录今天的心情 →</text>
+      <text class="feature-title">找搭子</text>
+      <text class="feature-desc">发布或搜索需求，找到同频的你。</text>
+      <text class="feature-link">去逛逛 →</text>
     </view>
 
     <!-- 其他功能入口：双列布局 -->
     <view class="feature-grid">
-      <!-- 匿名树洞 -->
-      <view class="small-card" bindtap="goTreehole">
-        <text class="small-card-tag">TREEHOLE</text>
-        <text class="small-card-title">匿名树洞</text>
-        <text class="small-card-desc">说出心里话</text>
-        <text class="feature-link">进入树洞 →</text>
-      </view>
-
-      <!-- 搭子广场 -->
-      <view class="small-card" bindtap="goPlaza">
-        <text class="small-card-tag">PLAZA</text>
-        <text class="small-card-title">搭子广场</text>
-        <text class="small-card-desc">发布搭子需求</text>
-        <text class="feature-link">去发布需求 →</text>
-      </view>
-
-      <!-- 打卡日历 -->
-      <view class="small-card" bindtap="goCalendar">
-        <text class="small-card-tag">MOOD CALENDAR</text>
-        <text class="small-card-title">打卡日历</text>
-        <text class="small-card-desc">回顾自己的情绪记录</text>
-        <text class="feature-link">查看日历 →</text>
+      <!-- 学号认证 -->
+      <view class="small-card" bindtap="goStudentVerify">
+        <text class="small-card-tag">VERIFY</text>
+        <text class="small-card-title">学号认证</text>
+        <text class="small-card-desc">完成校内身份认证</text>
+        <text class="feature-link">去认证 →</text>
       </view>
 
       <!-- 个人资料 -->
@@ -100,6 +84,6 @@
 
   <!-- 底部说明 -->
   <view class="footer">
-    <text>OUC 同频 · 校园搭子与情绪安全社交平台</text>
+    <text>OUC 同频 · 同校搭子，找到对的人</text>
   </view>
 </view>

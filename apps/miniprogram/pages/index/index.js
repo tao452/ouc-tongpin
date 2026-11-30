@@ -39,31 +39,10 @@ Page({
     })
   },
 
-  // 跳转到打卡 TabBar 页面
-  goCheckin() {
-    wx.switchTab({
-      url: '/pages/checkin/index'
-    })
-  },
-
-  // 跳转到树洞 TabBar 页面；树洞页已接入真实发布 / 列表接口
-  goTreehole() {
-    wx.switchTab({
-      url: '/pages/treehole/index'
-    })
-  },
-
   // 跳转到学号认证页面
   goStudentVerify() {
     wx.navigateTo({
       url: '/pages/student-verify/index'
-    })
-  },
-
-  // 跳转到打卡日历页面
-  goCalendar() {
-    wx.navigateTo({
-      url: '/pages/checkin-calendar/checkin-calendar'
     })
   },
 

@@ -18,13 +18,6 @@
           :class="{ active: currentView === 'audit' }"
           @click="currentView = 'audit'"
         >🛡️ 审核台</div>
-        <!-- 只有 admin 能看到热力图 -->
-        <div
-          v-if="currentRole === 'admin'"
-          class="nav-item"
-          :class="{ active: currentView === 'heatmap' }"
-          @click="currentView = 'heatmap'"
-        >🔥 情绪热力图</div>
       </div>
 
       <!-- 演示角色切换器：仅用于展示菜单差异，不是真实鉴权 -->
@@ -41,7 +34,6 @@
     <!-- 内容区：按当前菜单切换；角色降级时自动回到有权访问的看板 -->
     <div class="main-content">
       <Audit v-if="currentView === 'audit'" />
-      <Heatmap v-else-if="currentView === 'heatmap'" />
       <DataBoard v-else />
     </div>
   </div>
@@ -51,7 +43,6 @@
 import { ref, watch } from 'vue'
 import DataBoard from './views/DataBoard.vue'
 import Audit from './views/Audit.vue'
-import Heatmap from './views/Heatmap.vue'
 
 // 演示用角色切换器：数据来自前端下拉框，不代表服务端身份。
 // 真实 RBAC 须由后端按 JWT 中的角色下发菜单，并在接口侧做鉴权（US-27 后续迭代）。
@@ -61,8 +52,6 @@ const currentView = ref('dashboard')
 // 角色降级后若当前页面已无权限，退回看板，避免越权停留。
 watch(currentRole, () => {
   if (currentRole.value === 'viewer' && currentView.value !== 'dashboard') {
-    currentView.value = 'dashboard'
-  } else if (currentRole.value === 'auditor' && currentView.value === 'heatmap') {
     currentView.value = 'dashboard'
   }
 })

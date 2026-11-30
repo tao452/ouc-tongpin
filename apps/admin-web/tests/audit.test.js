@@ -34,8 +34,8 @@ describe('审核工作台的当前本地交互', () => {
     await flushPromises()
     expect(ElMessage.success).toHaveBeenCalledWith(expect.stringContaining('1001'))
     expect(wrapper.findAll('tbody tr')).toHaveLength(5)
-    expect(wrapper.text()).not.toContain('张三')
-    expect(wrapper.text()).toContain('李四')
+    expect(wrapper.text()).not.toContain('M3')
+    expect(wrapper.text()).toContain('M5')
   })
 
   it('取消驳回时保留原记录', async () => {

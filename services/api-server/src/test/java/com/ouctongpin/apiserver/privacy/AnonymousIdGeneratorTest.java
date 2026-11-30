@@ -8,23 +8,23 @@ class AnonymousIdGeneratorTest {
 
     @Test void stableScopedAndKeyed() {
         AnonymousIdGenerator generator = new AnonymousIdGenerator(secret);
-        String id = generator.generate("user-42", "treehole");
-        assertEquals(id, generator.generate("user-42", "treehole"));
+        String id = generator.generate("user-42", "buddy");
+        assertEquals(id, generator.generate("user-42", "buddy"));
         assertTrue(id.matches("anon_v1_[A-Za-z0-9_-]{43}"));
         assertFalse(id.contains("user-42"));
-        assertNotEquals(id, generator.generate("user-43", "treehole"));
+        assertNotEquals(id, generator.generate("user-43", "buddy"));
         assertNotEquals(id, generator.generate("user-42", "match"));
-        assertNotEquals(id, new AnonymousIdGenerator(secret + "-rotated").generate("user-42", "treehole"));
+        assertNotEquals(id, new AnonymousIdGenerator(secret + "-rotated").generate("user-42", "buddy"));
     }
 
     @Test void rejectMissingWeakKeysAndInvalidIdentity() {
         for (String key : new String[]{null, "", "too-short"}) {
             assertThrows(IllegalStateException.class,
-                    () -> new AnonymousIdGenerator(key).generate("user", "treehole"));
+                    () -> new AnonymousIdGenerator(key).generate("user", "buddy"));
         }
         AnonymousIdGenerator generator = new AnonymousIdGenerator(secret);
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(null, "treehole"));
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(" ", "treehole"));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(null, "buddy"));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(" ", "buddy"));
         assertThrows(IllegalArgumentException.class, () -> generator.generate("user", "a\0b"));
         assertThrows(IllegalArgumentException.class, () -> generator.generate("user", null));
     }
