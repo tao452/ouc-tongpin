@@ -38,6 +38,8 @@ tags:
     description: 内容风控（US-24）
   - name: user
     description: 用户资料（US-35）
+  - name: admin
+    description: 搭子运营后台（US-30/37）；指标真实查库，管理角色由服务端白名单下发
 
 security:
   - bearerAuth: []
@@ -501,6 +503,32 @@ paths:
         '200':
           description: 周画像；字段见 WeeklyProfile schema
 
+  # ---------------- 搭子运营后台 US-37（W7 实装） ----------------
+  /api/admin/stats:
+    get:
+      tags: [admin]
+      summary: 运营看板真实统计（US-37）
+      description: >
+        所有指标由服务端实时查库得出，不再返回写死的演示数字。
+        管理角色只从服务端白名单（admin.allowed-user-ids）下发，客户端提交的
+        userId 或 JWT 中自报的 roles 声明一律不授予管理员权限。
+        无权限返回 403，未登录返回 401。
+      responses:
+        '200':
+          description: 真实运营统计
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data: { $ref: '#/components/schemas/AdminStats' }
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 非管理员白名单用户
+
 components:
   securitySchemes:
     bearerAuth:
@@ -573,6 +601,16 @@ components:
               nickname: { type: string }
               role: { type: string, enum: [OWNER, MEMBER] }
               joinedAt: { type: string, format: date-time }
+    AdminStats:
+      type: object
+      description: 运营看板指标；全部来自真实库表 COUNT，deleted=1 的记录一律不计入
+      properties:
+        demandTotal: { type: integer, description: 发布需求总数（buddy_demand, deleted=0） }
+        openDemandTotal: { type: integer, description: 仍开放的需求数（status=OPEN） }
+        userTotal: { type: integer, description: 注册用户数（users, deleted=0） }
+        verifiedUserTotal: { type: integer, description: 完成学号认证的用户数（auth.student_no 非空） }
+        teamTotal: { type: integer, description: 组队空间数（team, deleted=0） }
+        computedAt: { type: string, format: date-time, description: 统计生成时间 }
     WeeklyProfile:
       type: object
       properties:

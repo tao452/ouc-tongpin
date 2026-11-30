@@ -28,3 +28,8 @@ auth:
     app-id: ${WX_APPID:}
     secret: ${WX_SECRET:}
     mock-enabled: ${WX_MOCK_ENABLED:false}
+
+# 管理端白名单（用户 id，逗号分隔）。管理角色只从服务端此配置下发，
+# 不接受客户端提交的 userId 或 JWT 中的 roles 声明。留空 = 无人可访问管理端接口。
+admin:
+  allowed-user-ids: ${ADMIN_USER_IDS:}

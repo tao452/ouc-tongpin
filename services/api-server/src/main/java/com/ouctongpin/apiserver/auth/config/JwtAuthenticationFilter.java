@@ -22,11 +22,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtil jwt;
     private final UserMapper users;
     private final ObjectMapper json;
+    /** Server-side admin allowlist (user ids). Roles are never taken from client claims. */
+    private final java.util.Set<Long> adminIds;
 
-    public JwtAuthenticationFilter(JwtUtil jwt, UserMapper users, ObjectMapper json) {
+    public JwtAuthenticationFilter(JwtUtil jwt, UserMapper users, ObjectMapper json,
+                                   java.util.Set<Long> adminIds) {
         this.jwt = jwt;
         this.users = users;
         this.json = json;
+        this.adminIds = adminIds == null ? java.util.Set.of() : adminIds;
     }
 
     @Override protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -48,8 +52,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     throw new IllegalArgumentException("Inactive identity");
                 }
                 var context = SecurityContextHolder.createEmptyContext();
-                context.setAuthentication(new UsernamePasswordAuthenticationToken(id, null,
-                        List.of(new SimpleGrantedAuthority("ROLE_USER"))));
+                // 管理角色只从服务端白名单下发，JWT/请求体里的 roles 声明一律忽略。
+                List<SimpleGrantedAuthority> authorities = new java.util.ArrayList<>();
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+                if (adminIds.contains(id)) authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+                context.setAuthentication(new UsernamePasswordAuthenticationToken(id, null, authorities));
                 SecurityContextHolder.setContext(context);
             } catch (JwtException | IllegalArgumentException error) {
                 reject(response, 401, "登录凭证无效或已过期");
