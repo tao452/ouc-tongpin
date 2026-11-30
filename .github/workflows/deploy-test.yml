@@ -42,7 +42,9 @@ jobs:
       - name: Execute W3 login, check-in and treehole API cases (legacy, non-blocking)
         continue-on-error: true
         run: python scripts/qa/run_w3_api_regression.py --output qa-private/w3-api-regression.json
-      - name: Run bounded W3 read-only load demonstration
+      # 压测脚本打的 /api/emotions/checkins 已随打卡下线，保留作历史负载证据；非必过。
+      - name: Run bounded W3 read-only load demonstration (legacy, non-blocking)
+        continue-on-error: true
         run: python scripts/qa/run_w3_load.py --login --output qa-private/w3-load.json
       # US-25 的 ouc_public_reader 角色原供 treehole_public 视图使用，树洞下线后角色不再创建。
       # 该脚本作历史隐私证据保留；非必过，避免已下线的视图检查阻塞 V1.0 交付流水线。
@@ -61,7 +63,6 @@ jobs:
           path: |
             qa-private/stack-results.json
             qa-private/w2-moderation-http.json
-            qa-private/w2-treehole-http.json
             qa-private/w2-images.json
             qa-private/existing-api-regression.json
             qa-private/w3-api-regression.json
