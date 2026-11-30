@@ -229,6 +229,9 @@ jobs:
 
   w3-delivery:
     name: W3 delivery evidence
+    # Beta 重构已下线 W3 的打卡/树洞接口，历史交付报告会显示 FAIL；
+    # 保留 job 产出证据但不阻塞 V1.0 流水线（非必过）。
+    continue-on-error: true
     needs: [api-server, algo, stack]
     if: >-
       always() && needs['api-server'].result == 'success' &&
