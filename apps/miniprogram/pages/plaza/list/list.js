@@ -638,13 +638,18 @@ Page({
     }
   },
 
-  // 点击需求卡片
+  // 点击需求卡片：真实需求进详情页；示例数据不伪造详情，避免误导演示。
   onNeedTap(e) {
     const id = e.detail && e.detail.id
-    wx.showToast({
-      title: '需求详情页暂未开发',
-      icon: 'none'
+    if (!id) return
+    if (this.data.dataSource !== 'backend') {
+      wx.showToast({ title: '示例需求不支持查看详情', icon: 'none' })
+      return
+    }
+    const tapped = this.data.allNeeds.find(item => String(item.id) === String(id))
+    const distance = tapped && tapped.distance != null ? '&distance=' + tapped.distance : ''
+    wx.navigateTo({
+      url: '/pages/plaza/detail/detail?id=' + encodeURIComponent(id) + distance
     })
-    console.log('[plaza/list] need tapped:', id)
   }
 })

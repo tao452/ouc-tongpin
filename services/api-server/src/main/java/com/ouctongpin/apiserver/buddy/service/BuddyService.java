@@ -7,9 +7,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ouctongpin.apiserver.buddy.dto.BuddyCreateReq;
 import com.ouctongpin.apiserver.buddy.dto.BuddyQueryReq;
 import com.ouctongpin.apiserver.buddy.dto.BuddyResponse;
+import com.ouctongpin.apiserver.buddy.dto.NeedDetailResponse;
 import com.ouctongpin.apiserver.buddy.dto.SquareItemResponse;
 import com.ouctongpin.apiserver.buddy.entity.BuddyDemand;
 import com.ouctongpin.apiserver.buddy.mapper.BuddyDemandMapper;
+import com.ouctongpin.apiserver.auth.entity.User;
+import com.ouctongpin.apiserver.auth.mapper.UserMapper;
 import com.ouctongpin.apiserver.moderation.ModerationClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -17,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -37,6 +41,7 @@ public class BuddyService {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     @Autowired private BuddyDemandMapper buddyMapper;
+    @Autowired private UserMapper userMapper;
     @Autowired private ModerationClient moderationClient;
 
     // 👇 新增 Redis 和 ObjectMapper 注入，供广场查询使用
@@ -100,6 +105,62 @@ public class BuddyService {
         } catch (JsonProcessingException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "skillTags 格式不合法");
         }
+    }
+
+    /**
+     * US-12 需求详情：只能看未删除且仍开放的需求。
+     * 展示字段与广场卡片同源派生；发布人只暴露昵称/头像与申请所需的 userId，
+     * 学号、手机号等认证信息一律不出现在响应里。
+     */
+    public NeedDetailResponse getNeedDetail(long id, BigDecimal myLongitude, BigDecimal myLatitude) {
+        if (id <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "需求 id 不合法");
+        }
+        BuddyDemand demand = buddyMapper.selectById(id);
+        if (demand == null || !Integer.valueOf(0).equals(demand.getDeleted())
+                || !"OPEN".equals(demand.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "需求不存在或已关闭");
+        }
+
+        BuddyQueryReq query = new BuddyQueryReq();
+        query.setMyLongitude(myLongitude);
+        query.setMyLatitude(myLatitude);
+        NeedDetailResponse detail = toNeedDetail(demand, query);
+
+        NeedDetailResponse.Publisher publisher = new NeedDetailResponse.Publisher();
+        // 即使发布人账号数据异常，也返回需求上的归属 id，前端才能继续发起申请。
+        publisher.setUserId(demand.getUserId() == null ? null : String.valueOf(demand.getUserId()));
+        User user = demand.getUserId() == null ? null : userMapper.selectById(demand.getUserId());
+        if (user != null && Integer.valueOf(0).equals(user.getDeleted())) {
+            publisher.setNickname(user.getNickname() == null || user.getNickname().isBlank()
+                    ? "同校同学" : user.getNickname());
+            publisher.setAvatar(user.getAvatar());
+        } else {
+            publisher.setNickname("同校同学");
+        }
+        detail.setPublisher(publisher);
+        return detail;
+    }
+
+    private NeedDetailResponse toNeedDetail(BuddyDemand d, BuddyQueryReq req) {
+        NeedDetailResponse r = new NeedDetailResponse();
+        String scene = d.getScene() == null ? "" : d.getScene();
+
+        r.setId(String.valueOf(d.getId()));
+        r.setTitle(scene.isEmpty() ? "搭子需求" : scene);
+        r.setDescription(d.getRemark() == null ? "" : d.getRemark());
+        r.setCategory(inferCategory(scene));
+        r.setScene(scene);
+        r.setTime(d.getEventTime() == null
+            ? "时间待定"
+            : d.getEventTime().format(DateTimeFormatter.ofPattern("MM-dd HH:mm")));
+        r.setLocation(d.getLocationAddress() == null ? "地点待定" : d.getLocationAddress());
+        r.setTags(parseTags(d.getSkillTags()));
+        r.setDistance(distanceKm(req, d));
+        r.setPublishTime(d.getCreatedAt() == null ? null : d.getCreatedAt().toString());
+        r.setPublishText(relativeTime(d.getCreatedAt()));
+        r.setStatus(d.getStatus());
+        return r;
     }
 
     public List<SquareItemResponse> getSquareList(BuddyQueryReq req) {
