@@ -24,6 +24,9 @@ public class UserProfileService {
 
     static final String INTEREST = "INTEREST";
     static final String SKILL = "SKILL";
+    /** 四栏画像：我喜欢=INTEREST，我的雷点=TABOO，我想找=WANT；关于我=bio。 */
+    static final String TABOO = "TABOO";
+    static final String WANT = "WANT";
 
     @Autowired private UserProfileMapper profiles;
     @Autowired private UserTagMapper tags;
@@ -36,6 +39,8 @@ public class UserProfileService {
         String bio = trimToNull(req.getBio());
         List<String> interests = normaliseTags(req.getInterestTags());
         List<String> skills = normaliseTags(req.getSkillTags());
+        List<String> taboos = normaliseTags(req.getTabooTags());
+        List<String> wants = normaliseTags(req.getWantTags());
 
         // Check before any write; a blocked hit (422) or unavailable service (503)
         // aborts the whole transaction, so no profile/tag row is persisted.
@@ -43,6 +48,8 @@ public class UserProfileService {
         requireAllowed(bio);
         for (String tag : interests) requireAllowed(tag);
         for (String tag : skills) requireAllowed(tag);
+        for (String tag : taboos) requireAllowed(tag);
+        for (String tag : wants) requireAllowed(tag);
 
         UserProfile profile = new UserProfile();
         profile.setId(userId);
@@ -55,6 +62,8 @@ public class UserProfileService {
         tags.delete(new LambdaQueryWrapper<UserTag>().eq(UserTag::getUserId, userId));
         insertTags(userId, INTEREST, interests);
         insertTags(userId, SKILL, skills);
+        insertTags(userId, TABOO, taboos);
+        insertTags(userId, WANT, wants);
 
         ProfileResponse response = new ProfileResponse();
         response.setNickname(profile.getNickname());
@@ -62,6 +71,8 @@ public class UserProfileService {
         response.setBio(profile.getBio());
         response.setInterestTags(interests);
         response.setSkillTags(skills);
+        response.setTabooTags(taboos);
+        response.setWantTags(wants);
         return response;
     }
 

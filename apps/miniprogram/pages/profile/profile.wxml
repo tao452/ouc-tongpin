@@ -57,6 +57,41 @@
     </view>
   </view>
 
+  <view class="card four-col-hint">
+    <text class="label">四栏画像</text>
+    <text class="hint">关于我（简介）+ 我喜欢（兴趣）= 已有字段；下面补上雷点与想找，系统会据此计算契合度。</text>
+  </view>
+
+  <view class="card">
+    <text class="label">我的雷点（最多 {{limits.tags}} 个，单个不超过 {{limits.tag}} 字）</text>
+    <view class="tag-editor">
+      <input class="input tag-input" maxlength="60" placeholder="如：烟味，迟到" value="{{tabooInput}}"
+             data-field="taboo" bindinput="onTagInput" />
+      <button class="add-btn" size="mini" data-field="taboo" bindtap="addTag">添加</button>
+    </view>
+    <view class="tags">
+      <view class="tag tag-taboo" wx:for="{{profile.tabooTags}}" wx:key="*this">
+        {{item}}<text class="tag-del" data-field="taboo" data-index="{{index}}" bindtap="removeTag">×</text>
+      </view>
+      <text wx:if="{{profile.tabooTags.length === 0}}" class="hint">还没有雷点标签（用于契合度减分）</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <text class="label">我想找（最多 {{limits.tags}} 个，单个不超过 {{limits.tag}} 字）</text>
+    <view class="tag-editor">
+      <input class="input tag-input" maxlength="60" placeholder="如：饭搭，球友，自习" value="{{wantInput}}"
+             data-field="want" bindinput="onTagInput" />
+      <button class="add-btn" size="mini" data-field="want" bindtap="addTag">添加</button>
+    </view>
+    <view class="tags">
+      <view class="tag" wx:for="{{profile.wantTags}}" wx:key="*this">
+        {{item}}<text class="tag-del" data-field="want" data-index="{{index}}" bindtap="removeTag">×</text>
+      </view>
+      <text wx:if="{{profile.wantTags.length === 0}}" class="hint">还没有想找类型（用于契合度加分）</text>
+    </view>
+  </view>
+
   <button class="save-btn" type="primary" bindtap="onSave">保存资料</button>
   <view class="hint footer">未登录时仅保存在本机；登录后自动同步到 /api/user/profile</view>
   <button class="link-btn" bindtap="goLogin">去首页登录</button>

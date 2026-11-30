@@ -34,4 +34,12 @@ public class ProfileUpdateReq {
     @Valid
     @Size(max = 8, message = "技能标签最多 8 个")
     private List<@NotBlank(message = "技能标签不能为空") @Size(max = 12, message = "技能标签单个不能超过 12 字") String> skillTags;
+
+    @Valid
+    @Size(max = 8, message = "雷点标签最多 8 个")
+    private List<@NotBlank(message = "雷点标签不能为空") @Size(max = 12, message = "雷点标签单个不能超过 12 字") String> tabooTags;
+
+    @Valid
+    @Size(max = 8, message = "想找类型最多 8 个")
+    private List<@NotBlank(message = "想找类型不能为空") @Size(max = 12, message = "想找类型单个不能超过 12 字") String> wantTags;
 }

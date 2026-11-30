@@ -22,3 +22,6 @@
 .save-btn { margin: 12rpx 0 16rpx; }
 .footer { text-align: center; margin-bottom: 12rpx; }
 .link-btn { background: transparent; color: #4a69bd; font-size: 26rpx; }
+.tag-taboo { background: #fdecec; color: #c25b5b; }
+.tag-taboo .tag-del { color: #c25b5b; }
+.four-col-hint .hint { line-height: 1.6; display: block; }

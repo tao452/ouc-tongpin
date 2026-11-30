@@ -44,24 +44,106 @@
     <text class="notice-text">暂时无法获取登录状态，请稍后重试。</text>
   </view>
 
-  <!-- 核心功能 -->
+  <!-- 核心功能：一键匹配 -->
   <view class="section">
     <view class="section-heading">
       <text class="section-title">发现同频</text>
-      <text class="section-desc">从找到搭子开始</text>
+      <text class="section-desc">系统按画像契合度帮你挑人</text>
     </view>
 
-    <!-- 核心功能：搭子广场 -->
+    <!-- 一键匹配大卡 -->
+    <view class="feature-card match-card">
+      <view class="feature-top">
+        <text class="feature-tag">ONE-CLICK MATCH</text>
+        <text class="feature-arrow">✦</text>
+      </view>
+      <text class="feature-title">一键匹配</text>
+      <text class="feature-desc">选个活动偏好，按兴趣 / 想找 / 雷点 / 距离算契合度，帮你挑同校搭子。</text>
+
+      <view class="match-scene">
+        <text class="match-scene-label">活动偏好</text>
+        <picker mode="selector" range="{{sceneOptions}}" value="{{sceneIndex}}" bindchange="onSceneChange">
+          <view class="match-scene-value">{{scene || '不限'}} ▾</view>
+        </picker>
+      </view>
+
+      <view class="match-btn" bindtap="doMatch">
+        {{matching ? '匹配中...' : '开始匹配 →'}}
+      </view>
+    </view>
+
+    <!-- 匹配结果：契合度降序的搭子画像卡 -->
+    <view wx:if="{{matched}}" class="reco-list">
+      <view wx:if="{{recommendations.length > 0}}" class="reco-heading">
+        <text class="reco-title">为你找到 {{recommendations.length}} 位搭子</text>
+        <text class="reco-note">契合度只看稳定画像，不含情绪</text>
+      </view>
+      <view
+        class="reco-card"
+        wx:for="{{recommendations}}"
+        wx:key="userId"
+        data-index="{{index}}"
+        bindtap="viewProfile"
+      >
+        <view class="reco-row">
+          <view class="reco-avatar">{{item.nickname ? item.nickname[0] : '同'}}</view>
+          <view class="reco-main">
+            <view class="reco-name-row">
+              <text class="reco-name">{{item.nickname}}</text>
+              <text class="reco-score">{{item.score}}%</text>
+            </view>
+            <text class="reco-bio">{{item.bio || '这个人还很神秘'}}</text>
+            <view class="reco-reasons">
+              <text wx:if="{{item.sharedInterests > 0}}" class="reason-chip">共同兴趣 {{item.sharedInterests}}</text>
+              <text wx:if="{{item.wantHits > 0}}" class="reason-chip">想找契合 {{item.wantHits}}</text>
+              <text wx:if="{{item.sharedSkills > 0}}" class="reason-chip">同好 {{item.sharedSkills}}</text>
+              <text wx:if="{{item.distanceKm != null}}" class="reason-chip">{{item.distanceKm}}km</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 找搭子：主动搜索需求 -->
     <view class="feature-card plaza-card" bindtap="goPlaza">
       <view class="feature-top">
         <text class="feature-tag">FIND BUDDY</text>
         <text class="feature-arrow">↗</text>
       </view>
       <text class="feature-title">找搭子</text>
-      <text class="feature-desc">发布或搜索需求，找到同频的你。</text>
+      <text class="feature-desc">搜索已发布的活动需求，直接申请参加。</text>
       <text class="feature-link">去逛逛 →</text>
     </view>
+  </view>
 
+  <!-- 对方画像弹层：四栏 + 契合度理由 + 申请入口 -->
+  <view wx:if="{{showProfile && activeProfile}}" class="modal-mask" bindtap="closeProfile">
+    <view class="modal" catchtap="">
+      <view class="modal-head">
+        <text class="modal-title">{{activeProfile.nickname}} 的画像</text>
+        <text class="modal-close" bindtap="closeProfile">×</text>
+      </view>
+      <view class="modal-score">契合度 {{activeProfile.score}}%</view>
+
+      <view class="modal-field">
+        <text class="modal-field-label">关于我</text>
+        <text class="modal-field-value">{{activeProfile.bio || '暂未填写'}}</text>
+      </view>
+      <view class="modal-field">
+        <text class="modal-field-label">我喜欢</text>
+        <text class="modal-field-value">{{activeProfile.interestTags.length ? activeProfile.interestTags.join('、') : '暂未填写'}}</text>
+      </view>
+      <view class="modal-field">
+        <text class="modal-field-label">我的雷点</text>
+        <text class="modal-field-value">{{activeProfile.tabooTags.length ? activeProfile.tabooTags.join('、') : '暂未填写'}}</text>
+      </view>
+      <view class="modal-field">
+        <text class="modal-field-label">我想找</text>
+        <text class="modal-field-value">{{activeProfile.wantTags.length ? activeProfile.wantTags.join('、') : '暂未填写'}}</text>
+      </view>
+
+      <view class="modal-apply" bindtap="applyBuddy">申请成为搭子</view>
+    </view>
   </view>
 
   <!-- 底部说明 -->
