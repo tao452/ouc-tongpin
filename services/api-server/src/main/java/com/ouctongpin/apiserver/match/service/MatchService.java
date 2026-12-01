@@ -39,13 +39,6 @@ public class MatchService {
         // 我的四栏
         TagBundle mine = loadBundle(myId);
 
-        // 偏好场景并入「我想找」，命中对方标签即加权
-        List<String> myWants = new ArrayList<>(mine.getWants());
-        if (req.getScene() != null && !req.getScene().isBlank()
-                && !myWants.contains(req.getScene().trim())) {
-            myWants.add(req.getScene().trim());
-        }
-
         // 一次性加载候选画像与标签，避免逐人查询（N+1）
         Map<Long, UserProfile> profileByUser = loadProfiles();
         Map<Long, TagBundle> bundleByUser = loadAllBundles();
@@ -53,7 +46,8 @@ public class MatchService {
 
         List<RecommendationItem> result = new ArrayList<>();
         for (User candidate : users.selectList(new LambdaQueryWrapper<User>()
-                .ne(User::getId, myId).eq(User::getDeleted, 0))) {
+                .ne(User::getId, myId).eq(User::getDeleted, 0)
+                .inSql(User::getId, "SELECT user_id FROM auth WHERE student_no IS NOT NULL AND student_no<>''"))) {
             UserProfile profile = profileByUser.get(candidate.getId());
             // 只推荐已填画像（有昵称或简介）的用户，避免空卡
             if (profile == null || (isBlank(profile.getNickname()) && isBlank(profile.getBio()))) {
@@ -64,7 +58,7 @@ public class MatchService {
             Double distanceKm = haversine(req.getMyLatitude(), req.getMyLongitude(),
                     coordByUser.get(candidate.getId()));
             ScoreBreakdown b = MatchScorer.score(
-                    mine.getInterests(), mine.getSkills(), mine.getTaboos(), myWants,
+                    mine.getInterests(), mine.getSkills(), mine.getTaboos(), mine.getWants(),
                     other.getInterests(), other.getSkills(), other.getTaboos(), other.getWants(),
                     distanceKm);
 
@@ -77,7 +71,16 @@ public class MatchService {
             item.setSkillTags(other.getSkills());
             item.setTabooTags(other.getTaboos());
             item.setWantTags(other.getWants());
-            item.setScore(b.getScore());
+            ScenePreference.Result preference = ScenePreference.apply(b.getScore(), req.getScene(),
+                    other.getInterests(), other.getSkills(), other.getWants());
+            item.setScore(preference.score());
+            item.setProfileScore(b.getScore());
+            item.setSelectedScene(preference.scene());
+            item.setSceneMatched(!preference.matchedTags().isEmpty());
+            item.setSceneMatchTags(preference.matchedTags());
+            item.setReason(preference.scene().isEmpty() ? "根据双方画像匹配"
+                    : preference.matchedTags().isEmpty() ? "画像中暂未填写" + preference.scene() + "相关偏好"
+                    : "同样喜欢：" + String.join("、", preference.matchedTags()));
             item.setDistanceKm(b.getDistanceKm());
             item.setSharedInterests(b.getSharedInterests());
             item.setWantHits(b.getWantHits());

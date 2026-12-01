@@ -42,7 +42,10 @@ public class MatchApplicationService {
     @Autowired private BuddyDemandMapper buddyMapper;
     @Autowired private UserMapper userMapper;
     @Autowired private AuthMapper authMapper;
+    @Autowired(required=false) private com.ouctongpin.apiserver.companion.CompanionService companion;
+    @Autowired(required=false) private com.ouctongpin.apiserver.moderation.ModerationClient moderation;
 
+    @org.springframework.transaction.annotation.Transactional
     public MatchApplicationView create(long applicant, ApplyReq req) {
         if (req.getTargetUserId() == null || req.getTargetUserId() == applicant) {
             throw badRequest("不能向自己申请");
@@ -52,6 +55,12 @@ public class MatchApplicationService {
             throw badRequest("申请来源只能是 PROFILE / NEEDS / STATUS");
         }
         requireVerified(applicant);
+        if ("STATUS".equals(source) && companion != null) {
+            if (companion.activeStatus(req.getTargetUserId()) == null)
+                throw new ResponseStatusException(HttpStatus.GONE, "对方状态已到期，请从画像重新申请");
+        }
+        if (moderation != null && req.getContext() != null && !req.getContext().isBlank())
+            moderation.requireAllowed(req.getContext());
 
         long demandId = req.getDemandId() == null ? 0L : req.getDemandId();
         if ("NEEDS".equals(source)) {
@@ -136,6 +145,7 @@ public class MatchApplicationService {
     }
 
     /** 只有申请对象本人能接受；重复接受返回 409，避免生成重复会话。 */
+    @org.springframework.transaction.annotation.Transactional
     public MatchApplicationView accept(long userId, long applicationId) {
         MatchApplication entity = applicationMapper.selectById(applicationId);
         if (entity == null || !Integer.valueOf(0).equals(entity.getDeleted())) {
@@ -149,7 +159,10 @@ public class MatchApplicationService {
         }
         entity.setStatus("ACCEPTED");
         entity.setUpdatedAt(LocalDateTime.now(ZoneOffset.ofHours(8)));
-        applicationMapper.updateById(entity);
+        int changed = applicationMapper.update(entity, new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<MatchApplication>()
+            .eq(MatchApplication::getId, applicationId).eq(MatchApplication::getStatus, "PENDING").eq(MatchApplication::getDeleted, 0));
+        if (changed != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "申请已处理，不能重复接受");
+        if (companion != null) companion.ensureConversation(entity.getApplicantUserId(), entity.getTargetUserId());
         User applicant = userMapper.selectById(entity.getApplicantUserId());
         return toView(entity, applicant == null ? null : applicant.getNickname(), entity.getApplicantUserId());
     }

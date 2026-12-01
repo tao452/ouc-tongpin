@@ -7,6 +7,10 @@ import java.math.BigDecimal;
 
 @Data
 public class BuddyQueryReq {
+    @jakarta.validation.constraints.Size(max=100)
+    private String keyword;
+    @jakarta.validation.constraints.Size(max=64)
+    private String scene;
     @Min(value = 0, message = "cursorId 不能为负数")
     private Long cursorId = 0L;
     private BigDecimal myLongitude;

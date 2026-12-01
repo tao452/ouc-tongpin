@@ -40,12 +40,12 @@
       </view>
     </view>
 
-    <view class="card publisher">
+    <view class="card publisher" bindtap="viewPublisher">
       <image wx:if="{{detail.publisher.avatar}}" class="avatar" src="{{detail.publisher.avatar}}" />
       <view wx:else class="avatar avatar-placeholder">友</view>
       <view class="publisher-meta">
         <view class="nickname">{{detail.publisher.nickname || '同校同学'}}</view>
-        <view class="hint">同校同学 · 申请通过后在「同频对话」破冰</view>
+        <view class="hint">查看画像 › 申请通过后在消息页破冰</view>
       </view>
     </view>
 
@@ -53,6 +53,7 @@
       <view class="section-title">同频约定</view>
       <view class="hint">先申请、再对话、后履约。双方确认到场后可匿名互评，信用记录会帮助大家更快找到靠谱搭子。</view>
     </view>
+    <view class="footer" bindtap="report">举报不当需求</view>
   </block>
 </view>
 

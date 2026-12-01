@@ -1,0 +1,17 @@
+.profile-heading {
+  margin: 16rpx 0 36rpx;
+}
+.big {
+  width: 110rpx;
+  height: 110rpx;
+  line-height: 110rpx;
+  font-size: 48rpx;
+}
+.status-card {
+  margin-bottom: 28rpx;
+  background: linear-gradient(125deg, #ebfaf1, #eff8ff);
+}
+.status-text {
+  color: #6d8e91;
+  margin: 22rpx 0;
+}

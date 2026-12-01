@@ -18,6 +18,11 @@ public class RecommendationItem {
     private List<String> wantTags;
     /** 契合度百分比 0..100。 */
     private Integer score;
+    private Integer profileScore;
+    private String selectedScene;
+    private Boolean sceneMatched;
+    private List<String> sceneMatchTags;
+    private String reason;
     private Double distanceKm;
     /** 推荐理由维度，供 #15 展示「我们哪里同频」。 */
     private Integer sharedInterests;

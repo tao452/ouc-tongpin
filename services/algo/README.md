@@ -1,6 +1,16 @@
-# 内容过滤服务
+# AI 内容审核服务
 
-对应 US-24（#25）。Python 3.11 起，FastAPI + DFA 前缀树；不调用外部模型。
+2026-12-01 按本地改版要求，运行接口改为调用 AI 做语义审核，不再读取词库或数据库敏感词表。Python 3.11 起，FastAPI + 服务端 Chat Completions 接口。
+
+配置服务端环境变量 `MODERATION_AI_BASE_URL`、`MODERATION_AI_API_KEY`、`MODERATION_AI_MODEL`。API 根路径不带 `/chat/completions`；密钥只放在忽略提交的环境文件中，不能放进小程序。Docker Compose 已传入这三个变量。
+
+AI 必须返回严格 JSON 决策，按语境允许普通校园交流、拒绝实际违规。超时、欠费、缺少配置、截断、格式错误、矛盾决策或需要人工复核均返回 503，调用方不写入内容，不退回旧词库。当前无独立人工复核队列，503 不能宣传成“已进入人工队列”。响应里的 `normalized` 为兼容字段，保留输入原文；`hits.word` 为风险类别代码。
+
+AI 超时默认 15 秒，Java 等待 20 秒，网关 25 秒，小程序写请求 30 秒。画像各栏合并为一次审核，避免逐标签调用。`GET /health` 仅检查进程存活，不代表提供商凭据可用。
+
+2026-12-01 本地已接入 DeepSeek：`https://api.deepseek.com`、`deepseek-flash`。用户已在忽略提交的环境文件配置密钥，旧审核容器已替换，完成一次真实正常文本连接检查。审核请求显式关闭 DeepSeek 默认思考模式，保留短 JSON 决策；其他兼容提供商不发送该扩展字段。参考 [思考模式开关](https://api-docs.deepseek.com/guides/thinking_mode/)。
+
+修改配置或源码后，从仓库根目录执行 `python scripts/local/run.py start --cached --services algo`。此命令构建当前源码，不直接复用旧算法镜像。真实语义准确率与界面效果由用户验收，连接检查不代表完整业务验收。
 
 ## 本地运行
 
@@ -21,13 +31,15 @@ Content-Type: application/json
 ```
 
 返回 `passed`、`normalized`、`hits`；每项命中包含 `word` 与 `level`。
-HIGH 拦截（passed=false），MEDIUM 提示，LOW 放行；后两者 passed=true。
-调用方仍需根据 hits 展示提示。空白、非字符串、超出 2000 字符或未知字段返回 422，
+AI BLOCK 转成 HIGH 拦截（passed=false），ALLOW 返回空 hits。
+空白、非字符串、超出 2000 字符或未知字段返回 422，
 不回显提交内容。网关和服务自身均限制请求体 16 KiB，包括直连、分块和伪造长度头。
 服务部署在内网，不直接对公网提供访问。
 Uvicorn 必须关闭访问日志，避免 URL 查询参数泄露信息；不应记录输入正文。
 
-## 词库与规则
+## 历史词库与规则（保留复用，运行接口已停用）
+
+以下为旧实现的说明及历史验收口径，不代表当前 AI 模型的准确率或延迟。
 
 默认词表位于 `app/data/words.json`，目前只有 **5 个示例词**，供规则和接口联调使用。
 通过 `MODERATION_DICTIONARY_PATH` 可以完整替换词表；启动时严格校验字段与冲突。
@@ -41,6 +53,8 @@ M1 已在 [PR #49](https://github.com/tao452/ouc-tongpin/pull/49#pullrequestrevi
 当前 LOW/MEDIUM 命中返回 hits 并放行，调用方按等级处理提示；危机识别和人工复核按后续迭代安排接入。
 
 ## 验证
+
+`tests/test_ai_moderation.py` 验证提供商请求、严格响应解析、异常与禁止回退；`tests/test_api.py` 使用明确标识的提供商桩验证 HTTP 契约，不会调用付费模型。这些检查不能证明真实模型判断准确，真实模型需在配置后由用户验收。旧词库的纯函数测试保留。
 
 ```powershell
 python -m ruff check app tests scripts

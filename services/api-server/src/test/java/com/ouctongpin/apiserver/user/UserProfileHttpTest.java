@@ -165,7 +165,8 @@ class UserProfileHttpTest {
         String token = user.get("token").asText();
         long userId = user.get("userId").asLong();
 
-        when(moderation.requireAllowed("违规词")).thenThrow(
+        when(moderation.requireAllowed(org.mockito.ArgumentMatchers.argThat(
+                text -> text != null && text.contains("违规词")))).thenThrow(
                 new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY, "Content blocked"));
 

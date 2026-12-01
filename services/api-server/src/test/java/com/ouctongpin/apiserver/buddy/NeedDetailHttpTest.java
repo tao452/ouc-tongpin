@@ -142,4 +142,23 @@ class NeedDetailHttpTest {
         }
         assertEquals(item.get("tags").toString(), detail.get("tags").toString());
     }
+
+    private JsonNode square(String query) throws Exception {
+        return json.readTree(mvc.perform(post("/api/match/needs/square")
+                .header("Authorization", "Bearer " + token(2))
+                .contentType(MediaType.APPLICATION_JSON).content(query))
+                .andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString(StandardCharsets.UTF_8)).get("data");
+    }
+
+    @Test void searchFiltersBeforePaginationAndExcludesHiddenNeeds() throws Exception {
+        jdbc.update("INSERT INTO buddy_demand(id,user_id,scene,remark,status,deleted) VALUES (2,1,'自习','图书馆一起复习','OPEN',0)");
+        assertEquals(1, square("{\"keyword\":\"双打\",\"size\":1}").get(0).get("id").asInt(),
+                "关键词必须在服务端分页前过滤，不能只搜索当前页");
+        assertEquals(1, square("{\"keyword\":\"体育馆\"}").size());
+        assertEquals(2, square("{\"scene\":\"自习\"}").get(0).get("id").asInt());
+        assertEquals(0, square("{\"keyword\":\"双打\",\"scene\":\"自习\"}").size());
+        jdbc.update("UPDATE buddy_demand SET deleted=1 WHERE id=1");
+        assertEquals(0, square("{\"keyword\":\"双打\"}").size(), "后台下架后不得继续展示");
+    }
 }

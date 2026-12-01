@@ -7,7 +7,7 @@ import lombok.Data;
 /** POST /api/match/recommendations 请求体。userId 永远来自 token，不在此暴露。 */
 @Data
 public class RecommendReq {
-    /** 可选活动类型偏好，命中对方想找/兴趣时加权；空表示全量推荐。 */
+    /** 可选活动偏好：具体标签归入活动类别后与画像按 30:70 加权；空表示只按画像推荐。 */
     private String scene;
 
     @Min(value = -90, message = "纬度不合法")

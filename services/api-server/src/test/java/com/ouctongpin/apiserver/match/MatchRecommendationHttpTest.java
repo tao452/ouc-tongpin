@@ -77,8 +77,11 @@ class MatchRecommendationHttpTest {
     private String login(String code) throws Exception {
         String body = mvc.perform(post("/api/auth/login").contentType("application/json")
                         .content(json.writeValueAsString(java.util.Map.of("code", code))))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return json.readTree(body).get("token").asText();
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        JsonNode account = json.readTree(body);
+        long id = account.get("userId").asLong();
+        jdbc.update("UPDATE auth SET student_no=? WHERE user_id=?", "SYNTHETIC-" + id, id);
+        return account.get("token").asText();
     }
 
     private void putProfile(String token, String body) throws Exception {
@@ -116,7 +119,7 @@ class MatchRecommendationHttpTest {
                 """);
 
         String body = recommend(me, "{\"scene\":\"篮球\",\"size\":10}")
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         JsonNode root = json.readTree(body);
         assertEquals(0, root.get("code").asInt());
         JsonNode data = root.get("data");
@@ -139,7 +142,7 @@ class MatchRecommendationHttpTest {
         putProfile(me, "{\"nickname\":\"我自己\",\"interestTags\":[\"篮球\"]}");
 
         String body = recommend(me, "{\"size\":10}")
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         JsonNode data = json.readTree(body).get("data");
         for (JsonNode item : data) {
             assertNotEquals("我自己", item.get("nickname").asText(), "不能把自己推荐给自己");
@@ -147,10 +150,43 @@ class MatchRecommendationHttpTest {
         assertEquals(1, data.size(), "只推荐另一个用户");
     }
 
+    @Test void sceneChangesScoreAndOrderForSpecificActivityTags() throws Exception {
+        String me = login("scene-viewer");
+        String sport = login("scene-sport");
+        String movie = login("scene-movie");
+        putProfile(me, "{\"nickname\":\"我\",\"interestTags\":[\"阅读\"]}");
+        putProfile(sport, "{\"nickname\":\"打球同学\",\"interestTags\":[\"篮球\"]}");
+        putProfile(movie, "{\"nickname\":\"电影同学\",\"interestTags\":[\"电影\"]}");
+        JsonNode sports = json.readTree(recommend(me, "{\"scene\":\"运动\"}")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("data");
+        JsonNode movies = json.readTree(recommend(me, "{\"scene\":\"娱乐\"}")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("data");
+        assertEquals("打球同学", sports.get(0).get("nickname").asText());
+        assertEquals("电影同学", movies.get(0).get("nickname").asText());
+        assertTrue(sports.get(0).get("score").asInt() > movies.get(1).get("score").asInt());
+        assertEquals(40, sports.get(0).get("profileScore").asInt());
+        assertEquals("篮球", sports.get(0).get("sceneMatchTags").get(0).asText());
+        assertTrue(movies.get(0).get("sceneMatched").asBoolean());
+        JsonNode repeated = json.readTree(recommend(me, "{\"scene\":\"娱乐\"}")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("data");
+        assertEquals(movies, repeated, "同样画像与偏好必须得到稳定分数，不能随机伪造变化");
+    }
+
     @Test void invalidCoordinatesAreRejectedWithoutQuery() throws Exception {
         String me = login("match-badcoord");
         putProfile(me, "{\"nickname\":\"我\"}");
         recommend(me, "{\"myLatitude\":120}")
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test void unverifiedAndDeletedProfilesAreNotRecommended() throws Exception {
+        String me = login("match-verified-viewer");
+        login("match-unverified-candidate");
+        login("match-deleted-candidate");
+        jdbc.update("UPDATE auth SET student_no=NULL WHERE user_id=2");
+        jdbc.update("UPDATE users SET deleted=1 WHERE id=3");
+        JsonNode data = json.readTree(recommend(me, "{}").andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("data");
+        assertTrue(data.isEmpty(), "未认证或已注销账号不能作为同校搭子推荐");
     }
 }

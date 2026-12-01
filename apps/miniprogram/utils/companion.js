@@ -1,0 +1,85 @@
+const { request } = require('./request');
+async function api(url, method = 'GET', data) {
+  const app = getApp();
+  if (app.loginPromise) await app.loginPromise;
+  if (!app.globalData.token) throw new Error('登录未完成，请到我的页重试');
+  const result = await request({ url, method, data, showLoading: false });
+  return result && Object.prototype.hasOwnProperty.call(result, 'code') ? result.data : result;
+}
+function profileView(profile) {
+  return {
+    ...profile,
+    initial: (profile.nickname || '同')[0],
+    fields: [
+      { name: '关于我', icon: '◉', text: profile.bio || '还没有填写介绍', color: 'blue' },
+      {
+        name: '我喜欢',
+        icon: '♥',
+        text: (profile.interestTags || []).join(' / ') || '等待发现共同爱好',
+        color: 'pink',
+      },
+      {
+        name: '我的雷点',
+        icon: '⊘',
+        text: (profile.tabooTags || []).join(' / ') || '尊重彼此的不同',
+        color: 'pink',
+      },
+      {
+        name: '我想找',
+        icon: '♧',
+        text: (profile.wantTags || []).join(' / ') || '遇见同频的朋友',
+        color: 'green',
+      },
+    ],
+  };
+}
+function screen(definition) {
+  for (const key of Object.keys(definition)) {
+    const fn = definition[key];
+    if (typeof fn !== 'function') continue;
+    definition[key] = function (...args) {
+      const result = fn.apply(this, args);
+      if (result && typeof result.catch === 'function')
+        return result.catch((error) => {
+          const message =
+            (error.data && error.data.message) || error.message || '暂时无法完成，请重试';
+          this.setData({ error: message });
+          wx.showToast({ title: message, icon: 'none' });
+        });
+      return result;
+    };
+  }
+  Page(definition);
+}
+function timestamp(value) {
+  const raw = String(value || '');
+  if (/(Z|[+-]\d{2}:?\d{2})$/i.test(raw)) {
+    const epoch = Date.parse(raw);
+    if (Number.isFinite(epoch)) {
+      // 校园活动统一使用北京时间；带时区的服务端时间不能直接截断。
+      return new Date(epoch + 8 * 3600000).toISOString().replace('T', ' ').slice(0, 16);
+    }
+  }
+  return raw.replace('T', ' ').slice(0, 16);
+}
+function reportObject(objectType, objectId) {
+  return new Promise((resolve) =>
+    wx.showModal({
+      title: '提交举报',
+      editable: true,
+      placeholderText: '请说明具体问题，运营人员会核查',
+      success: (result) => resolve(result.confirm ? String(result.content || '').trim() : ''),
+      fail: () => resolve(''),
+    })
+  ).then(async (reason) => {
+    if (!reason) return;
+    await api('/api/companion/tickets', 'POST', {
+      type: 'REPORT',
+      objectType,
+      objectId: Number(objectId),
+      reason,
+    });
+    wx.showToast({ title: '已提交运营核查', icon: 'none' });
+  });
+}
+module.exports = { api, screen, profileView, timestamp, reportObject };

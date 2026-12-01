@@ -1,127 +1,97 @@
-const app = getApp()
-const { request } = require('../../utils/request.js')
-
-const SCENE_OPTIONS = ['不限', '自习', '运动', '学习', '美食', '娱乐']
-
+const { api } = require('../../utils/companion');
 Page({
   data: {
-    loginReady: false,
-    loginSuccess: false,
-    needStudentVerify: false,
-    userId: '',
-
-    // 一键匹配（首页核心）：选偏好 -> 契合度列表 -> 看画像 -> 申请
-    sceneOptions: SCENE_OPTIONS,
-    sceneIndex: 0,
-    scene: '',
+    scenes: ['不限', '运动', '学习', '美食', '娱乐', '散步'],
+    icons: ['✦', '🏀', '📖', '🍜', '🎬', '🌿'],
+    selected: '不限',
     matching: false,
     matched: false,
     recommendations: [],
-    // 画像弹层（看对方四栏画像）
-    showProfile: false,
-    activeProfile: null
+    daily: [],
+    statuses: [],
+    error: '',
   },
-
-  onShow() {
-    this.syncLoginState()
-  },
-
-  // 同步全局登录状态
-  syncLoginState() {
-    const globalData = app.globalData
-
-    if (!globalData.loginReady && app.loginPromise) {
-      app.loginPromise.then(() => {
-        this.updateLoginState()
-      })
-      return
-    }
-
-    this.updateLoginState()
-  },
-
-  // 更新页面上的登录状态
-  updateLoginState() {
-    const globalData = app.globalData
-    const userInfo = globalData.userInfo || {}
-
-    this.setData({
-      loginReady: globalData.loginReady,
-      loginSuccess: !!globalData.token,
-      needStudentVerify: !!userInfo.needStudentVerify,
-      userId: userInfo.userId || ''
-    })
-  },
-
-  // 选择活动偏好
-  onSceneChange(e) {
-    const index = Number(e.detail.value)
-    this.setData({
-      sceneIndex: index,
-      scene: index === 0 ? '' : SCENE_OPTIONS[index]
-    })
-  },
-
-  // 一键匹配：按画像契合度推人（不推需求帖）
-  async doMatch() {
-    if (this.data.matching) return
-    if (!this.data.loginSuccess) {
-      wx.showToast({ title: '请先登录', icon: 'none' })
-      return
-    }
-
-    this.setData({ matching: true })
-
+  async onShow() {
     try {
-      const res = await request({
-        url: '/api/match/recommendations',
-        method: 'POST',
-        data: {
-          scene: this.data.scene || undefined,
-          size: 10
-        }
-      })
-      const list = (res && res.data) || []
-      this.setData({ recommendations: list, matched: true })
-      if (list.length === 0) {
-        wx.showToast({ title: '还没有合适的搭子，稍后再试', icon: 'none' })
-      }
-    } catch (err) {
-      console.error('一键匹配失败', err)
-      wx.showToast({ title: '匹配失败，请稍后重试', icon: 'none' })
-    } finally {
-      this.setData({ matching: false })
+      await Promise.all([this.loadDaily(), this.loadStatuses()]);
+    } catch (error) {
+      this.showError(error);
     }
   },
-
-  // 打开对方画像卡（推荐理由只用稳定画像维度）
-  viewProfile(e) {
-    const idx = Number(e.currentTarget.dataset.index)
-    const item = this.data.recommendations[idx]
-    if (item) this.setData({ showProfile: true, activeProfile: item })
+  async loadStatuses() {
+    this.setData({ statuses: await api('/api/companion/statuses') });
   },
-
-  closeProfile() {
-    this.setData({ showProfile: false, activeProfile: null })
+  onSceneTap(e) {
+    this.matchRequestId = (this.matchRequestId || 0) + 1;
+    this.setData({
+      selected: e.currentTarget.dataset.scene,
+      matched: false,
+      matching: false,
+      recommendations: [],
+    });
   },
-
-  // 申请成为搭子（申请闭环 #108 实装前给出明确提示，不做假按钮）
-  applyBuddy() {
-    wx.showToast({ title: '申请功能即将开放', icon: 'none' })
+  async loadDaily() {
+    this.pool = (await api('/api/match/recommendations', 'POST', { size: 20 })) || [];
+    this.onRotateDailyTap();
   },
-
-  // 跳转到学号认证页面
-  goStudentVerify() {
+  onRotateDailyTap() {
+    const pool = this.pool || [];
+    this.offset =
+      this.offset == null
+        ? Math.floor(Date.now() / 86400000) % Math.max(1, pool.length)
+        : (this.offset + 2) % Math.max(1, pool.length);
+    this.setData({
+      daily: pool.slice(this.offset).concat(pool.slice(0, this.offset)).slice(0, 2),
+      error: '',
+    });
+  },
+  async doMatch() {
+    if (this.data.matching) return;
+    const requestId = (this.matchRequestId || 0) + 1;
+    this.matchRequestId = requestId;
+    this.setData({ matching: true, error: '' });
+    try {
+      const recommendations = await api('/api/match/recommendations', 'POST', {
+        scene: this.data.selected === '不限' ? null : this.data.selected,
+        size: 10,
+      });
+      if (requestId !== this.matchRequestId) return;
+      this.setData({ recommendations: recommendations || [], matched: true }, () => {
+        wx.pageScrollTo({ selector: '#match-results', duration: 250 });
+      });
+    } catch (error) {
+      if (requestId === this.matchRequestId) this.showError(error);
+    } finally {
+      if (requestId === this.matchRequestId) this.setData({ matching: false });
+    }
+  },
+  onMatchTap() {
+    return this.doMatch();
+  },
+  showError(error) {
+    const message = (error.data && error.data.message) || error.message || '暂时无法完成，请重试';
+    this.setData({ error: message });
+    wx.showToast({ title: message, icon: 'none' });
+  },
+  onProfileTap(e) {
     wx.navigateTo({
-      url: '/pages/student-verify/index'
-    })
+      url: '/pages/person/index?id=' + e.currentTarget.dataset.id,
+      fail: (error) => this.showError(error),
+    });
   },
-
-  // 进入搭子广场
-  goPlaza() {
-    wx.switchTab({
-      url: '/pages/plaza/index'
-    })
-  }
-
-})
+  onSearchTap() {
+    wx.switchTab({ url: '/pages/plaza/index' });
+  },
+  async onApplyTap(e) {
+    try {
+      await api('/api/match/applications', 'POST', {
+        source: 'PROFILE',
+        targetUserId: Number(e.currentTarget.dataset.id),
+        context: '从首页推荐认识你，一起做搭子吧',
+      });
+      wx.showToast({ title: '申请已发送', icon: 'success' });
+    } catch (error) {
+      this.showError(error);
+    }
+  },
+});

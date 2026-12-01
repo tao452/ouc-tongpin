@@ -48,6 +48,7 @@ public class BuddyService {
     @Autowired private StringRedisTemplate redisTemplate;
     @Autowired private ObjectMapper objectMapper;
 
+    @org.springframework.transaction.annotation.Transactional
     public BuddyResponse createNeed(Long userId, BuddyCreateReq req) {
         // Audit before any database write. HIGH hits -> 422, unavailable dependency -> 503.
         String text = req.getScene() + " " + (req.getRemark() == null ? "" : req.getRemark());
@@ -167,6 +168,12 @@ public class BuddyService {
         // 缓存 key 必须包含所有影响结果的查询参数，否则不同 radius/size 会串用同一份结果。
         String cacheKey = "square:" + req.getCursorId() + ":" + req.getMyLongitude() + ":"
             + req.getMyLatitude() + ":" + req.getRadius() + ":" + req.getSize();
+        if (req.getKeyword()!=null || req.getScene()!=null) {
+            cacheKey += ":" + java.util.Base64.getUrlEncoder().encodeToString(
+                (req.getKeyword()==null?"":req.getKeyword().trim()).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                + ":" + java.util.Base64.getUrlEncoder().encodeToString(
+                (req.getScene()==null?"":req.getScene().trim()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
 
         String cachedJson = redisTemplate.opsForValue().get(cacheKey);
         if (cachedJson != null) {
@@ -181,6 +188,13 @@ public class BuddyService {
 
         LambdaQueryWrapper<BuddyDemand> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(BuddyDemand::getStatus, "OPEN");
+        wrapper.eq(BuddyDemand::getDeleted, 0);
+        if (req.getScene()!=null && !req.getScene().isBlank()) wrapper.eq(BuddyDemand::getScene, req.getScene().trim());
+        if (req.getKeyword()!=null && !req.getKeyword().isBlank()) {
+            String keyword=req.getKeyword().trim();
+            wrapper.and(q -> q.like(BuddyDemand::getScene,keyword).or().like(BuddyDemand::getRemark,keyword)
+                .or().like(BuddyDemand::getLocationAddress,keyword));
+        }
 
         if (req.getCursorId() != null && req.getCursorId() > 0) {
             wrapper.lt(BuddyDemand::getId, req.getCursorId());
