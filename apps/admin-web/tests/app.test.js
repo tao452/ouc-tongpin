@@ -1,42 +1,84 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import ElementPlus from 'element-plus'
-import App from '../src/App.vue'
-
-vi.mock('echarts', () => ({
-  init: vi.fn(() => ({ setOption: vi.fn(), resize: vi.fn(), dispose: vi.fn() })),
-  graphic: { LinearGradient: vi.fn() },
-}))
-
-function page() {
-  return mount(App, { global: { plugins: [ElementPlus] } })
+import { mount, flushPromises } from "@vue/test-utils";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import App from "../src/App.vue";
+beforeEach(() => {
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});
+function responses(status = 200) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url) => ({
+      ok: status === 200,
+      status,
+      json: async () =>
+        status === 200
+          ? {
+              data: url.includes("summary")
+                ? {
+                    needs: 3,
+                    applications: 2,
+                    matches: 1,
+                    reports: 0,
+                    attended: 1,
+                  }
+                : [
+                    {
+                      id: 9,
+                      title: "自习",
+                      content: "一起去图书馆",
+                      status: "OPEN",
+                      deleted: 0,
+                    },
+                  ],
+            }
+          : { message: "无权访问" },
+    })),
+  );
 }
-
-describe('管理端导航（Beta 收敛：热力图已删）', () => {
-  it('admin 看到两项菜单（看板 / 审核台），默认展示数据看板', () => {
-    const wrapper = page()
-    expect(wrapper.findAll('.nav-item')).toHaveLength(2)
-    expect(wrapper.text()).toContain('演示身份（非真实鉴权）')
-    expect(wrapper.text()).not.toContain('情绪热力图')
-    expect(wrapper.find('.stat-card').exists()).toBe(true)
-  })
-
-  it('点击审核台切换视图，再点看板可返回', async () => {
-    const wrapper = page()
-    await wrapper.findAll('.nav-item')[1].trigger('click')
-    expect(wrapper.find('.audit-page').exists()).toBe(true)
-    await wrapper.findAll('.nav-item')[0].trigger('click')
-    expect(wrapper.find('.stat-card').exists()).toBe(true)
-  })
-
-  it('降级为 viewer 只剩看板且视图回退', async () => {
-    const wrapper = page()
-    await wrapper.findAll('.nav-item')[1].trigger('click')
-    expect(wrapper.find('.audit-page').exists()).toBe(true)
-
-    wrapper.vm.currentRole = 'viewer'
-    await wrapper.vm.$nextTick()
-    expect(wrapper.findAll('.nav-item')).toHaveLength(1)
-    expect(wrapper.find('.stat-card').exists()).toBe(true)
-  })
-})
+describe("运营后台服务端授权与真实数据", () => {
+  it("无令牌时显示登录界面，不展示伪造管理员菜单", () => {
+    const wrapper = mount(App);
+    expect(wrapper.text()).toContain("管理员访问令牌");
+    expect(wrapper.findAll(".nav-item")).toHaveLength(0);
+  });
+  it("普通用户403不能进入后台", async () => {
+    responses(403);
+    localStorage.setItem("ouc_ops_token", "synthetic-user-token");
+    const wrapper = mount(App);
+    await flushPromises();
+    expect(wrapper.text()).toContain("无权访问");
+    expect(wrapper.findAll(".nav-item")).toHaveLength(0);
+  });
+  it("通过授权后展示真实统计并能切换审核对象", async () => {
+    responses();
+    localStorage.setItem("ouc_ops_token", "synthetic-admin-token");
+    const wrapper = mount(App);
+    await flushPromises();
+    expect(wrapper.findAll(".nav-item")).toHaveLength(7);
+    expect(wrapper.text()).toContain("一起去图书馆");
+    await wrapper.findAll(".nav-item")[1].trigger("click");
+    await flushPromises();
+    expect(
+      fetch.mock.calls.some(([url]) => url.endsWith("/items?type=APPLICATION")),
+    ).toBe(true);
+  });
+  it("处置必须填写原因，携带服务端令牌并刷新列表", async () => {
+    responses();
+    localStorage.setItem("ouc_ops_token", "synthetic-admin-token");
+    const wrapper = mount(App);
+    await flushPromises();
+    await wrapper.find(".reject").trigger("click");
+    await wrapper.find("textarea").setValue("合成审核依据");
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+    const call = fetch.mock.calls.find(([url]) => url.endsWith("/actions"));
+    expect(JSON.parse(call[1].body)).toEqual({
+      type: "NEED",
+      id: 9,
+      action: "HIDE",
+      reason: "合成审核依据",
+    });
+    expect(call[1].headers.Authorization).toBe("Bearer synthetic-admin-token");
+  });
+});

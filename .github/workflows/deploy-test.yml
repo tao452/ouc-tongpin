@@ -19,8 +19,8 @@ jobs:
       - name: Build and deploy five services
         id: deployed
         run: |
-          docker compose --env-file .env -f infra/docker-compose.yml config -q
-          docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait --wait-timeout 240
+          docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.ci.yml config -q
+          docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.ci.yml up -d --build --wait --wait-timeout 240
       - name: Verify HTTP routes and record catalogue evidence
         run: |
           python scripts/e2e/foundation-smoke.py
@@ -28,11 +28,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Verify the built moderation image with W2 HTTP samples
+      - name: Verify deployed AI review contract and failure handling
         run: |
-          python -m pip install -r services/algo/requirements.txt
-          python services/algo/scripts/evaluate_dataset.py docs/qa/data/w2-moderation-regression.jsonl --base-url http://127.0.0.1:8080 --min-benign 200 --min-blocked 100 --output qa-private/w2-moderation-http.json
-          # verify_treehole_moderation.py retired: 树洞已在 Beta 重构下线，脚本保留作历史证据但不再执行
+          python scripts/ci/verify-ai-moderation.py
+          # CI uses a synthetic provider: no paid key, no claim about model accuracy.
+          # The legacy dictionary's pure-function dataset regression stays in the algo job.
           docker compose --env-file .env -f infra/docker-compose.yml images --format json > qa-private/w2-images.json
       # 以下两个回归脚本含已下线的 checkin/treehole case（接口返回 404）。
       # 脚本保留以存历史证据；非必过，避免旧 case 阻塞 V1.0 交付流水线。
@@ -62,7 +62,7 @@ jobs:
           name: catalogue-stack-evidence
           path: |
             qa-private/stack-results.json
-            qa-private/w2-moderation-http.json
+            qa-private/ai-moderation-http.json
             qa-private/w2-images.json
             qa-private/existing-api-regression.json
             qa-private/w3-api-regression.json

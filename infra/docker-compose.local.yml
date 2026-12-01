@@ -1,0 +1,75 @@
+# Isolated local prototype. No existing volumes or shared database are modified.
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
+      MYSQL_DATABASE: ouc_tongpin
+      MYSQL_USER: tongpin
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+    volumes:
+      - local-mysql:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD=$$MYSQL_PASSWORD mysql -u tongpin -D ouc_tongpin -e "SELECT 1"']
+      interval: 5s
+      retries: 40
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    command: [sh, -c, 'exec redis-server --requirepass "$$REDIS_PASSWORD"']
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping']
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+  algo:
+    build: ../services/algo
+    environment:
+      MODERATION_AI_BASE_URL: ${MODERATION_AI_BASE_URL:-}
+      MODERATION_AI_API_KEY: ${MODERATION_AI_API_KEY:-}
+      MODERATION_AI_MODEL: ${MODERATION_AI_MODEL:-}
+      MODERATION_AI_TIMEOUT_SECONDS: "15"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+  api:
+    build: ../services/api-server
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/ouc_tongpin?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      MYSQL_USER: tongpin
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      ANON_ID_SECRET: ${ANON_ID_SECRET:?required}
+      WX_MOCK_ENABLED: ${WX_MOCK_ENABLED:-true}
+      WX_APPID: ${WX_APPID:-}
+      WX_SECRET: ${WX_SECRET:-}
+      ADMIN_USER_IDS: ${ADMIN_USER_IDS:-1}
+      MODERATION_BASE_URL: http://algo:8000
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Shanghai
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      algo: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, http://localhost:8080/internal/health]
+      interval: 5s
+      retries: 40
+    restart: unless-stopped
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.web
+    ports: ["127.0.0.1:18080:80"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+volumes:
+  local-mysql:

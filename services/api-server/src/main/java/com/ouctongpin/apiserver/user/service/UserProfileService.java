@@ -44,12 +44,12 @@ public class UserProfileService {
 
         // Check before any write; a blocked hit (422) or unavailable service (503)
         // aborts the whole transaction, so no profile/tag row is persisted.
-        requireAllowed(nickname);
-        requireAllowed(bio);
-        for (String tag : interests) requireAllowed(tag);
-        for (String tag : skills) requireAllowed(tag);
-        for (String tag : taboos) requireAllowed(tag);
-        for (String tag : wants) requireAllowed(tag);
+        // 一次提交完整画像上下文，避免每个标签触发一次 AI 请求。
+        requireAllowed("昵称：" + nickname + "\n关于我：" + (bio == null ? "" : bio)
+                + "\n我喜欢：" + String.join("、", interests)
+                + "\n活动技能：" + String.join("、", skills)
+                + "\n我的雷点：" + String.join("、", taboos)
+                + "\n我想找：" + String.join("、", wants));
 
         UserProfile profile = new UserProfile();
         profile.setId(userId);

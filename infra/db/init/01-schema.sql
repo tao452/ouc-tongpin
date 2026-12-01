@@ -174,3 +174,46 @@ CREATE TABLE IF NOT EXISTS `match_application` (
   KEY `idx_apply_target` (`target_user_id`, `status`),
   KEY `idx_apply_applicant` (`applicant_user_id`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Additive migration; works with MySQL 8 and the H2 acceptance database.
+CREATE TABLE IF NOT EXISTS user_status (
+ user_id BIGINT PRIMARY KEY, group_name VARCHAR(16) NOT NULL, mood VARCHAR(24) NOT NULL,
+ text VARCHAR(100) NOT NULL, expires_at TIMESTAMP NOT NULL, created_at TIMESTAMP NOT NULL
+);
+CREATE TABLE IF NOT EXISTS companion_conversation (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, user_low BIGINT NOT NULL, user_high BIGINT NOT NULL,
+ created_at TIMESTAMP NOT NULL, UNIQUE(user_low,user_high)
+);
+CREATE TABLE IF NOT EXISTS companion_message (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, conversation_id BIGINT NOT NULL, sender_id BIGINT NOT NULL,
+ client_id VARCHAR(64) NOT NULL, content VARCHAR(500) NOT NULL, created_at TIMESTAMP NOT NULL,
+ UNIQUE(conversation_id,sender_id,client_id)
+);
+CREATE TABLE IF NOT EXISTS companion_attendance (
+ conversation_id BIGINT NOT NULL, user_id BIGINT NOT NULL, confirmed_at TIMESTAMP NOT NULL,
+ PRIMARY KEY(conversation_id,user_id)
+);
+CREATE TABLE IF NOT EXISTS companion_review (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, conversation_id BIGINT NOT NULL, reviewer_id BIGINT NOT NULL,
+ target_id BIGINT NOT NULL, rating INT NOT NULL, content VARCHAR(200) NOT NULL, created_at TIMESTAMP NOT NULL,
+ UNIQUE(reviewer_id,target_id)
+);
+CREATE TABLE IF NOT EXISTS user_credit (
+ user_id BIGINT PRIMARY KEY, score INT NOT NULL DEFAULT 80, updated_at TIMESTAMP NOT NULL,
+ CHECK(score >= 0 AND score <= 100)
+);
+CREATE TABLE IF NOT EXISTS credit_event (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT NULL, event_key VARCHAR(120) NOT NULL,
+ kind VARCHAR(32) NOT NULL, delta INT NOT NULL, score_after INT NOT NULL, created_at TIMESTAMP NOT NULL,
+ UNIQUE(user_id,event_key)
+);
+CREATE TABLE IF NOT EXISTS companion_ticket (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, reporter_id BIGINT NOT NULL, type VARCHAR(16) NOT NULL,
+ object_type VARCHAR(20) NOT NULL, object_id BIGINT NOT NULL, reason VARCHAR(500) NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'OPEN', resolution VARCHAR(500), created_at TIMESTAMP NOT NULL,
+ resolved_at TIMESTAMP, UNIQUE(reporter_id,type,object_type,object_id)
+);
+CREATE TABLE IF NOT EXISTS companion_audit (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, admin_id BIGINT NOT NULL, object_type VARCHAR(20) NOT NULL,
+ object_id BIGINT NOT NULL, action VARCHAR(24) NOT NULL, reason VARCHAR(500) NOT NULL,
+ created_at TIMESTAMP NOT NULL
+);

@@ -1,0 +1,9 @@
+# Isolated CI transport fixture. Never include this override in a user deployment.
+services:
+  algo:
+    volumes:
+      - ../scripts/ci/ai-provider-fixture.py:/opt/ci/ai-provider-fixture.py:ro
+    command:
+      - sh
+      - -c
+      - python /opt/ci/ai-provider-fixture.py & exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log

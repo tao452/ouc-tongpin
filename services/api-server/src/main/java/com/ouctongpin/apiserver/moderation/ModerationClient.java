@@ -28,7 +28,7 @@ public class ModerationClient {
             @Value("${moderation.base-url:http://localhost:8000}") String baseUrl) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);
-        factory.setReadTimeout(3000);
+        factory.setReadTimeout(20000);
         this.client = builder.baseUrl(baseUrl).requestFactory(factory).build();
     }
 
@@ -56,7 +56,7 @@ public class ModerationClient {
         boolean high = result.hits().stream().anyMatch(hit -> hit.level() == Level.HIGH);
         if (result.passed() == high) throw unavailable();
         if (!result.passed()) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Content blocked");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "内容未通过审核，请调整后重试");
         }
         return result;
     }
@@ -81,6 +81,6 @@ public class ModerationClient {
 
     private static ResponseStatusException unavailable() {
         return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                "Content check unavailable; retry later");
+                "AI 审核暂不可用，请稍后重试");
     }
 }

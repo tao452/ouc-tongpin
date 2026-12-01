@@ -1,0 +1,158 @@
+.chat-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f4f8fb;
+}
+.match-banner {
+  background: linear-gradient(110deg, #e0f9ea, #f1fcf5);
+  border: 1rpx solid #ceeedc;
+  margin: 22rpx 24rpx 12rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  color: #3c8566;
+}
+.match-banner .small {
+  font-size: 21rpx;
+  color: #73a28a;
+}
+.more {
+  font-size: 38rpx;
+  padding: 10rpx;
+}
+.message-scroll {
+  flex: 1;
+  height: 0;
+  min-height: 160rpx;
+  box-sizing: border-box;
+  padding: 0 24rpx;
+}
+.chat-hint {
+  text-align: center;
+  font-size: 20rpx;
+  color: #9cabb4;
+  margin: 20rpx 0 32rpx;
+}
+.bubble-row {
+  display: flex;
+  gap: 14rpx;
+  margin: 24rpx 0;
+}
+.bubble-avatar {
+  width: 58rpx;
+  height: 58rpx;
+  line-height: 58rpx;
+  text-align: center;
+  background: #e2eef5;
+  color: #6790a5;
+  border-radius: 50%;
+  font-size: 25rpx;
+  flex-shrink: 0;
+}
+.bubble-wrap {
+  max-width: 76%;
+}
+.bubble {
+  padding: 20rpx 24rpx;
+  border: 1rpx solid #e5edef;
+  background: #fff;
+  border-radius: 4rpx 22rpx 22rpx 22rpx;
+  color: #384c58;
+  word-break: break-all;
+  white-space: pre-wrap;
+  font-size: 27rpx;
+}
+.bubble-time {
+  font-size: 19rpx;
+  color: #9eaeb5;
+  margin-top: 7rpx;
+}
+.outgoing {
+  flex-direction: row-reverse;
+}
+.outgoing .bubble {
+  background: #c9f3dc;
+  border-color: #bcebcf;
+  border-radius: 22rpx 4rpx 22rpx 22rpx;
+}
+.outgoing .bubble-time {
+  text-align: right;
+}
+.outgoing .bubble-avatar {
+  background: #d5ecdf;
+  color: #579a7a;
+}
+.chat-controls {
+  padding: 12rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #f8fcfd;
+  border-top: 1rpx solid #e3edee;
+}
+.topics {
+  white-space: nowrap;
+  margin-bottom: 18rpx;
+}
+.topic-row {
+  display: flex;
+  gap: 12rpx;
+}
+.topic-card {
+  display: inline-block;
+  padding: 12rpx 20rpx;
+  background: #e7f3fa;
+  border: 1rpx solid #d1e6ef;
+  color: #578291;
+  border-radius: 18rpx;
+  font-size: 23rpx;
+  flex-shrink: 0;
+}
+.actions {
+  margin-bottom: 16rpx;
+}
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.composer input {
+  flex: 1;
+  background: #eef4f7;
+  border: 1rpx solid #dfe9ee;
+  border-radius: 20rpx;
+  padding: 20rpx;
+  font-size: 26rpx;
+}
+.send {
+  flex: 0 0 94rpx;
+  padding: 18rpx 10rpx;
+}
+.attendance-hint {
+  font-size: 20rpx;
+  color: #8ba69b;
+  text-align: center;
+  margin-bottom: 12rpx;
+}
+.review-mask {
+  position: fixed;
+  inset: 0;
+  background: #18352d66;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 30rpx;
+}
+.review-panel {
+  width: 100%;
+  padding: 38rpx;
+}
+.stars {
+  display: flex;
+  justify-content: center;
+  gap: 22rpx;
+  margin: 30rpx 0;
+  font-size: 68rpx;
+  color: #dce5e6;
+}
+.stars .lit {
+  color: #e7b552;
+}

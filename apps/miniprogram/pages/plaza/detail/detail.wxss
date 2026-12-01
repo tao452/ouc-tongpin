@@ -245,3 +245,12 @@ page {
   background: #426b7a;
   color: #ffffff;
 }
+
+.apply-btn {
+  width: 100%;
+  background: linear-gradient(110deg, #51c5a8, #1db77e);
+}
+.retry-btn,
+.confirm-btn {
+  background: #24b88a;
+}

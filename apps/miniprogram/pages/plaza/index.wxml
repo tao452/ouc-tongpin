@@ -1,92 +1,17 @@
 <view class="page">
-  <!-- 顶部标题 -->
-  <view class="header">
-    <view class="title">搭子广场</view>
-    <view class="description">发现志同道合的校园搭子</view>
-  </view>
-
-  <!-- 搜索框 -->
-  <view class="search-box">
-    <view class="search-icon">⌕</view>
-    <input
-      class="search-input"
-      placeholder="搜索你感兴趣的需求"
-      value="{{keyword}}"
-      bindinput="onSearch"
-    />
-  </view>
-
-  <!-- 功能入口 -->
-  <view class="entry-list">
-    <view class="entry-card need-entry" bindtap="goToNeeds">
-      <view class="entry-icon">📋</view>
-      <view class="entry-info">
-        <view class="entry-title">需求广场</view>
-        <view class="entry-desc">看看大家正在寻找什么</view>
-      </view>
-      <view class="entry-arrow">›</view>
-    </view>
-
-    <view class="entry-card match-entry" bindtap="goToMatch">
-      <view class="entry-icon">🤝</view>
-      <view class="entry-info">
-        <view class="entry-title">搭子匹配</view>
-        <view class="entry-desc">找到兴趣相投的伙伴</view>
-      </view>
-      <view class="entry-arrow">›</view>
-    </view>
-  </view>
-
-  <!-- 示例需求：演示数据，列表 / 筛选接口属 V1.0 #12，暂未开放 -->
-  <view class="section">
-    <view class="section-header">
-      <view class="section-title">示例需求</view>
-      <view class="section-more" bindtap="goToNeeds">列表后续开放</view>
-    </view>
-    <view class="demo-note">以下为演示数据 · 需求列表与筛选属 V1.0（#12），接口暂未开放</view>
-
-    <view wx:if="{{filteredNeeds.length > 0}}">
-      <view
-        class="need-card"
-        wx:for="{{filteredNeeds}}"
-        wx:key="id"
-      >
-        <view class="need-top">
-          <view class="need-scene">{{item.scene}}</view>
-          <view class="need-status">{{item.status}}</view>
-        </view>
-
-        <view class="need-description">{{item.description}}</view>
-
-        <view class="need-meta">
-          <view>时间：{{item.time}}</view>
-          <view>地点：{{item.location}}</view>
-        </view>
-
-        <view class="need-bottom">
-          <view class="need-tags">
-            <text
-              class="tag"
-              wx:for="{{item.tags}}"
-              wx:for-item="tag"
-              wx:key="*this"
-            >{{tag}}</text>
-          </view>
-          <view class="need-people">{{item.people}}</view>
-        </view>
-      </view>
-    </view>
-
-    <view wx:else class="empty-state">
-      <view class="empty-text">暂时没有找到相关需求</view>
-    </view>
-  </view>
-
-  <!-- 发布需求按钮 -->
-  <view class="publish-area">
-    <button class="publish-button" bindtap="goToPublish">
-      + 发布我的需求
-    </button>
-    <view class="publish-tip">说出你的想法，寻找合适的校园搭子</view>
-  </view>
+ <view class="page-title">找搭子</view><view class="subtitle">把想做的事，变成一起做的事</view>
+ <button class="primary" bindtap="match">去匹配 ⚡</button>
+ <view class="search-box"><text>⌕</text><input placeholder="搜索活动、关键词、地点…" value="{{keyword}}" bindinput="search" confirm-type="search"/></view>
+ <scroll-view scroll-x class="filter-scroll"><view class="filter-row"><view wx:for="{{scenes}}" wx:key="*this" class="chip {{scene===item?'selected':''}}" data-scene="{{item}}" bindtap="select">{{item}}</view></view></scroll-view>
+ <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+ <view class="section-head"><text class="strong">同学正在约</text><text class="small muted">{{items.length}} 个活动</text></view>
+ <view wx:for="{{items}}" wx:key="id" class="need-card card" data-id="{{item.id}}" bindtap="detail">
+  <view class="row between"><view class="need-title">{{item.title}}</view><text class="pill blue-pill">{{item.scene}}</text></view>
+  <view class="need-desc">{{item.description || '一起出发，认识校园里的同频搭子'}}</view>
+  <view class="small muted">◷ {{item.time}}</view><view class="small muted">⌖ {{item.location || '地点待商议'}} <text wx:if="{{item.distance != null}}">· {{item.distance}} km</text></view>
+  <view class="row between need-foot"><text class="small muted">{{item.publishText}}</text><view class="mini-apply">查看详情 · 申请 →</view></view>
+ </view>
+ <view wx:if="{{!items.length}}" class="empty card">{{loading?'正在寻找同学的活动…':'还没有符合条件的需求'}}<view class="small">换个关键词，或发布你的第一个活动</view></view>
+ <view class="footer" wx:if="{{items.length}}">{{more?'继续上滑加载更多':'已经看到全部活动了'}}</view>
+ <view class="floating-add" bindtap="publish">+</view>
 </view>
