@@ -10,7 +10,7 @@ AI 必须返回严格 JSON 决策，按语境允许普通校园交流、拒绝�
 
 AI 超时默认 15 秒，Java 等待 20 秒，网关 25 秒，小程序写请求 30 秒。画像各栏合并为一次审核，避免逐标签调用。`GET /health` 仅检查进程存活，不代表提供商凭据可用。
 
-2026-12-01 本地已接入 DeepSeek：`https://api.deepseek.com`、`deepseek-flash`。用户已在忽略提交的环境文件配置密钥，旧审核容器已替换，完成一次真实正常文本连接检查。审核请求显式关闭 DeepSeek 默认思考模式，保留短 JSON 决策；其他兼容提供商不发送该扩展字段。参考 [思考模式开关](https://api-docs.deepseek.com/guides/thinking_mode/)。
+2026-12-01 本地已接入 DeepSeek：`https://api.deepseek.com`、`deepseek-v4-flash`。用户已在忽略提交的环境文件配置密钥，旧审核容器已替换，完成一次真实正常文本连接检查。审核请求显式关闭 DeepSeek 默认思考模式，保留短 JSON 决策；其他兼容提供商不发送该扩展字段。参考 [思考模式开关](https://api-docs.deepseek.com/guides/thinking_mode/)。
 
 修改配置或源码后，从仓库根目录执行 `python scripts/local/run.py start --cached --services algo`。此命令构建当前源码，不直接复用旧算法镜像。真实语义准确率与界面效果由用户验收，连接检查不代表完整业务验收。
 

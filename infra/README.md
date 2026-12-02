@@ -6,6 +6,12 @@
 
 ## 启动
 
+首次使用建议按 [AI 审核部署指南](AI审核部署指南.md) 执行 `python scripts/deploy/run.py init`，
+填写私有配置后运行 `python scripts/deploy/run.py start`。入口会随机生成基础设施密钥，保留已有 `.env`，
+并将真实 AI 调用检查作为启动的最后一步；失败返回非零，保留服务和数据。
+
+以下为等价的手动 Compose 操作，创建 `.env` 仅限首次初始化，不要覆盖已有配置：
+
 在仓库根目录执行：
 
 ```powershell
@@ -21,6 +27,8 @@ docker compose --env-file .env -f infra/docker-compose.yml exec -T algo python -
 `infra/docker-compose.ci.yml`；测试配置和合成提供商不得用于团队部署。生成脚本拒绝覆盖已有 `.env`，输出不显示密钥。
 
 ## 部署后继续使用大模型审核
+
+配置项填写示例、共用团队后端、小程序连接和错误码处理见 [AI 审核部署指南](AI审核部署指南.md)。
 
 在线审核固定使用 `AiModerationService`。每套服务端都从私有环境变量读取 API 地址、模型和 key；源码推送不会携带 key。
 `.env.example` 已填写 DeepSeek 的地址和模型默认值。缺少 `MODERATION_AI_API_KEY` 时 Compose 会直接指出缺少配置，

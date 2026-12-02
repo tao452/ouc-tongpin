@@ -103,6 +103,8 @@ jobs:
               - 'scripts/qa/**'
               - 'scripts/w1/**'
               - 'scripts/release/**'
+              - 'scripts/deploy/**'
+              - 'scripts/local/run.py'
               - 'docs/qa/s1-test-cases.json'
               - 'docs/qa/data/**'
               - '.github/workflows/**'
@@ -185,7 +187,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements-dev.txt
-      - run: ruff check app tests scripts ../../scripts/qa ../../scripts/w1 ../../scripts/release
+      - run: ruff check app tests scripts ../../scripts/qa ../../scripts/w1 ../../scripts/release ../../scripts/deploy
       - run: pytest -q --junitxml=pytest-junit.xml
       - name: W2 content safety regression gate
         run: >-
