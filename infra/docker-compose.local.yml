@@ -29,9 +29,9 @@ services:
   algo:
     build: ../services/algo
     environment:
-      MODERATION_AI_BASE_URL: ${MODERATION_AI_BASE_URL:-}
-      MODERATION_AI_API_KEY: ${MODERATION_AI_API_KEY:-}
-      MODERATION_AI_MODEL: ${MODERATION_AI_MODEL:-}
+      MODERATION_AI_BASE_URL: ${MODERATION_AI_BASE_URL:-https://api.deepseek.com}
+      MODERATION_AI_API_KEY: ${MODERATION_AI_API_KEY:?Set MODERATION_AI_API_KEY on the server}
+      MODERATION_AI_MODEL: ${MODERATION_AI_MODEL:-deepseek-flash}
       MODERATION_AI_TIMEOUT_SECONDS: "15"
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]

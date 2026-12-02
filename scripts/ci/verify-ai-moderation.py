@@ -33,10 +33,10 @@ def main():
         status, body = request("/api/moderation/check", {"text": text})
         assert status == 200 and body["passed"] is expected
         results.append({"case": "allow" if expected else "block", "http": status})
-    for text in ["CI_PROVIDER_REVIEW", "CI_PROVIDER_INVALID_JSON",
-                 "CI_PROVIDER_TRUNCATED", "CI_PROVIDER_UNAVAILABLE"]:
+    for text, expected in [("CI_PROVIDER_REVIEW", 422), ("CI_PROVIDER_INVALID_JSON", 503),
+                           ("CI_PROVIDER_TRUNCATED", 503), ("CI_PROVIDER_UNAVAILABLE", 503)]:
         status, _ = request("/api/moderation/check", {"text": text})
-        assert status == 503, text
+        assert status == expected, text
         results.append({"case": text, "http": status})
 
     status, account = request("/api/auth/login", {"code": "ci-ai-" + uuid.uuid4().hex})

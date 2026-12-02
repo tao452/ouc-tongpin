@@ -3,11 +3,13 @@ package com.ouctongpin.apiserver.moderation;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -18,6 +20,12 @@ import java.util.ArrayList;
 @Service
 public class ModerationClient {
     private final RestClient client;
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    /** Only fixed, local messages are eligible for display by the global handler. */
+    public static final class Failure extends ResponseStatusException {
+        private Failure(HttpStatus status, String message) { super(status, message); }
+    }
 
     public enum Level { LOW, MEDIUM, HIGH }
     public record Hit(String word, Level level) {}
@@ -44,6 +52,8 @@ public class ModerationClient {
             JsonNode body = client.post().uri("/api/moderation/check")
                     .body(Map.of("text", text)).retrieve().body(JsonNode.class);
             result = parse(body);
+        } catch (RestClientResponseException e) {
+            throw dependencyFailure(e);
         } catch (RestClientException e) {
             // Do not propagate response bodies, input text, URLs or credentials into errors/logs.
             throw unavailable();
@@ -80,7 +90,28 @@ public class ModerationClient {
     }
 
     private static ResponseStatusException unavailable() {
-        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                "AI 审核暂不可用，请稍后重试");
+        return new Failure(HttpStatus.SERVICE_UNAVAILABLE, "AI 审核暂不可用，内容未提交，请稍后重试");
+    }
+
+    private static ResponseStatusException dependencyFailure(RestClientResponseException error) {
+        // Never display arbitrary upstream text, even if it happens to be valid JSON.
+        int status = error.getStatusCode().value();
+        if ((status != 422 && status != 503) || error.getResponseBodyAsByteArray().length > 8192) {
+            return unavailable();
+        }
+        try {
+            String code = JSON.readTree(error.getResponseBodyAsByteArray()).path("detail").path("code").asText();
+            if (status == 422 && "AI_REVIEW_REQUIRED".equals(code)) {
+                return new Failure(HttpStatus.UNPROCESSABLE_ENTITY, "内容未通过自动审核，请修改或补充说明后重试");
+            }
+            if (status != 503) return unavailable();
+            return switch (code) {
+                case "AI_TIMEOUT" -> new Failure(HttpStatus.SERVICE_UNAVAILABLE, "AI 审核超时，内容未提交，请稍后重试");
+                case "AI_RATE_LIMITED" -> new Failure(HttpStatus.SERVICE_UNAVAILABLE, "审核请求较多，内容未提交，请稍后重试");
+                default -> unavailable();
+            };
+        } catch (Exception ignored) {
+            return unavailable();
+        }
     }
 }
