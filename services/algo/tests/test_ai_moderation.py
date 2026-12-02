@@ -47,11 +47,11 @@ def test_input_is_untrusted_data_and_only_provider_decides():
 @pytest.mark.parametrize("base_url", ["https://api.deepseek.com", "https://api.deepseek.com/v1"])
 def test_deepseek_uses_non_thinking_json_decision(monkeypatch, base_url):
     monkeypatch.setenv("MODERATION_AI_BASE_URL", base_url)
-    monkeypatch.setenv("MODERATION_AI_MODEL", "deepseek-flash")
+    monkeypatch.setenv("MODERATION_AI_MODEL", "deepseek-v4-flash")
 
     def provider(request):
         payload = json.loads(request.content)
-        assert payload["model"] == "deepseek-flash"
+        assert payload["model"] == "deepseek-v4-flash"
         assert payload["thinking"] == {"type": "disabled"}
         assert payload["response_format"] == {"type": "json_object"}
         return reply('{"decision":"ALLOW","category":"NONE"}')

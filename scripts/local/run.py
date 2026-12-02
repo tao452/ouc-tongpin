@@ -67,7 +67,7 @@ def main():
         keys = ["MYSQL_ROOT_PASSWORD", "MYSQL_PASSWORD", "REDIS_PASSWORD", "JWT_SECRET", "ANON_ID_SECRET"]
         ENV.write_text("\n".join(key + "=" + secrets.token_hex(32) for key in keys)
                        + "\nADMIN_USER_IDS=1\nMODERATION_AI_BASE_URL=https://api.deepseek.com\n"
-                       + "MODERATION_AI_MODEL=deepseek-flash\nMODERATION_AI_API_KEY=\n", encoding="utf-8")
+                       + "MODERATION_AI_MODEL=deepseek-v4-flash\nMODERATION_AI_API_KEY=\n", encoding="utf-8")
     if args.action == "init":
         print("Private .env.local-buddy is ready; configure the AI key before start. Existing values were preserved.")
         return 0

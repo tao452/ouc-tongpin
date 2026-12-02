@@ -15,7 +15,7 @@ python scripts/local/run.py init
 
 脚本创建被 Git 忽略的 `.env.local-buddy`，随机生成数据库、Redis、JWT 等本机密钥，不覆盖已有值。
 在该文件中填写 `MODERATION_AI_API_KEY`，确认 `MODERATION_AI_BASE_URL` 和 `MODERATION_AI_MODEL` 与自己的 DeepSeek 账号一致。
-已有配置采用 `https://api.deepseek.com` / `deepseek-flash`；如账号的模型不同，填写实际可用模型名。
+已有配置采用 `https://api.deepseek.com` / `deepseek-v4-flash`；如账号的模型不同，填写实际可用模型名。
 真实 API 请求消耗该账号的额度。没有密钥时，涉及文字审核的写入不会放行，也不会退回旧词库。
 若团队决定共用负责人的 key，可私下配置到服务端，或共用一套已配置 key 的后端；key 不需要分发给小程序用户。
 标准 Compose 也会检查 key 是否配置，部署与共享方式见 [基础设施说明](../../infra/README.md)。

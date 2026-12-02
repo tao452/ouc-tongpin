@@ -31,7 +31,7 @@ python scripts/deploy/run.py init
 
 ```dotenv
 MODERATION_AI_BASE_URL=https://api.deepseek.com
-MODERATION_AI_MODEL=deepseek-flash
+MODERATION_AI_MODEL=deepseek-v4-flash
 MODERATION_AI_API_KEY=在服务端填写你的有效API密钥
 ```
 
@@ -57,7 +57,7 @@ python scripts/deploy/run.py start
 成功时能看到类似结果：
 
 ```json
-{"engine":"ai","provider":"api.deepseek.com","model":"deepseek-flash","status":"PASS"}
+{"engine":"ai","provider":"api.deepseek.com","model":"deepseek-v4-flash","status":"PASS"}
 ```
 
 检查只发送一条固定的普通校园文本，不创建业务数据、不输出密钥，会消耗少量模型额度。
