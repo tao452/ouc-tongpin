@@ -123,7 +123,8 @@ CREATE TABLE IF NOT EXISTS `buddy_demand` (
   `deleted`          INT           NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `idx_need_user` (`user_id`),
-  KEY `idx_need_status_created` (`status`, `created_at`)
+  KEY `idx_need_status_created` (`status`, `created_at`),
+  KEY `idx_need_status_time` (`status`, `event_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 组队空间表（W6 / US-17）
