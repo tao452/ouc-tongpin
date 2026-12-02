@@ -61,6 +61,37 @@ public class AuthService {
         return res;
     }
 
+    /** 学号认证：11 位数字，重复绑定返回 409；身份只从 userId 传入，不接受客户端自报。 */
+    public Map<String, Object> verifyStudent(long userId, String studentId) {
+        if (studentId == null || !studentId.matches("\\d{11}"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "学号必须是 11 位数字");
+
+        Auth mine = authMapper.selectOne(new LambdaQueryWrapper<Auth>().eq(Auth::getUserId, userId));
+        Auth duplicate = authMapper.selectOne(new LambdaQueryWrapper<Auth>()
+                .eq(Auth::getStudentNo, studentId).ne(Auth::getUserId, userId));
+        if (duplicate != null)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "该学号已被其他账号绑定");
+
+        if (mine == null) {
+            mine = new Auth();
+            mine.setUserId(userId);
+            mine.setCreatedAt(java.time.LocalDateTime.now());
+            mine.setStudentNo(studentId);
+            try {
+                authMapper.insert(mine);
+            } catch (DuplicateKeyException concurrent) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "认证提交冲突，请重试");
+            }
+        } else {
+            mine.setStudentNo(studentId);
+            authMapper.updateById(mine);
+        }
+
+        Map<String, Object> res = new HashMap<>();
+        res.put("status", "VERIFIED");
+        return res;
+    }
+
     private Auth find(String lookup) {
         return authMapper.selectOne(new LambdaQueryWrapper<Auth>().eq(Auth::getOpenid, lookup));
     }
