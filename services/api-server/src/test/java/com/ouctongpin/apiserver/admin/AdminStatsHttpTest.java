@@ -82,9 +82,6 @@ class AdminStatsHttpTest {
         jdbc.update("INSERT INTO buddy_demand(user_id, scene, status, deleted) VALUES (2,'饭','OPEN',0)");
         jdbc.update("INSERT INTO buddy_demand(user_id, scene, status, deleted) VALUES (2,'课','CLOSED',0)");
         jdbc.update("INSERT INTO buddy_demand(user_id, scene, status, deleted) VALUES (2,'删','OPEN',1)");
-        // team: 1 active + 1 deleted
-        jdbc.update("INSERT INTO team(name, owner_user_id, deleted) VALUES ('队A', 1, 0)");
-        jdbc.update("INSERT INTO team(name, owner_user_id, deleted) VALUES ('队B', 2, 1)");
     }
 
     private String token(long id) { return jwt.generateToken(id); }
@@ -108,7 +105,7 @@ class AdminStatsHttpTest {
         assertEquals(2, data.get("openDemandTotal").asLong());
         assertEquals(2, data.get("userTotal").asLong());        // deleted user excluded
         assertEquals(1, data.get("verifiedUserTotal").asLong());
-        assertEquals(1, data.get("teamTotal").asLong());
+        assertNull(data.get("teamTotal"), "组队空间已下线，统计不再返回 teamTotal");
         assertFalse(data.get("computedAt").isNull());
     }
 

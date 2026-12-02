@@ -10,6 +10,5 @@ public class AdminStatsResponse {
     private long openDemandTotal;
     private long userTotal;
     private long verifiedUserTotal;
-    private long teamTotal;
     private Instant computedAt = Instant.now();
 }
