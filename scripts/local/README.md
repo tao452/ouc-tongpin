@@ -25,9 +25,10 @@ python scripts/local/run.py start
 python scripts/local/seed.py
 ```
 
-确认使用真实大模型：在仓库根目录执行
-`docker compose --project-name ouc-tongpin-local --env-file .env.local-buddy -f infra/docker-compose.local.yml exec -T algo python -m app.verify_moderation`。
-该检查使用一条固定普通文本，不创建业务数据，真实调用会使用少量模型额度。使用专用 WSL daemon 时，在该 daemon 所在环境运行同一命令。
+`start` 在服务启动后自动检查真实大模型；检查失败返回非零，保留容器和数据库以便排查，不能视为部署已就绪。
+单独复查执行 `python scripts/local/run.py verify`，自动沿用当前配置的 Docker / WSL daemon。
+该检查使用一条固定普通文本，不创建业务数据，真实调用会使用少量模型额度。
+配置填写示例、团队共用后端和错误码处理见 [AI 审核部署指南](../../infra/AI审核部署指南.md)。
 
 `seed.py` 用于全新的隔离本地库。先创建管理员 ID 1，再写入六个合成同学、画像、需求、临时状态、申请和一组聊天。
 这些不是其他队友的真实账号；认证标识也是本地夹具。初始化通过真实 AI 审核，必要时会产生 API 费用。
