@@ -173,7 +173,9 @@ paths:
       summary: 搭子广场列表（US-11）
       description: >
         游标分页：按自增 id 倒序，首次 cursorId=0，后续用上一页最后一条的 id 作游标；
-        返回条数不足 size 即为末页。关键词与活动类型在服务端分页前过滤；其他旧版筛选保留端侧行为。
+        返回条数不足 size 即为末页。关键词、活动类型与活动时间在服务端分页前过滤。
+        时间筛选支持 timeWindow 语义窗或 timeFrom/timeTo 闭区间，明确边界优先，from>to 返回 400；
+        语义窗按北京时间换算。
         title/category/time/peopleCount 由既有列派生，不是独立数据库字段。
       requestBody:
         required: true
@@ -189,6 +191,9 @@ paths:
                 myLatitude: { type: number, nullable: true }
                 radius: { type: integer, minimum: 1, maximum: 50000, default: 5000, description: 单位米 }
                 size: { type: integer, minimum: 1, maximum: 50, default: 10 }
+                timeWindow: { type: string, enum: [TODAY, TOMORROW, THIS_WEEK, WEEKEND, ALL], description: 语义时间窗，按北京时间换算；与 timeFrom/timeTo 二选一 }
+                timeFrom: { type: string, description: 活动时间下界，ISO-8601 date 或 date-time，闭区间 }
+                timeTo: { type: string, description: 活动时间上界，ISO-8601 date 或 date-time，闭区间 }
       responses:
         '200':
           description: 广场当前游标页

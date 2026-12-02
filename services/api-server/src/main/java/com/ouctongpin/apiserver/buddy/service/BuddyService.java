@@ -21,8 +21,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -97,6 +100,75 @@ public class BuddyService {
         }
     }
 
+    /**
+     * US-11 时间筛选：把 timeWindow 语义窗与 timeFrom/timeTo 明确边界归一成 [from, to]。
+     * 无时间条件返回 [null, null]；明确边界优先于语义窗；from>to 视为参数非法。
+     */
+    private static LocalDateTime[] resolveTimeRange(BuddyQueryReq req) {
+        LocalDateTime from = null;
+        LocalDateTime to = null;
+        LocalDate today = LocalDate.now(BEIJING);
+
+        String window = req.getTimeWindow() == null ? "" : req.getTimeWindow().trim().toUpperCase();
+        switch (window) {
+            case "":
+            case "ALL":
+                break;
+            case "TODAY":
+                from = today.atStartOfDay();
+                to = today.atTime(LocalTime.MAX);
+                break;
+            case "TOMORROW":
+                from = today.plusDays(1).atStartOfDay();
+                to = today.plusDays(1).atTime(LocalTime.MAX);
+                break;
+            case "THIS_WEEK":
+                from = today.with(DayOfWeek.MONDAY).atStartOfDay();
+                to = today.with(DayOfWeek.SUNDAY).atTime(LocalTime.MAX);
+                break;
+            case "WEEKEND":
+                from = today.with(DayOfWeek.SATURDAY).atStartOfDay();
+                to = today.with(DayOfWeek.SUNDAY).atTime(LocalTime.MAX);
+                break;
+            default:
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "timeWindow 只能是 TODAY / TOMORROW / THIS_WEEK / WEEKEND / ALL");
+        }
+
+        // 明确边界优先：给了 timeFrom/timeTo 就覆盖语义窗对应的一侧。
+        if (req.getTimeFrom() != null && !req.getTimeFrom().isBlank()) {
+            from = parseBoundary(req.getTimeFrom(), true);
+        }
+        if (req.getTimeTo() != null && !req.getTimeTo().isBlank()) {
+            to = parseBoundary(req.getTimeTo(), false);
+        }
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "timeFrom 不能晚于 timeTo");
+        }
+        return new LocalDateTime[]{from, to};
+    }
+
+    /** 时间边界兼容纯日期（2026-11-28）与 ISO date-time；纯日期按下界 00:00 / 上界 23:59:59 展开。 */
+    private static LocalDateTime parseBoundary(String raw, boolean lower) {
+        String value = raw.trim();
+        try {
+            if (value.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                LocalDate d = LocalDate.parse(value);
+                return lower ? d.atStartOfDay() : d.atTime(LocalTime.MAX);
+            }
+            return parseEventTime(value);
+        } catch (DateTimeParseException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "timeFrom/timeTo 必须是 ISO-8601 date 或 date-time");
+        }
+    }
+
+    /** 缓存 key 里对可选字符串参数做 URL-safe Base64，避免分隔符与中文引发 key 碰撞。 */
+    private static String b64(String value) {
+        if (value == null || value.isBlank()) return "-";
+        return java.util.Base64.getUrlEncoder().encodeToString(value.trim().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     private static String toJson(List<String> tags) {
         if (tags == null || tags.isEmpty()) {
             return null;
@@ -119,7 +191,7 @@ public class BuddyService {
         }
         BuddyDemand demand = buddyMapper.selectById(id);
         if (demand == null || !Integer.valueOf(0).equals(demand.getDeleted())
-                || !"OPEN".equals(demand.getStatus())) {
+            || !"OPEN".equals(demand.getStatus())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "需求不存在或已关闭");
         }
 
@@ -134,7 +206,7 @@ public class BuddyService {
         User user = demand.getUserId() == null ? null : userMapper.selectById(demand.getUserId());
         if (user != null && Integer.valueOf(0).equals(user.getDeleted())) {
             publisher.setNickname(user.getNickname() == null || user.getNickname().isBlank()
-                    ? "同校同学" : user.getNickname());
+                ? "同校同学" : user.getNickname());
             publisher.setAvatar(user.getAvatar());
         } else {
             publisher.setNickname("同校同学");
@@ -165,15 +237,26 @@ public class BuddyService {
     }
 
     public List<SquareItemResponse> getSquareList(BuddyQueryReq req) {
-        // 缓存 key 必须包含所有影响结果的查询参数，否则不同 radius/size 会串用同一份结果。
-        String cacheKey = "square:" + req.getCursorId() + ":" + req.getMyLongitude() + ":"
-            + req.getMyLatitude() + ":" + req.getRadius() + ":" + req.getSize();
+        // 先把时间筛选归一化成闭区间；非法组合直接抛 400，不进缓存也不查库。
+        LocalDateTime[] timeRange = resolveTimeRange(req);
+
+        // 缓存 key 必须包含所有影响结果的查询参数，否则不同 radius/size/时间窗会串用同一份结果。
+        // 基础段保持与历史一致（square:cursor:lng:lat:radius:size），keyword/scene/时间按需追加。
+        StringBuilder key = new StringBuilder("square:")
+            .append(req.getCursorId()).append(':')
+            .append(req.getMyLongitude()).append(':')
+            .append(req.getMyLatitude()).append(':')
+            .append(req.getRadius()).append(':')
+            .append(req.getSize());
         if (req.getKeyword()!=null || req.getScene()!=null) {
-            cacheKey += ":" + java.util.Base64.getUrlEncoder().encodeToString(
-                (req.getKeyword()==null?"":req.getKeyword().trim()).getBytes(java.nio.charset.StandardCharsets.UTF_8))
-                + ":" + java.util.Base64.getUrlEncoder().encodeToString(
-                (req.getScene()==null?"":req.getScene().trim()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            key.append(':').append(b64(req.getKeyword())).append(':').append(b64(req.getScene()));
         }
+        if (timeRange[0] != null || timeRange[1] != null) {
+            key.append(':')
+                .append(timeRange[0] == null ? "-" : timeRange[0].toString()).append(':')
+                .append(timeRange[1] == null ? "-" : timeRange[1].toString());
+        }
+        String cacheKey = key.toString();
 
         String cachedJson = redisTemplate.opsForValue().get(cacheKey);
         if (cachedJson != null) {
@@ -195,6 +278,10 @@ public class BuddyService {
             wrapper.and(q -> q.like(BuddyDemand::getScene,keyword).or().like(BuddyDemand::getRemark,keyword)
                 .or().like(BuddyDemand::getLocationAddress,keyword));
         }
+
+        // US-11 时间筛选：event_time 落在 [from, to] 闭区间内，命中 idx_need_status_time 组合索引。
+        if (timeRange[0] != null) wrapper.ge(BuddyDemand::getEventTime, timeRange[0]);
+        if (timeRange[1] != null) wrapper.le(BuddyDemand::getEventTime, timeRange[1]);
 
         if (req.getCursorId() != null && req.getCursorId() > 0) {
             wrapper.lt(BuddyDemand::getId, req.getCursorId());
