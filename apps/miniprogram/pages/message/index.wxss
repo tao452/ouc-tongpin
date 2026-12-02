@@ -18,3 +18,56 @@
   color: #7bc8b3;
   margin: 10rpx 0;
 }
+
+/* 对话 / 我的搭子 切换 */
+.tabs {
+  border-bottom: 2rpx solid #eef1f4;
+  margin: 28rpx 0 8rpx;
+}
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  font-size: 30rpx;
+  color: #8a95a5;
+  position: relative;
+}
+.tab.active {
+  color: #1f9d7c;
+  font-weight: 600;
+}
+.tab.active::after {
+  content: '';
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: -2rpx;
+  height: 4rpx;
+  border-radius: 4rpx;
+  background: #1f9d7c;
+}
+
+/* 我的搭子卡片 */
+.buddy-card {
+  margin-bottom: 20rpx;
+  align-items: flex-start;
+}
+.verified {
+  color: #1f9d7c;
+  font-size: 24rpx;
+  margin-left: 8rpx;
+}
+.credit {
+  color: #e08b2c;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+.tagline {
+  margin-top: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta {
+  margin-top: 14rpx;
+}
