@@ -85,7 +85,6 @@ def test_block_keeps_existing_java_contract():
         reply('{"decision":"ALLOW","category":"NONE","extra":"private"}'),
         reply('{"decision":"ALLOW","category":"HARASSMENT"}'),
         reply('{"decision":"BLOCK","category":"NONE"}'),
-        reply('{"decision":"REVIEW","category":"OTHER"}'),
         httpx.Response(200, json={"choices": []}),
         httpx.Response(200, content=b"x" * 65537),
         httpx.Response(401, text="provider credentials"),
@@ -109,6 +108,33 @@ def test_timeout_is_sanitized():
         with pytest.raises(ModerationUnavailable) as caught:
             AiModerationService(client=client).check("private user text")
     assert str(caught.value) == ""
+    assert caught.value.code == "AI_TIMEOUT"
+
+
+@pytest.mark.usefixtures("settings")
+@pytest.mark.parametrize(
+    "response, status, code",
+    [
+        (reply('{"decision":"REVIEW","category":"HARASSMENT"}'), 422, "AI_REVIEW_REQUIRED"),
+        (httpx.Response(401, text="private provider response"), 503, "AI_AUTH_FAILED"),
+        (httpx.Response(402, text="private provider response"), 503, "AI_QUOTA_EXHAUSTED"),
+        (httpx.Response(429, text="private provider response"), 503, "AI_RATE_LIMITED"),
+        (httpx.Response(503, text="private provider response"), 503, "AI_UNAVAILABLE"),
+        (reply("not JSON private provider response"), 503, "AI_INVALID_RESPONSE"),
+    ],
+)
+def test_review_is_not_an_outage_and_diagnostics_never_echo_content(
+    monkeypatch, caplog, response, status, code
+):
+    with httpx.Client(transport=httpx.MockTransport(lambda _: response)) as client:
+        monkeypatch.setattr(moderation, "service", AiModerationService(client=client))
+        result = TestClient(app).post("/api/moderation/check", json={"text": "private user text"})
+    assert result.status_code == status
+    assert result.json() == {"detail": {"code": code}}
+    assert code in caplog.text
+    for private in ("private user text", "private provider response", "private-unit-test-key"):
+        assert private not in caplog.text
+        assert private not in result.text
 
 
 def test_missing_config_returns_503_without_network_or_dictionary(monkeypatch):

@@ -250,7 +250,7 @@ paths:
       security: []
       tags: [moderation]
       summary: AI 语义内容审核
-      description: 服务端调用配置的 AI 模型审核语境，不读取分级词库或数据库敏感词表；无有效结果时返回 503，不自动放行。
+      description: 服务端调用配置的 AI 模型审核语境，不读取分级词库或数据库敏感词表；REVIEW 返回 422 提示补充说明，服务故障返回 503，均不自动放行。
       requestBody:
         required: true
         content:
@@ -281,11 +281,11 @@ paths:
 
         # 16 KiB 请求限制由网关执行；服务限制 text 字符数。
         '422':
-          description: 参数无效（不回显输入）
+          description: 参数无效，或 AI 返回 REVIEW（detail.code 为 AI_REVIEW_REQUIRED，提示修改或补充说明；不回显输入）
         '413':
           description: 请求体超过网关 16 KiB 上限
         '503':
-          description: AI 未配置、超时、需要复核或返回格式不可用；不得继续发布
+          description: AI 未配置、超时或返回格式不可用；detail.code 为固定诊断码，不包含原文或密钥，不得继续发布
 
   # ---------------- 用户资料 US-35 ----------------
   /api/user/profile:

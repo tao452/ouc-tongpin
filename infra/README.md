@@ -10,15 +10,37 @@
 
 ```powershell
 Copy-Item .env.example .env
-# 修改 .env 的三个数据库/缓存密码，ANON_ID_SECRET 填写至少 32 字节随机密钥
+# 修改数据库/缓存密码，填写 ANON_ID_SECRET、JWT_SECRET 与服务端 MODERATION_AI_API_KEY
 docker compose --env-file .env -f infra/docker-compose.yml config -q
 docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait --wait-timeout 240
-python scripts/e2e/foundation-smoke.py
+docker compose --env-file .env -f infra/docker-compose.yml exec -T algo python -m app.verify_moderation
 ```
 
 环境变量从根 `.env` 显式读取，不上传此文件。不要使用示例 change-me 密码对外部署。
-仅供一次性自动测试时，可用 `python scripts/ci/create-test-env.py` 生成随机测试配置；
-它拒绝覆盖已有 `.env`，输出不显示密钥。
+仅供一次性自动测试时，可用 `python scripts/ci/create-test-env.py` 生成随机测试配置，并加载
+`infra/docker-compose.ci.yml`；测试配置和合成提供商不得用于团队部署。生成脚本拒绝覆盖已有 `.env`，输出不显示密钥。
+
+## 部署后继续使用大模型审核
+
+在线审核固定使用 `AiModerationService`。每套服务端都从私有环境变量读取 API 地址、模型和 key；源码推送不会携带 key。
+`.env.example` 已填写 DeepSeek 的地址和模型默认值。缺少 `MODERATION_AI_API_KEY` 时 Compose 会直接指出缺少配置，
+不会启动一套没有可用审核配置的环境，也不会切回旧词库。
+
+可以由负责人把自己的 key 配置在一套团队后端中，所有小程序连接这套后端，其他成员不需要获得 key。
+若每位成员独立部署，也可以由负责人通过私下渠道在这些后端配置同一个 key；费用仍计入这个 key 所属账号，
+取得 key 的人也拥有调用权限。不要把包含 key 的环境文件提交到 GitHub、打进镜像或放进小程序配置。
+
+上面的 `app.verify_moderation` 命令会验证容器实际使用的是 AI 审核实例，并发送一次固定的普通活动文本。
+输出只包含引擎、提供商主机、模型和检查结果，不包含 key 或用户内容；真实检查会消耗少量 API 额度。
+`/health` 只证明进程存活，不能替代这项检查。修改 key 后需重新创建算法容器才能加载：
+
+```powershell
+docker compose --env-file .env -f infra/docker-compose.yml up -d --force-recreate algo
+docker compose --env-file .env -f infra/docker-compose.yml exec -T algo python -m app.verify_moderation
+```
+
+当前 Compose 仍只监听本机；多人或真机连接需要另行配置可访问的后端地址、HTTPS、微信合法域名和用户认证。
+对外部署时应限制直接访问算法服务与 `/api/moderation/check`，只允许后端业务审核调用，避免匿名消耗负责人额度。
 
 管理端及统一 API 入口 `http://127.0.0.1:8080`，MySQL 使用 `127.0.0.1:3307`。
 本机单独启动 Java 时需自行将 `.env` 中的值导入进程环境（Spring 不自动读取 `.env`）。

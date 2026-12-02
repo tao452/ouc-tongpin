@@ -4,6 +4,7 @@ No dictionary, database lookup or permissive fallback is used in this path.
 """
 
 import json
+import logging
 import os
 from typing import Literal
 from urllib.parse import urlsplit
@@ -13,9 +14,25 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.models.moderation import Hit, ModerationResponse
 
+logger = logging.getLogger(__name__)
+
 
 class ModerationUnavailable(Exception):
     """Public error deliberately contains no provider response, text, or credentials."""
+
+    def __init__(self, code: str = "AI_UNAVAILABLE"):
+        super().__init__()
+        self.code = code
+
+
+class ModerationReviewRequired(Exception):
+    """The provider answered successfully, but the text needs more context."""
+
+
+def failure(code: str, upstream_status: int | None = None) -> ModerationUnavailable:
+    # Log fixed diagnostic codes only. Never log the submitted text, key or provider body.
+    logger.warning("AI moderation failed code=%s upstream_status=%s", code, upstream_status)
+    return ModerationUnavailable(code)
 
 
 class Decision(BaseModel):
@@ -71,7 +88,7 @@ class AiModerationService:
 
     def check(self, text: str) -> ModerationResponse:
         if not self.configured():
-            raise ModerationUnavailable()
+            raise failure("AI_NOT_CONFIGURED")
         payload = {
             "model": self.model,
             "stream": False,
@@ -100,19 +117,29 @@ class AiModerationService:
                 for chunk in response.iter_bytes():
                     raw.extend(chunk)
                     if len(raw) > 65536:
-                        raise ModerationUnavailable()
+                        raise failure("AI_INVALID_RESPONSE")
             completion = json.loads(raw)
             choice = completion["choices"][0]
             if choice["finish_reason"] != "stop":
-                raise ModerationUnavailable()
+                raise failure("AI_INVALID_RESPONSE")
             decision = Decision.model_validate_json(choice["message"]["content"])
             if (decision.decision == "ALLOW") != (decision.category == "NONE"):
-                raise ModerationUnavailable()
-        except (httpx.HTTPError, ValueError, TypeError, KeyError, IndexError, ValidationError):
-            raise ModerationUnavailable() from None
+                raise failure("AI_INVALID_RESPONSE")
+        except httpx.TimeoutException:
+            raise failure("AI_TIMEOUT") from None
+        except httpx.HTTPStatusError as error:
+            status = error.response.status_code
+            code = {401: "AI_AUTH_FAILED", 403: "AI_AUTH_FAILED", 402: "AI_QUOTA_EXHAUSTED",
+                    429: "AI_RATE_LIMITED"}.get(status, "AI_UNAVAILABLE")
+            raise failure(code, status) from None
+        except httpx.HTTPError:
+            raise failure("AI_NETWORK_ERROR") from None
+        except (ValueError, TypeError, KeyError, IndexError, ValidationError):
+            raise failure("AI_INVALID_RESPONSE") from None
         if decision.decision == "REVIEW":
-            # A human review is required; do not pretend it was published or invent a queue item.
-            raise ModerationUnavailable()
+            # Ask for context; do not pretend the provider is down or invent a review queue.
+            logger.warning("AI moderation needs context code=AI_REVIEW_REQUIRED")
+            raise ModerationReviewRequired()
         allowed = decision.decision == "ALLOW"
         return ModerationResponse(
             passed=allowed,

@@ -30,6 +30,7 @@ jobs:
           python-version: '3.11'
       - name: Verify deployed AI review contract and failure handling
         run: |
+          docker compose --env-file .env -f infra/docker-compose.yml exec -T algo python -m app.verify_moderation
           python scripts/ci/verify-ai-moderation.py
           # CI uses a synthetic provider: no paid key, no claim about model accuracy.
           # The legacy dictionary's pure-function dataset regression stays in the algo job.
