@@ -1,0 +1,14 @@
+.tabs {
+  margin: 26rpx 0;
+}
+.tabs > view {
+  flex: 1;
+  text-align: center;
+}
+.application {
+  margin-bottom: 22rpx;
+}
+.context {
+  margin: 18rpx 0;
+  color: #617c87;
+}

@@ -1,105 +1,22 @@
-
-<view class="page">
-  <!-- 顶部品牌区域 -->
-  <view class="header">
-    <view class="brand">
-      <text class="brand-name">OUC 同频</text>
-      <text class="brand-subtitle">让每一次相遇，都恰好同频</text>
-    </view>
-    <view class="status">
-      <view
-        class="status-dot"
-        wx:if="{{loginSuccess}}"
-      ></view>
-      <text class="status-text">
-        {{loginReady ? (loginSuccess ? '已登录' : '登录异常') : '登录中'}}
-      </text>
-    </view>
+<view class="page home">
+  <view class="brand-row"><view><text class="eyebrow">SAME CAMPUS · SAME FREQUENCY</text><view class="brand-title">今天，遇见同频的人</view></view><text class="brand-symbol">✦</text></view>
+  <view class="match-hero">
+    <view class="hero-top"><view><text class="hero-kicker">OUC 同频</text><view class="hero-title">一键匹配</view><view class="hero-sub">从一个共同爱好，<view>开始一段校园同行。</view></view></view><view class="hero-art"><view class="orbit"></view><view class="orbit orbit-two"></view><text class="hero-person">👩🏻‍🎓</text><text class="hero-person second">👨🏻‍🎓</text><text class="hero-spark">✧</text></view></view>
+    <view class="scene-row"><view wx:for="{{scenes}}" wx:key="*this" class="scene {{selected === item ? 'scene-active' : ''}}" data-scene="{{item}}" bindtap="onSceneTap"><text class="scene-icon">{{icons[index]}}</text><text>{{item}}</text></view></view>
+    <button class="primary" loading="{{matching}}" disabled="{{matching}}" bindtap="onMatchTap">{{matching ? '正在匹配…' : (matched ? '重新匹配' : '开始匹配')}} <text class="button-arrow">→</text></button>
   </view>
-
-  <!-- 欢迎区域 -->
-  <view class="welcome">
-    <text class="welcome-title">今天，也要好好照顾自己。</text>
-    <text class="welcome-desc">记录心情，表达自己，遇见同频的人。</text>
+  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+  <view wx:if="{{matched}}" class="section" id="match-results">
+    <view class="section-head"><text class="section-title">最新匹配到的同学</text><text class="small muted">{{recommendations.length}} 位同频搭子</text></view>
+    <view class="match-context">当前偏好：{{selected}} · 根据画像与活动偏好排序</view>
+    <view wx:if="{{!recommendations.length}}" class="empty card">暂时没有合适的同学<view class="small">先完善画像，或换个活动偏好试试</view></view>
+    <view class="match-row card" wx:for="{{recommendations}}" wx:key="userId" data-id="{{item.userId}}" bindtap="onProfileTap"><view class="avatar tone-{{index % 3}}">{{item.nickname ? item.nickname[0] : '同'}}</view><view class="grow"><view class="strong">{{item.nickname}}</view><text class="small muted">{{item.bio || '一起找到校园里的小美好'}}</text><view wx:if="{{item.reason}}" class="match-reason">{{item.reason}}</view></view><view class="score-badge">契合度 {{item.score}}%</view></view>
   </view>
-
-  <!-- 学号认证提醒 -->
-  <view
-    class="verify-card"
-    wx:if="{{loginSuccess && needStudentVerify}}"
-    bindtap="goStudentVerify"
-  >
-    <view class="verify-content">
-      <text class="verify-title">完成校内身份认证</text>
-      <text class="verify-desc">认证后即可体验更多校园社交功能</text>
-    </view>
-    <text class="verify-action">去认证 ›</text>
+  <view class="section"><view class="section-head"><text class="section-title">每日推荐搭子</text><text class="text-link" bindtap="onRotateDailyTap">换一换 ↻</text></view>
+    <view class="daily-grid"><view class="daily-card card" wx:for="{{daily}}" wx:key="userId"><view class="row"><view class="avatar tone-{{index}}">{{item.nickname ? item.nickname[0] : '同'}}</view><view><view class="strong">{{item.nickname}}</view><text class="pill">契合 {{item.score}}%</text></view></view><view class="daily-bio muted small">{{item.bio || '等一个一起出发的你'}}</view><view class="row"><button class="outline compact" data-id="{{item.userId}}" bindtap="onProfileTap">看画像</button><button class="primary compact" data-id="{{item.userId}}" bindtap="onApplyTap">申请</button></view></view></view>
+    <view wx:if="{{!daily.length}}" class="empty card">推荐正在等你完善画像</view>
   </view>
-
-  <!-- 登录异常提示 -->
-  <view
-    class="notice-card"
-    wx:if="{{loginReady && !loginSuccess}}"
-  >
-    <text class="notice-text">暂时无法获取登录状态，请稍后重试。</text>
-  </view>
-
-  <!-- 核心功能 -->
-  <view class="section">
-    <view class="section-heading">
-      <text class="section-title">发现同频</text>
-      <text class="section-desc">从了解自己开始</text>
-    </view>
-
-    <!-- 情绪打卡 -->
-    <view class="feature-card checkin-card" bindtap="goCheckin">
-      <view class="feature-top">
-        <text class="feature-tag">DAILY MOOD</text>
-        <text class="feature-arrow">↗</text>
-      </view>
-      <text class="feature-title">情绪打卡</text>
-      <text class="feature-desc">记录此刻的心情，关注自己的情绪变化。</text>
-      <text class="feature-link">记录今天的心情 →</text>
-    </view>
-
-    <!-- 其他功能入口：双列布局 -->
-    <view class="feature-grid">
-      <!-- 匿名树洞 -->
-      <view class="small-card" bindtap="goTreehole">
-        <text class="small-card-tag">TREEHOLE</text>
-        <text class="small-card-title">匿名树洞</text>
-        <text class="small-card-desc">说出心里话</text>
-        <text class="feature-link">进入树洞 →</text>
-      </view>
-
-      <!-- 搭子广场 -->
-      <view class="small-card" bindtap="goPlaza">
-        <text class="small-card-tag">PLAZA</text>
-        <text class="small-card-title">搭子广场</text>
-        <text class="small-card-desc">发布搭子需求</text>
-        <text class="feature-link">去发布需求 →</text>
-      </view>
-
-      <!-- 打卡日历 -->
-      <view class="small-card" bindtap="goCalendar">
-        <text class="small-card-tag">MOOD CALENDAR</text>
-        <text class="small-card-title">打卡日历</text>
-        <text class="small-card-desc">回顾自己的情绪记录</text>
-        <text class="feature-link">查看日历 →</text>
-      </view>
-
-      <!-- 个人资料 -->
-      <view class="small-card" bindtap="goProfile">
-        <text class="small-card-tag">MY PROFILE</text>
-        <text class="small-card-title">个人资料</text>
-        <text class="small-card-desc">查看和维护个人信息</text>
-        <text class="feature-link">进入个人中心 →</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 底部说明 -->
-  <view class="footer">
-    <text>OUC 同频 · 校园搭子与情绪安全社交平台</text>
-  </view>
+  <view wx:if="{{statuses.length}}" class="section"><view class="section-head"><text class="section-title">此刻，同学们在想</text><text class="small muted">24h 临时状态</text></view><scroll-view scroll-x class="status-scroll"><view class="status-preview" wx:for="{{statuses}}" wx:key="userId" data-id="{{item.userId}}" bindtap="onProfileTap"><view class="strong">✦ {{item.mood}}</view><view class="small muted">{{item.nickname}} · {{item.text || '等一个同频回应'}}</view><text class="text-link small">回应状态 →</text></view></scroll-view></view>
+  <view class="search-callout" bindtap="onSearchTap"><view><view class="strong">心里已经有想做的事？</view><text class="small muted">去找搭子，发现同学发布的活动</text></view><text class="callout-arrow">↗</text></view>
+  <view class="footer">同校相遇 · 同频同行</view>
 </view>

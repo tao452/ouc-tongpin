@@ -1,0 +1,20 @@
+.applications-banner {
+  border: 1rpx solid #c9e9df;
+  padding: 28rpx;
+  background: #eaf9f3;
+  border-radius: 26rpx;
+}
+.conversation-card {
+  margin-bottom: 20rpx;
+}
+.preview {
+  margin-top: 12rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.empty-illustration {
+  font-size: 92rpx;
+  color: #7bc8b3;
+  margin: 10rpx 0;
+}

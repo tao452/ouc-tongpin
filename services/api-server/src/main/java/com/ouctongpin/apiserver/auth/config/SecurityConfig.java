@@ -21,17 +21,27 @@ public class SecurityConfig {
     }
 
     @Bean SecurityFilterChain apiSecurity(HttpSecurity http, JwtUtil jwt, UserMapper users,
-                                         ObjectMapper json) throws Exception {
+                                         ObjectMapper json,
+                                         @org.springframework.beans.factory.annotation.Value(
+                                                 "${admin.allowed-user-ids:}") String adminIds)
+            throws Exception {
+        java.util.Set<Long> allowlist = java.util.Arrays.stream(adminIds.split(","))
+                .map(String::trim).filter(s -> !s.isEmpty())
+                .map(s -> { try { return Long.parseLong(s); } catch (NumberFormatException e) { return null; } })
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
         return http.csrf(c -> c.disable()).httpBasic(c -> c.disable()).formLogin(c -> c.disable())
                 .logout(c -> c.disable()).requestCache(c -> c.disable())
                 .sessionManagement(c -> c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(c -> c
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/internal/health", "/api/emotions/words").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/student-verify").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/internal/health").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/admin/**", "/api/internal/**", "/api/privacy/**",
-                                "/api/auth/**").denyAll()
+                        // 管理端接口只对服务端白名单用户开放（ROLE_ADMIN 由 filter 下发，不看 JWT claim）。
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/internal/**", "/api/privacy/**", "/api/auth/**").denyAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(c -> c.authenticationEntryPoint((request, response, error) -> {
                     response.setStatus(401);
@@ -44,7 +54,7 @@ public class SecurityConfig {
                     json.writeValue(response.getOutputStream(), Result.fail(403, "无权访问"));
                 }))
                 // Not a servlet Filter bean: run exactly once inside the security chain.
-                .addFilterBefore(new JwtAuthenticationFilter(jwt, users, json),
+                .addFilterBefore(new JwtAuthenticationFilter(jwt, users, json, allowlist),
                         UsernamePasswordAuthenticationFilter.class).build();
     }
 }

@@ -1,236 +1,192 @@
-page {
-  min-height: 100%;
-  background: #f7f8fa;
-  color: #252a34;
-}
-
-.page {
-  min-height: 100vh;
-  box-sizing: border-box;
-  padding: 48rpx 36rpx 40rpx;
-}
-
-.header {
+.brand-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin: 12rpx 0 32rpx;
 }
-
-.brand {
+.eyebrow {
+  font-size: 17rpx;
+  letter-spacing: 3rpx;
+  color: #78a29e;
+}
+.brand-title {
+  font-size: 36rpx;
+  font-weight: 750;
+  margin-top: 12rpx;
+}
+.brand-symbol {
+  font-size: 64rpx;
+  color: #30b596;
+}
+.match-hero {
+  border-radius: 32rpx;
+  background: linear-gradient(145deg, #d7edff, #eefbff 60%, #e0f7f1);
+  padding: 28rpx;
+  box-shadow: 0 12rpx 32rpx #dceeea;
+}
+.hero-top {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  min-height: 230rpx;
+  overflow: hidden;
 }
-
-.brand-name {
-  font-size: 38rpx;
-  font-weight: 700;
-  letter-spacing: 2rpx;
+.hero-title {
+  font-size: 58rpx;
+  letter-spacing: 4rpx;
+  font-weight: 800;
+  color: #205e89;
+  margin: 6rpx 0 12rpx;
 }
-
-.brand-subtitle {
-  margin-top: 8rpx;
-  color: #9298a5;
-  font-size: 22rpx;
+.hero-kicker {
+  color: #3b8bb8;
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
 }
-
-.status {
-  display: flex;
-  align-items: center;
-  padding: 12rpx 18rpx;
-  border-radius: 30rpx;
-  background: #ffffff;
+.hero-sub {
+  font-size: 24rpx;
+  color: #4e809b;
+  line-height: 1.7;
 }
-
-.status-dot {
-  width: 12rpx;
-  height: 12rpx;
-  margin-right: 10rpx;
+.hero-art {
+  position: relative;
+  width: 270rpx;
+}
+.orbit {
+  position: absolute;
   border-radius: 50%;
-  background: #54b88b;
+  background: #c3e8e7;
+  width: 210rpx;
+  height: 210rpx;
+  top: 20rpx;
+  left: 20rpx;
 }
-
-.status-text {
-  color: #737b89;
-  font-size: 22rpx;
+.orbit-two {
+  background: #ffffffaa;
+  width: 180rpx;
+  height: 180rpx;
+  left: 100rpx;
+  top: 90rpx;
 }
-
-.welcome {
+.hero-person {
+  position: absolute;
+  font-size: 130rpx;
+  left: 0;
+  top: 12rpx;
+}
+.hero-person.second {
+  left: 100rpx;
+  top: 62rpx;
+}
+.hero-spark {
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: #54aece;
+  font-size: 60rpx;
+}
+.scene-row {
+  display: flex;
+  gap: 8rpx;
+  background: #ffffffbf;
+  border-radius: 24rpx;
+  padding: 14rpx 4rpx;
+  margin: 8rpx 0 22rpx;
+}
+.scene {
   display: flex;
   flex-direction: column;
-  margin-top: 76rpx;
-  margin-bottom: 44rpx;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 21rpx;
+  flex: 1;
+  color: #647782;
+  border-radius: 18rpx;
+  padding: 8rpx 0;
 }
-
-.welcome-title {
-  font-size: 42rpx;
-  font-weight: 700;
+.scene-icon {
+  font-size: 32rpx;
+}
+.scene-active {
+  background: #dcf7ec;
+  color: #13815c;
+}
+.button-arrow {
+  margin-left: 20rpx;
+}
+.daily-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+}
+.daily-card {
+  padding: 24rpx !important;
+  min-width: 0;
+}
+.daily-bio {
+  height: 66rpx;
+  overflow: hidden;
+  margin: 20rpx 0;
   line-height: 1.5;
 }
-
-.welcome-desc {
-  margin-top: 16rpx;
-  color: #9298a5;
-  font-size: 25rpx;
-}
-
-.verify-card {
+.match-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 28rpx;
-  margin-bottom: 36rpx;
+  gap: 18rpx;
+  padding: 22rpx !important;
+  margin-bottom: 14rpx;
+}
+.score-badge {
+  font-size: 21rpx;
+  white-space: nowrap;
+  color: #13886f;
+  background: #e1f8ef;
   border-radius: 20rpx;
-  background: #fff5e8;
+  padding: 10rpx 14rpx;
 }
-
-.verify-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.verify-title {
-  color: #8d6230;
-  font-size: 28rpx;
-  font-weight: 600;
-}
-
-.verify-desc {
-  margin-top: 10rpx;
-  color: #aa8b67;
-  font-size: 22rpx;
-}
-
-.verify-action {
-  color: #a66d2f;
-  font-size: 24rpx;
-}
-
-.notice-card {
-  padding: 24rpx;
-  margin-bottom: 36rpx;
-  border-radius: 16rpx;
-  background: #fff0f0;
-}
-
-.notice-text {
-  color: #bd6464;
-  font-size: 24rpx;
-}
-
-.section {
-  margin-top: 20rpx;
-}
-
-.section-heading {
-  display: flex;
-  align-items: baseline;
-  margin-bottom: 24rpx;
-}
-
-.section-title {
-  font-size: 34rpx;
-  font-weight: 700;
-}
-
-.section-desc {
-  margin-left: 16rpx;
-  color: #a0a5af;
-  font-size: 22rpx;
-}
-
-.feature-card {
-  display: flex;
-  flex-direction: column;
-  padding: 32rpx;
-  border-radius: 24rpx;
-}
-
-.checkin-card {
-  background: #e9f0f5;
-}
-
-.feature-top {
+.search-callout {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background: #e9f4fa;
+  border: 1rpx solid #d8e9ef;
+  padding: 30rpx;
+  border-radius: 26rpx;
+  margin-top: 34rpx;
+}
+.callout-arrow {
+  font-size: 50rpx;
+  color: #409b96;
 }
 
-.feature-tag,
-.small-card-tag {
-  color: #8295a5;
-  font-size: 19rpx;
-  letter-spacing: 2rpx;
+.status-scroll {
+  white-space: nowrap;
+  width: 100%;
 }
-
-.feature-arrow {
-  color: #71899b;
-  font-size: 34rpx;
-}
-
-.feature-title {
-  margin-top: 32rpx;
-  color: #334b5c;
-  font-size: 38rpx;
-  font-weight: 700;
-}
-
-.feature-desc {
-  margin-top: 14rpx;
-  color: #788b99;
-  font-size: 24rpx;
-}
-
-.feature-link {
-  margin-top: 32rpx;
-  color: #52748b;
-  font-size: 24rpx;
-  font-weight: 600;
-}
-
-.feature-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-top: 22rpx;
-}
-
-.small-card {
-  display: flex;
-  flex-direction: column;
-  width: 48%;
+.status-preview {
+  display: inline-block;
+  vertical-align: top;
+  width: 300rpx;
+  padding: 26rpx;
+  border: 1rpx solid #d9eee6;
+  border-radius: 24rpx;
+  background: #f0fbf6;
+  margin-right: 16rpx;
   box-sizing: border-box;
-  min-height: 230rpx;
-  padding: 26rpx 22rpx;
-  margin-bottom: 22rpx;
-  border-radius: 22rpx;
-  background: #ffffff;
+}
+.status-preview .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 12rpx 0 18rpx;
 }
 
-.small-card-title {
-  margin-top: 26rpx;
-  color: #414957;
-  font-size: 30rpx;
-  font-weight: 600;
+.match-context {
+  font-size: 24rpx;
+  color: #667e8b;
+  margin-bottom: 20rpx;
 }
-
-.small-card-desc {
+.match-reason {
+  font-size: 24rpx;
+  color: #20856c;
   margin-top: 10rpx;
-  color: #9298a5;
-  font-size: 22rpx;
-}
-
-.coming-soon {
-  margin-top: 20rpx;
-  color: #a3a8b1;
-  font-size: 20rpx;
-}
-
-.footer {
-  padding: 60rpx 0 20rpx;
-  text-align: center;
-}
-
-.footer text {
-  color: #b1b5bd;
-  font-size: 20rpx;
+  line-height: 1.5;
 }

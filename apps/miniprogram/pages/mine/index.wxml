@@ -1,57 +1,9 @@
-<view class="page">
-    <view class="header">
-      <view class="title">我的</view>
-      <view class="subtitle">管理个人信息与校园社交生活</view>
-    </view>
-
-    <view class="user-card">
-      <view class="avatar">
-        {{loginSuccess ? '同' : '未'}}
-      </view>
-
-      <view class="user-info">
-        <view class="nickname">
-          {{loginSuccess ? 'OUC 同频用户' : '欢迎来到 OUC 同频'}}
-        </view>
-
-        <view class="login-status">
-          <block wx:if="{{!loginReady}}">登录中...</block>
-          <block wx:elif="{{loginSuccess}}">已登录</block>
-          <block wx:else>暂未登录</block>
-        </view>
-      </view>
-    </view>
-
-    <view class="section">
-      <view class="section-title">账号与认证</view>
-
-      <view class="menu-item" bindtap="goStudentVerify">
-        <view class="menu-left">
-          <view class="menu-name">校内身份认证</view>
-          <view class="menu-desc">完成学号绑定，开启校园功能</view>
-        </view>
-
-        <view class="menu-right">
-          <text wx:if="{{needStudentVerify}}" class="status-pending">待认证</text>
-          <text wx:else class="status-normal">查看</text>
-          <text class="arrow">›</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="section">
-      <view class="section-title">我的记录</view>
-
-      <view class="menu-item" bindtap="goCheckinRecords">
-        <view class="menu-left">
-          <view class="menu-name">情绪打卡记录</view>
-          <view class="menu-desc">回顾自己的情绪变化</view>
-        </view>
-        <view class="arrow">›</view>
-      </view>
-    </view>
-
-    <view class="footer">
-      OUC 同频 · 让校园生活多一点连接
-    </view>
-  </view>
+<view class="page"><view wx:if="{{error}}" class="error-banner" bindtap="retry">{{error}} · 点此重试</view>
+ <block wx:if="{{profile}}"><view class="mine-hero row"><view class="avatar big">{{profile.initial}}</view><view class="grow"><view class="mine-name">{{profile.nickname}}</view><text class="pill">{{profile.verified?'已认证 ✓':'待认证'}}</text><text class="pill blue-pill">同频信用 {{profile.credit.score}}</text></view><text class="edit-small" bindtap="edit">编辑 ›</text></view>
+ <view class="status-card card" bindtap="status"><view class="row between"><view><view class="strong">✦ {{profile.status ? profile.status.mood : '今天，是什么状态？'}}</view><view class="small status-copy">{{profile.status ? profile.status.text || '正在寻找同频搭子' : '设一个临时状态，让同学回应你'}}</view></view><text class="arrow">›</text></view><text class="status-label">24 小时后自动消失</text></view>
+ <view class="field-grid"><view wx:for="{{profile.fields}}" wx:key="name" class="field-card"><view class="field-label"><text class="{{item.color}}">{{item.icon}} </text>{{item.name}}</view><view class="field-text">{{item.text}}</view></view></view>
+ <view class="quick-grid section"><view bindtap="applications"><text class="quick-icon blue">▤</text><text>我的申请</text><text class="small muted">{{counts.applications}} 条待处理</text></view><view bindtap="records"><text class="quick-icon blue">♧</text><text>匹配记录</text><text class="small muted">{{counts.matches}} 位搭子</text></view><view bindtap="verification"><text class="quick-icon green">◈</text><text>认证状态</text><text class="small muted">{{profile.verified?'已认证':'待认证'}}</text></view><view bindtap="credit"><text class="quick-icon blue">★</text><text>同频信用</text><text class="small muted">{{profile.credit.score}} 分</text></view></view>
+ <view class="section card" bindtap="credit"><view class="section-head"><text class="strong">履约与信用</text><text class="pill">{{profile.credit.score>=80?'信用良好':'继续积累信用'}}</text></view><view class="row"><view class="credit-stat"><text class="muted small">已确认到场</text><view>{{profile.credit.attended}}<text> 次</text></view></view><view class="credit-stat"><text class="muted small">收到互评</text><view>{{profile.credit.reviewed}}<text> 次</text></view></view></view><progress percent="{{profile.credit.score}}" stroke-width="6" activeColor="#3fc17f" backgroundColor="#e6edf1" border-radius="8"/></view>
+ <button class="outline section" bindtap="edit">✎ 编辑资料</button></block>
+ <button wx:if="{{!profile}}" class="outline section" bindtap="retry">重新登录并加载</button>
+ <view wx:if="{{localDemo}}" class="demo-switch" bindtap="switchAccount">本地体验账号 · 切换同学检查双向流程</view><view class="footer">让每一次相遇，都有回应</view></view>

@@ -1,93 +1,75 @@
-Page({
+const { api, screen } = require('../../utils/companion');
+screen({
   data: {
-    title: '搭子广场',
-    description: '发现志同道合的校园搭子',
+    all: [],
+    items: [],
     keyword: '',
-
-    // 演示数据：仅用于展示卡片样式；需求列表 / 筛选接口属 V1.0 #12，当前未开放。
-    // 页面已加「示例需求 · 演示数据」标注，不要把这些条目当成真实落库数据。
-    needs: [
-      {
-        id: 1,
-        scene: '自习',
-        description: '寻找一起准备期末考试的自习搭子，互相监督，共同进步。',
-        time: '工作日晚上',
-        location: '图书馆',
-        tags: ['考研', '互相监督'],
-        people: '期望人数：2人',
-        status: '示例'
-      },
-      {
-        id: 2,
-        scene: '运动',
-        description: '想找伙伴一起打羽毛球，初学者也可以，主要是锻炼身体。',
-        time: '周末下午',
-        location: '学校体育馆',
-        tags: ['羽毛球', '运动'],
-        people: '期望人数：3人',
-        status: '示例'
-      },
-      {
-        id: 3,
-        scene: '学习',
-        description: '寻找一起练习英语口语的小伙伴，希望能够坚持打卡。',
-        time: '每周三、周五',
-        location: '线上或教学楼',
-        tags: ['英语', '学习打卡'],
-        people: '期望人数：2人',
-        status: '示例'
-      }
-    ],
-
-    filteredNeeds: []
+    scenes: ['全部', '运动', '学习', '美食', '娱乐', '散步', '其他'],
+    scene: '全部',
+    loading: false,
+    error: '',
+    cursor: 0,
+    more: true,
   },
-
-  onLoad() {
+  async onShow() {
+    await this.load(true);
+  },
+  async load(reset = false) {
+    if (this.data.loading && !reset) return;
+    if (reset) this.generation = (this.generation || 0) + 1;
+    const generation = this.generation;
+    this.setData({ loading: true, error: '' });
+    try {
+      const rows = await api('/api/match/needs/square', 'POST', {
+        size: 50,
+        cursorId: reset ? 0 : this.data.cursor,
+        keyword: this.data.keyword,
+        scene: this.data.scene === '全部' ? null : this.data.scene,
+      });
+      if (generation !== this.generation) return;
+      const all = reset ? rows : this.data.all.concat(rows);
+      this.setData({
+        all,
+        cursor: rows.length ? Number(rows[rows.length - 1].id) : this.data.cursor,
+        more: rows.length === 50,
+      });
+      this.filter();
+    } finally {
+      if (generation === this.generation) this.setData({ loading: false });
+    }
+  },
+  onReachBottom() {
+    if (this.data.more) return this.load(false);
+  },
+  onUnload() {
+    clearTimeout(this.searchTimer);
+  },
+  search(e) {
+    this.setData({ keyword: e.detail.value });
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.load(true), 300);
+  },
+  select(e) {
+    this.setData({ scene: e.currentTarget.dataset.scene });
+    return this.load(true);
+  },
+  filter() {
+    const q = this.data.keyword.trim().toLowerCase();
     this.setData({
-      filteredNeeds: this.data.needs
-    })
+      items: this.data.all.filter(
+        (n) =>
+          (this.data.scene === '全部' || String(n.scene).includes(this.data.scene)) &&
+          (!q || [n.title, n.description, n.scene, n.location].join(' ').toLowerCase().includes(q))
+      ),
+    });
   },
-
-  // 搜索需求
-  onSearch(e) {
-    const keyword = e.detail.value.trim()
-    const filteredNeeds = this.data.needs.filter(item => {
-      const content = [
-        item.scene,
-        item.description,
-        item.time,
-        item.location
-      ].concat(item.tags).join('')
-
-      return content.includes(keyword)
-    })
-
-    this.setData({
-      keyword,
-      filteredNeeds
-    })
+  detail(e) {
+    wx.navigateTo({ url: '/pages/plaza/detail/detail?id=' + e.currentTarget.dataset.id });
   },
-
-  // 查看需求广场
-  goToNeeds() {
-    wx.showToast({
-      title: '需求列表后续开放',
-      icon: 'none'
-    })
+  match() {
+    wx.switchTab({ url: '/pages/index/index' });
   },
-
-  // 进入搭子匹配
-  goToMatch() {
-    wx.showToast({
-      title: '搭子匹配功能后续开放',
-      icon: 'none'
-    })
+  publish() {
+    wx.switchTab({ url: '/pages/plaza/publish/publish' });
   },
-
-  // 进入发布页
-  goToPublish() {
-    wx.navigateTo({
-      url: '/pages/plaza/publish/publish'
-    })
-  }
-})
+});

@@ -1,37 +1,43 @@
 openapi: 3.1.0
 # ============================================================
-# OUC同频 · 接口契约 v0.1（草案）
-# 状态：草案，待 M5（后端主责）评审定稿
+# OUC同频 · 接口契约 v0.2.0-local
+# 状态：2026-12-01 本地搭子完整流程草案，尚未替代团队已冻结的 v0.1。
+#       本轮实现与验收见 docs/qa/local-buddy-20261201/README.md。
+#       真实微信平台验证 / 学校身份核验不属于本地合成账号验收结果。
+#       v0.1 历史状态见 docs/api/接口契约与实装状态-v0.1.md。
 # 说明：本文件是仓库内唯一事实源；Apifox 导入此文件做协作界面，双向同步。
 #      改接口先改这里 → 发 PR（M5 + 调用方批准）→ 再改实现。
 #      契约未合并前，前端按本文件生成 Mock，不等后端。
-# 覆盖：迭代一（S1）核心链路 = 登录 / 打卡 / 树洞 / 搭子 / 风控 / 资料
+# 覆盖：Beta V1.0 主线 = 登录 / 认证 / 搭子（匹配 + 搜索 + 发布） / 组队 / 风控 / 资料 / 管理端
 # ============================================================
 info:
   title: OUC同频 API
-  version: 0.1.0
+  version: 0.2.0-local
   description: >
-    校园搭子匹配与情绪安全社交平台。
-    实现要点（方案已定）：打卡幂等；树洞 24h 焚毁仅留哈希；匿名 ID 脱敏；学号认证抽象为 AuthProvider。
+    校园同校搭子平台本地完整流程草案，覆盖推荐、需求、申请、状态、消息、到场、互评、信用与运营。
+    本地实现与验收见 docs/qa/local-buddy-20261201/README.md；团队契约冻结仍需协作确认。
+    实现要点：发布前 DFA 审核；匿名 ID 脱敏；学号认证；管理端指标真实查库、角色由服务端白名单下发。
 servers:
+  - url: http://127.0.0.1:18080
+    description: 本地搭子完整流程
   - url: http://localhost:8080
     description: 本地（docker-compose）
   - url: https://api-test.ouc-tongpin.example
     description: 测试环境
 
 tags:
+  - name: companion
+    description: 临时状态、对话、到场、互评与信用
   - name: auth
     description: 登录与校内认证（US-33）
-  - name: emotion
-    description: 情绪打卡与曲线（US-01/02/03）
-  - name: treehole
-    description: 匿名树洞（US-05/07）
   - name: match
     description: 搭子匹配（US-10）
   - name: moderation
     description: 内容风控（US-24）
   - name: user
     description: 用户资料（US-35）
+  - name: admin
+    description: 搭子运营后台（US-30/37）；指标真实查库，管理角色由服务端白名单下发
 
 security:
   - bearerAuth: []
@@ -108,153 +114,7 @@ paths:
         '409':
           description: 该学号已被其他账号绑定（重复绑定校验失败）
 
-  # ---------------- 情绪打卡 US-01 / US-02 / US-03 ----------------
-  /api/emotions/words:
-    get:
-      security: []
-      tags: [emotion]
-      summary: 情绪词表
-      description: 6 个情绪词 + 1–5 级强度量表；前端下拉用，避免硬编码。
-      responses:
-        '200':
-          description: 情绪词列表
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  words:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        code: { type: string, example: HAPPY }
-                        label: { type: string, example: 开心 }
-                        colorToken: { type: string, description: 对应 design/ 情绪色卡 token }
-                  intensityScale:
-                    type: object
-                    properties:
-                      min: { type: integer, example: 1 }
-                      max: { type: integer, example: 5 }
-
-  /api/emotions/checkins:
-    post:
-      tags: [emotion]
-      summary: 提交情绪打卡（幂等）
-      description: >
-        同一天重复提交只记一次（幂等）：已打卡则返回已有记录，不新增。
-        断签则连续天数归零。
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [emotion, intensity]
-              properties:
-                emotion:
-                  type: string
-                  enum: [HAPPY, CALM, ANXIOUS, LONELY, IRRITABLE, DOWN]
-                  description: 开心/平静/焦虑/孤独/烦躁/低落
-                intensity: { type: integer, minimum: 1, maximum: 5 }
-                note: { type: string, maxLength: 100, description: 可选备注 }
-                checkinDate:
-                  type: string
-                  format: date
-                  description: 不传则按服务端当天
-      responses:
-        '200':
-          description: 打卡成功（或返回当日已有记录）
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Checkin'
-        '400':
-          description: 参数非法（强度越界、备注超长等）
-    get:
-      tags: [emotion]
-      summary: 打卡记录（日历 / 曲线数据源）
-      parameters:
-        - name: from
-          in: query
-          schema: { type: string, format: date }
-        - name: to
-          in: query
-          schema: { type: string, format: date }
-      responses:
-        '200':
-          description: 区间内打卡记录 + 连续天数
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: '#/components/schemas/Checkin' }
-                  streakDays: { type: integer, description: 连续打卡天数，断签归零 }
-                  total: { type: integer }
-
-  # ---------------- 匿名树洞 US-05 / US-07 ----------------
-  /api/treehole/posts:
-    post:
-      tags: [treehole]
-      summary: 发布树洞（可切匿名/实名）
-      description: >
-        发布前必须调用 /api/moderation/check：HIGH 拒绝入库，MEDIUM 提示并放行，LOW 放行。
-        审核不可达、超时或响应无效时返回 503，拒绝入库，调用方可稍后重试。
-        当前三级动作沿用开发基线，正式词表与业务口径待 M1 审核。
-        匿名态下不返回、不存储任何可反推身份的字段（US-25）。
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [content, emotionTag]
-              properties:
-                content: { type: string, maxLength: 500 }
-                emotionTag:
-                  type: string
-                  enum: [HAPPY, CALM, ANXIOUS, LONELY, IRRITABLE, DOWN]
-                anonymous: { type: boolean, default: true, description: 一键切换匿名/实名 }
-      responses:
-        '201':
-          description: 发布成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TreeholePost'
-        '400':
-          description: 正文为空白或超过 500 字符，拒绝入库
-        '422':
-          description: 命中 HIGH 敏感词，拒绝入库
-        '503':
-          description: 内容安全服务不可用，拒绝入库；稍后重试
-    get:
-      tags: [treehole]
-      summary: 树洞推荐流（按情绪标签）
-      parameters:
-        - name: emotionTag
-          in: query
-          schema: { type: string }
-        - name: cursor
-          in: query
-          schema: { type: string }
-      responses:
-        '200':
-          description: 树洞列表；已焚毁内容不返回
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: '#/components/schemas/TreeholePost' }
-                  nextCursor: { type: string, nullable: true }
-
-  # ---------------- 搭子需求 US-10 ----------------
+  # ---------------- 搭子需求 ----------------
   /api/match/needs:
     post:
       tags: [match]
@@ -302,18 +162,95 @@ paths:
         '422':
           description: >
             发布前内容安全检查命中 HIGH 词，未发布。scene 与 remark 一并送审，
-            同 POST /api/treehole/posts 的审核规则。
+            与搭子需求共用 ModerationClient 审核规则（HIGH 拒绝入库，MEDIUM 提示放行）。
         '503':
           description: >
             内容安全服务不可用，未发布且未落库；审核失败不得静默放行，可稍后重试。
+
+  /api/match/needs/square:
+    post:
+      tags: [match]
+      summary: 搭子广场列表（US-11）
+      description: >
+        游标分页：按自增 id 倒序，首次 cursorId=0，后续用上一页最后一条的 id 作游标；
+        返回条数不足 size 即为末页。关键词与活动类型在服务端分页前过滤；其他旧版筛选保留端侧行为。
+        title/category/time/peopleCount 由既有列派生，不是独立数据库字段。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                keyword: { type: string, maxLength: 100, description: 搜索活动类型/描述/地点 }
+                scene: { type: string, maxLength: 64, description: 活动类型精确筛选 }
+                cursorId: { type: integer, minimum: 0, default: 0 }
+                myLongitude: { type: number, nullable: true }
+                myLatitude: { type: number, nullable: true }
+                radius: { type: integer, minimum: 1, maximum: 50000, default: 5000, description: 单位米 }
+                size: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        '200':
+          description: 广场当前游标页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/SquareItem' }
+        '400':
+          description: 参数越界（cursorId 为负、size 不在 1..50、radius 不在 1..50000）
+
+  /api/match/needs/{id}:
+    get:
+      tags: [match]
+      summary: 搭子需求详情（US-12）
+      description: >
+        广场列表卡片点进来的单条详情；只返回未删除且仍为 OPEN 的需求。
+        展示字段与 SquareItem 同源派生，publisher 带昵称/头像和申请所需的 userId，
+        不包含学号、手机号等认证信息。可选坐标仅用于计算 distance。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+        - name: myLongitude
+          in: query
+          required: false
+          schema: { type: number, nullable: true }
+        - name: myLatitude
+          in: query
+          required: false
+          schema: { type: number, nullable: true }
+      responses:
+        '200':
+          description: 需求详情
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data: { $ref: '#/components/schemas/NeedDetail' }
+        '400':
+          description: id 非正整数，或坐标参数格式不合法
+        '401':
+          description: 未登录
+        '404':
+          description: 需求不存在、已删除或已关闭
 
   # ---------------- 内容风控 US-24 ----------------
   /api/moderation/check:
     post:
       security: []
       tags: [moderation]
-      summary: 敏感词与变体归一化检测
-      description: DFA + 变体归一化 + 分级词库（M6 主责服务，发布树洞/搭子前调用）。
+      summary: AI 语义内容审核
+      description: 服务端调用配置的 AI 模型审核语境，不读取分级词库或数据库敏感词表；无有效结果时返回 503，不自动放行。
       requestBody:
         required: true
         content:
@@ -333,20 +270,22 @@ paths:
                 type: object
                 properties:
                   passed: { type: boolean }
-                  normalized: { type: string, description: 归一化后的文本 }
+                  normalized: { type: string, description: 为兼容原契约保留此字段；AI 路径原样返回文本，不做词库替换 }
                   hits:
                     type: array
                     items:
                       type: object
                       properties:
-                        word: { type: string }
+                        word: { type: string, description: AI 风险类别代码，不回传模型解释 }
                         level: { type: string, enum: [LOW, MEDIUM, HIGH] }
 
-      # 16 KiB 请求限制由网关执行；服务限制 text 字符数。
+        # 16 KiB 请求限制由网关执行；服务限制 text 字符数。
         '422':
           description: 参数无效（不回显输入）
         '413':
           description: 请求体超过网关 16 KiB 上限
+        '503':
+          description: AI 未配置、超时、需要复核或返回格式不可用；不得继续发布
 
   # ---------------- 用户资料 US-35 ----------------
   /api/user/profile:
@@ -364,11 +303,1037 @@ paths:
                 nickname: { type: string }
                 avatarUrl: { type: string }
                 bio: { type: string, maxLength: 100 }
-                interestTags: { type: array, items: { type: string } }
-                skillTags: { type: array, items: { type: string } }
+                interestTags: { type: array, items: { type: string }, description: 四栏之「我喜欢」 }
+                skillTags: { type: array, items: { type: string }, description: 活动偏好 / 技能标签 }
+                tabooTags: { type: array, items: { type: string }, description: 四栏之「我的雷点」，契合度减分 }
+                wantTags: { type: array, items: { type: string }, description: 四栏之「我想找」，契合度加分 }
       responses:
         '200':
-          description: 更新成功
+          description: 更新成功；四栏字段回显（关于我=bio，我喜欢=interestTags，我的雷点=tabooTags，我想找=wantTags）
+
+  # ---------------- 首页一键匹配 US-12 / US-14 / US-15 ----------------
+  /api/match/recommendations:
+    post:
+      tags: [match]
+      summary: 首页一键匹配：按画像契合度推荐搭子（推人不推帖）
+      description: >
+        用稳定画像标签算契合度：兴趣交集 +12、想找命中 +10、活动偏好交集 +6、雷点冲突 -15、距离 5km 内 +10（每远 5km 减 2），
+        基准 40 分，封顶 100、下限 0。情绪与 24h 状态不进算法，只在画像卡展示。候选为已认证且已填画像的其他用户，排除注销账号，按契合度降序。
+        身份只从 JWT 取，请求体不接受 userId。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scene: { type: string, description: 活动类型偏好，并入「我想找」加权 }
+                myLatitude: { type: number, nullable: true, minimum: -90, maximum: 90 }
+                myLongitude: { type: number, nullable: true, minimum: -180, maximum: 180 }
+                size: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        '200':
+          description: 契合度降序的搭子画像卡列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/RecommendationItem' }
+        '400':
+          description: 经纬度或 size 越界，未查询
+        '401':
+          description: 未登录
+
+  # ---------------- 三入口申请 US-19（W8） ----------------
+  /api/match/applications:
+    post:
+      tags: [match]
+      summary: 申请成为搭子（推荐卡 / 需求详情 / 24h 状态三入口共用）
+      description: >
+        身份只从 JWT 取，请求体不接受 applicantUserId。未认证（无学号）403、自申请 400、
+        重复申请 409、需求不存在或已关闭 400。STATUS 入口自动带「回应你的状态」上下文。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetUserId, source]
+              properties:
+                targetUserId: { type: integer, description: 申请对象用户 id }
+                source: { type: string, enum: [PROFILE, NEEDS, STATUS], description: 申请入口 }
+                demandId: { type: integer, nullable: true, description: source=NEEDS 时必填，其余入口忽略 }
+                context: { type: string, maxLength: 200, nullable: true }
+      responses:
+        '200':
+          description: 申请已创建，状态 PENDING
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data: { $ref: '#/components/schemas/MatchApplicationView' }
+        '400': { description: 参数不合法、自申请、需求已关闭或需求发布人不匹配 }
+        '401': { description: 未登录 }
+        '403': { description: 未学号认证 }
+        '409': { description: 重复申请 }
+    get:
+      tags: [match]
+      summary: 我的申请列表（收件箱 / 发件箱）
+      parameters:
+        - in: query
+          name: role
+          required: false
+          schema: { type: string, enum: [INBOUND, OUTBOUND], default: OUTBOUND }
+          description: INBOUND=收到的申请，OUTBOUND=我发出的申请
+        - in: query
+          name: status
+          required: false
+          schema: { type: string, enum: [PENDING, ACCEPTED, REJECTED] }
+      responses:
+        '200':
+          description: 最多 100 条，按 id 降序
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/MatchApplicationView' }
+        '400': { description: role 取值不合法 }
+        '401': { description: 未登录 }
+  /api/match/applications/{id}/accept:
+    post:
+      tags: [match]
+      summary: 申请对象接受申请（进入同频对话的前置步骤）
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: 状态变为 ACCEPTED；会话创建由同频对话故事负责，不在本接口假造
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  data: { $ref: '#/components/schemas/MatchApplicationView' }
+        '401': { description: 未登录 }
+        '403': { description: 非申请对象本人 }
+        '404': { description: 申请不存在 }
+        '409': { description: 申请已处理，不能重复接受 }
+
+  /api/admin/stats:
+    get:
+      tags: [admin]
+      summary: 运营看板真实统计（US-37）
+      description: >
+        所有指标由服务端实时查库得出，不再返回写死的演示数字。
+        管理角色只从服务端白名单（admin.allowed-user-ids）下发，客户端提交的
+        userId 或 JWT 中自报的 roles 声明一律不授予管理员权限。
+        无权限返回 403，未登录返回 401。
+      responses:
+        '200':
+          description: 真实运营统计
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+                  data: { $ref: '#/components/schemas/AdminStats' }
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 非管理员白名单用户
+
+  # 2026-12-01 本地新版：既有申请接受接口原子创建或复用双方对话
+  /api/companion/status-words:
+    get:
+      tags:
+        - companion
+      summary: 心情和活动意图可选词
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      MOOD:
+                        type: array
+                        items:
+                          type: string
+                      INTENT:
+                        type: array
+                        items:
+                          type: string
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+  /api/companion/statuses:
+    get:
+      tags:
+        - companion
+      summary: 有效状态列表，最多20条，排除自己和已删除账号
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StatusFeedItem'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+  /api/companion/me:
+    get:
+      tags:
+        - companion
+      summary: 我的画像、状态、认证标志和信用
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CompanionProfile'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+  /api/companion/profiles/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    get:
+      tags:
+        - companion
+      summary: 公开画像，不返回学号等私密身份
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CompanionProfile'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+  /api/companion/status:
+    put:
+      tags:
+        - companion
+      summary: 发布或替换24小时临时状态
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/TemporaryStatus'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+      description: 每人一条，更新重置24小时；读取排除到期记录，定时物理删除。状态不进入匹配算法。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - group
+                - mood
+                - text
+              properties:
+                group:
+                  type: string
+                  enum:
+                    - MOOD
+                    - INTENT
+                mood:
+                  type: string
+                text:
+                  type: string
+                  maxLength: 50
+    delete:
+      tags:
+        - companion
+      summary: 提前结束自己的状态
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: 'null'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+  /api/companion/credit:
+    get:
+      tags:
+        - companion
+      summary: 本人的信用及最近100条变动
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      summary:
+                        $ref: '#/components/schemas/CreditSummary'
+                      events:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/CreditEvent'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+      description: 本地V1规则：初始80，范围0..100；双方到场各+2；1/2星-1、3星0、4/5星+1；每日实际正向增分最多5；核实失约-5。同一对每方向终身仅一次互评。信用和事件同事务。
+  /api/companion/conversations:
+    get:
+      tags:
+        - companion
+      summary: 匹配成功的对话列表，最多100条
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ConversationListItem'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+  /api/companion/conversations/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    get:
+      tags:
+        - companion
+      summary: 对话详情、话题卡、到场互评状态
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ConversationDetail'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+  /api/companion/conversations/{id}/messages:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    get:
+      tags:
+        - companion
+      summary: 读取消息，最多100条
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CompanionMessage'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+      parameters:
+        - name: after
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 0返回最近100条；正数返回该消息id之后的消息；按id升序
+    post:
+      tags:
+        - companion
+      summary: 发送文字消息
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+      description: 同一会话/发件人的clientId唯一。重试相同内容返回原id，改变内容返回409。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - clientId
+                - text
+              properties:
+                clientId:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{8,64}$
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+  /api/companion/conversations/{id}/attendance:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    post:
+      tags:
+        - companion
+      summary: 确认本人到场，重复确认幂等
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ConversationDetail'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+      description: 双方均确认后才各记一次信用；同一对复用对话，不重复刷分。
+  /api/companion/conversations/{id}/reviews:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    post:
+      tags:
+        - companion
+      summary: 双方到场后评价对方
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CreditSummary'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+      description: 服务端只接受JSON整数1..5；身份来自JWT。同一对每方向仅一次，重复或并发提交仅一笔成功，其余409；响应不暴露评价正文或评价人。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - rating
+                - text
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                text:
+                  type: string
+                  maxLength: 200
+  /api/companion/tickets:
+    post:
+      tags:
+        - companion
+      summary: 提交举报或履约纠纷
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+      description: 每人对同一类型对象限一张工单；纠纷须指向自己参与的对话；STATUS对象id为状态发布人id。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - type
+                - objectType
+                - objectId
+                - reason
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - REPORT
+                    - DISPUTE
+                objectType:
+                  type: string
+                  enum:
+                    - NEED
+                    - STATUS
+                    - CONVERSATION
+                objectId:
+                  type: integer
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+  /api/companion/applications/{id}/reject:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+    post:
+      tags:
+        - companion
+      summary: 接收人拒绝待处理申请
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: 'null'
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+  /api/admin/companion/summary:
+    get:
+      tags:
+        - admin
+      summary: 实时运营总览
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      needs:
+                        type: integer
+                      applications:
+                        type: integer
+                      matches:
+                        type: integer
+                      reports:
+                        type: integer
+                      disputes:
+                        type: integer
+                      attended:
+                        type: integer
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+  /api/admin/companion/items:
+    get:
+      tags:
+        - admin
+      summary: 审核列表，最多200条
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - NEED
+              - APPLICATION
+              - STATUS
+              - REPORT
+              - DISPUTE
+              - CREDIT
+              - AUDIT
+      description: 仅服务端白名单管理员；返回id/title/content/status等对象字段；CREDIT返回score；AUDIT返回管理员、对象id、动作、原因和时间。
+  /api/admin/companion/actions:
+    post:
+      tags:
+        - admin
+      summary: 处置并原子记录操作日志
+      responses:
+        '200':
+          description: 成功（统一Result信封）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      changed:
+                        type: integer
+        '400':
+          description: 字段或枚举不合法
+        '401':
+          description: 未登录或凭证无效
+        '403':
+          description: 未认证、非参与人或无权限
+        '404':
+          description: 对象不存在或失效
+        '409':
+          description: 重复操作或状态不允许
+        '422':
+          description: 文本未通过审核，不落库
+        '503':
+          description: 审核服务不可用，不落库
+      description: >-
+        NEED/APPLICATION支持HIDE/RESTORE；STATUS支持HIDE；REPORT/DISPUTE支持RESOLVE/DISMISS；DISPUTE另支持NO_SHOW（核实对方失约，幂等扣5分）。必须填写原因；已处理返回409。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - type
+                - id
+                - action
+                - reason
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - NEED
+                    - APPLICATION
+                    - STATUS
+                    - REPORT
+                    - DISPUTE
+                id:
+                  type: integer
+                action:
+                  type: string
+                  enum:
+                    - HIDE
+                    - RESTORE
+                    - RESOLVE
+                    - DISMISS
+                    - NO_SHOW
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+
+  /api/admin/companion/tickets/{id}:
+    get:
+      tags:
+        - admin
+      summary: 查看举报/履约纠纷关联上下文
+      description: 仅管理员；返回关联需求/有效状态，或双方昵称、到场确认和最近50条对话。无学号等认证信息。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Result.data 包含 participants / attendance / messages，或 content 数组
+        '403':
+          description: 非管理员
+        '404':
+          description: 工单不存在
 
 components:
   securitySchemes:
@@ -380,29 +1345,230 @@ components:
         校验签名、有效期、issuer/audience 及账号状态。缺失或无效凭证返回 401，
         无权限返回 403；角色不从客户端提交或任意 JWT role 声明授予。
   schemas:
-    Checkin:
+    SquareItem:
       type: object
+      description: 广场列表项；字段来自 buddy_demand 既有列或其派生值
       properties:
         id: { type: string }
-        checkinDate: { type: string, format: date }
-        emotion: { type: string }
-        intensity: { type: integer, minimum: 1, maximum: 5 }
-        note: { type: string, nullable: true }
-        streakDays: { type: integer }
-    TreeholePost:
+        title: { type: string, description: 由 scene 派生 }
+        description: { type: string, description: 由 remark 派生 }
+        category: { type: string, enum: [学习交流, 生活兴趣, 其他] }
+        scene: { type: string }
+        time: { type: string, description: event_time 格式化文本，或「时间待定」 }
+        location: { type: string, description: location_address，或「地点待定」 }
+        distance: { type: number, nullable: true, description: 单位 km；未传坐标时为 null }
+        tags: { type: array, items: { type: string } }
+        peopleCount: { type: integer, description: 表内无参与人数字段，恒为 1 }
+        publishTime: { type: string, nullable: true }
+        publishText: { type: string }
+        status: { type: string, example: OPEN }
+    NeedDetail:
       type: object
+      description: 单条需求详情；与 SquareItem 同源派生，额外带发布人展示卡
       properties:
         id: { type: string }
-        content: { type: string }
-        emotionTag: { type: string }
-        anonymous: { type: boolean }
-        authorMask:
-          type: string
-          nullable: true
-          description: 匿名 ID；实名态为昵称，匿名态为不可反推的掩码
+        title: { type: string, description: 由 scene 派生 }
+        description: { type: string, description: 由 remark 派生 }
+        category: { type: string, enum: [学习交流, 生活兴趣, 其他] }
+        scene: { type: string }
+        time: { type: string, description: event_time 格式化文本，或「时间待定」 }
+        location: { type: string, description: location_address，或「地点待定」 }
+        distance: { type: number, nullable: true, description: 单位 km；未传坐标时为 null }
+        tags: { type: array, items: { type: string } }
+        peopleCount: { type: integer, description: 表内无参与人数字段，恒为 1 }
+        publishTime: { type: string, nullable: true }
+        publishText: { type: string }
+        status: { type: string, example: OPEN }
+        publisher:
+          type: object
+          description: 发布人展示卡，不含学号/手机号等认证信息
+          properties:
+            userId: { type: string, description: 申请接口需要的接收人 id }
+            nickname: { type: string }
+            avatar: { type: string, nullable: true }
+    AdminStats:
+      type: object
+      description: 运营看板指标；全部来自真实库表 COUNT，deleted=1 的记录一律不计入
+      properties:
+        demandTotal: { type: integer, description: 发布需求总数（buddy_demand, deleted=0） }
+        openDemandTotal: { type: integer, description: 仍开放的需求数（status=OPEN） }
+        userTotal: { type: integer, description: 注册用户数（users, deleted=0） }
+        verifiedUserTotal: { type: integer, description: 完成学号认证的用户数（auth.student_no 非空） }
+        computedAt: { type: string, format: date-time, description: 统计生成时间 }
+
+    RecommendationItem:
+      type: object
+      description: 首页推荐卡；推的是人（画像卡），不是需求帖。推荐理由只用稳定画像维度。
+      properties:
+        userId: { type: integer, description: 对方用户 id（内部身份，可展示为昵称） }
+        nickname: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        bio: { type: string, nullable: true, description: 关于我 }
+        interestTags: { type: array, items: { type: string } }
+        skillTags: { type: array, items: { type: string } }
+        tabooTags: { type: array, items: { type: string } }
+        wantTags: { type: array, items: { type: string } }
+        score: { type: integer, minimum: 0, maximum: 100, description: 契合度百分比 }
+        profileScore: { type: integer, minimum: 0, maximum: 100, description: 未叠加本次活动偏好的画像分 }
+        selectedScene: { type: string, description: 本次活动偏好；空字符串表示不限 }
+        sceneMatched: { type: boolean, description: 对方画像是否包含本次活动相关标签 }
+        sceneMatchTags: { type: array, items: { type: string }, description: 命中活动类别的画像标签 }
+        reason: { type: string, description: 推荐理由；不使用心情和临时状态 }
+        distanceKm: { type: number, nullable: true, description: 距离公里；无坐标为 null }
+        sharedInterests: { type: integer, description: 共同兴趣数（推荐理由） }
+        wantHits: { type: integer, description: 想找命中数（推荐理由） }
+        sharedSkills: { type: integer, description: 共同活动偏好数（推荐理由） }
+        tabooHits: { type: integer, description: 雷点冲突数（不展示为同频） }
+
+    MatchApplicationView:
+      type: object
+      description: 搭子申请；三个入口共用同一表与同一状态机（PENDING → ACCEPTED / REJECTED）
+      properties:
+        id: { type: integer }
+        applicantUserId: { type: integer, description: 申请人 }
+        targetUserId: { type: integer, description: 申请对象 }
+        source: { type: string, enum: [PROFILE, NEEDS, STATUS] }
+        demandId: { type: integer, nullable: true, description: 对人申请为 null，对事申请为需求 id }
+        status: { type: string, enum: [PENDING, ACCEPTED, REJECTED] }
+        context: { type: string, nullable: true, description: STATUS 入口为「回应你的状态：...」 }
+        counterpartUserId: { type: integer, description: 对侧用户 id（收件箱为申请人，发件箱为申请对象） }
+        counterpartNickname: { type: string, nullable: true }
         createdAt: { type: string, format: date-time }
+    TemporaryStatus:
+      type: object
+      properties:
+        groupName:
+          type: string
+          enum:
+            - MOOD
+            - INTENT
+        mood:
+          type: string
+        text:
+          type: string
         expiresAt:
           type: string
           format: date-time
-          description: 24h 后焚毁；到期列表与详情均不可见，库里仅留内容哈希
-        hugCount: { type: integer, description: 抱抱数，每人每帖每日限 1 次（Redis SETNX + 24h） }
+    StatusFeedItem:
+      type: object
+      properties:
+        userId:
+          type: integer
+        nickname:
+          type: string
+        mood:
+          type: string
+        text:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    CreditSummary:
+      type: object
+      properties:
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        attended:
+          type: integer
+        reviewed:
+          type: integer
+    CreditEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+          enum:
+            - ATTENDANCE
+            - REVIEW
+            - NO_SHOW
+        delta:
+          type: integer
+        scoreAfter:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    CompanionProfile:
+      type: object
+      properties:
+        userId:
+          type: integer
+        nickname:
+          type: string
+        avatarUrl:
+          type:
+            - string
+            - 'null'
+        bio:
+          type:
+            - string
+            - 'null'
+        interestTags:
+          type: array
+          items:
+            type: string
+        skillTags:
+          type: array
+          items:
+            type: string
+        tabooTags:
+          type: array
+          items:
+            type: string
+        wantTags:
+          type: array
+          items:
+            type: string
+        status:
+          oneOf:
+            - $ref: '#/components/schemas/TemporaryStatus'
+            - type: 'null'
+        verified:
+          type: boolean
+        credit:
+          $ref: '#/components/schemas/CreditSummary'
+    ConversationListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        counterpart:
+          $ref: '#/components/schemas/CompanionProfile'
+        lastMessage:
+          type: string
+    ConversationDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        counterpart:
+          $ref: '#/components/schemas/CompanionProfile'
+        topics:
+          type: array
+          items:
+            type: string
+        myAttendance:
+          type: boolean
+        otherAttendance:
+          type: boolean
+        reviewed:
+          type: boolean
+    CompanionMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        mine:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time

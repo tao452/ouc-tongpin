@@ -13,6 +13,10 @@ values = {
     "JWT_SECRET": secrets.token_hex(32),
     "WX_MOCK_ENABLED": "true",
     "WEB_PORT": "8080",
+    # Disposable transport fixture inside the algo container, never a real provider key.
+    "MODERATION_AI_BASE_URL": "http://127.0.0.1:18081",
+    "MODERATION_AI_API_KEY": secrets.token_hex(32),
+    "MODERATION_AI_MODEL": "ci-contract-fixture",
 }
 with Path(".env").open("x", encoding="utf-8") as output:
     output.write("\n".join(f"{key}={value}" for key, value in values.items()) + "\n")

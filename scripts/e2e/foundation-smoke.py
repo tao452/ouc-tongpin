@@ -31,8 +31,9 @@ assert request("/api/moderation/check", {"text": " "})[0] == 422
 status, identity = request("/api/auth/login", {"code": "smoke-" + uuid.uuid4().hex})
 assert status == 200, "Isolated fixture login failed"
 token = json.loads(identity)["token"]
-status, body = request("/api/emotions/checkins")
-assert status == 200 and "items" in json.loads(body), "Java API not reachable through gateway"
+# Beta 重构：原 /api/emotions/checkins 已下线，改用存活的搭子广场接口探测网关
+status, body = request("/api/match/needs/square", {})
+assert status == 200 and "data" in json.loads(body), "Java API not reachable through gateway"
 assert request("/internal/health")[0] == 404, "Internal health endpoint was exposed"
 assert request("/api/moderation/check", {"text": "好" * 6000})[0] == 413
 print("PASS: 7 stack HTTP checks (admin, Java, moderation, validation, routing, body limit)")

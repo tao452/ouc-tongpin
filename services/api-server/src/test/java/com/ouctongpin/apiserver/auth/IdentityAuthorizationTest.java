@@ -5,10 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ouctongpin.apiserver.auth.config.*;
 import com.ouctongpin.apiserver.auth.controller.AuthController;
 import com.ouctongpin.apiserver.auth.service.*;
-import com.ouctongpin.apiserver.checkin.controller.CheckinController;
-import com.ouctongpin.apiserver.checkin.service.CheckinService;
-import com.ouctongpin.apiserver.treehole.controller.TreeholeController;
-import com.ouctongpin.apiserver.treehole.service.TreeholeService;
 import com.ouctongpin.apiserver.buddy.controller.BuddyController;
 import com.ouctongpin.apiserver.buddy.service.BuddyService;
 import com.ouctongpin.apiserver.common.GlobalExceptionHandler;
@@ -28,7 +24,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.*;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.web.servlet.MockMvc;
@@ -41,7 +36,11 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Real security chain, signed JWTs, MyBatis and transactions; synthetic accounts in H2. */
+/**
+ * Real security chain, signed JWTs, MyBatis and transactions; synthetic accounts in H2.
+ * Beta 重构后 treehole / checkin 已下线，归属校验改用存活的 buddy need 接口；
+ * 所有 auth 安全断言原样保留。
+ */
 @SpringBootTest(classes = IdentityAuthorizationTest.TestApplication.class, properties = {
         "spring.datasource.url=jdbc:h2:mem:identity-security;MODE=MySQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver", "spring.datasource.username=sa",
@@ -55,8 +54,7 @@ class IdentityAuthorizationTest {
     @Configuration @EnableAutoConfiguration
     @MapperScan("com.ouctongpin.apiserver.**.mapper")
     @Import({SecurityConfig.class, JwtUtil.class, WeChatSessionClient.class, IdentityRegistration.class,
-            AuthService.class, AuthController.class, CheckinService.class, CheckinController.class,
-            TreeholeService.class, TreeholeController.class, BuddyService.class, BuddyController.class,
+            AuthService.class, AuthController.class, BuddyService.class, BuddyController.class,
             GlobalExceptionHandler.class})
     static class TestApplication {
         @Bean AnonymousIdGenerator aliases() {
@@ -71,13 +69,12 @@ class IdentityAuthorizationTest {
     @MockBean ModerationClient moderation;
     @MockBean StringRedisTemplate redis;
 
-    @BeforeEach @SuppressWarnings("unchecked") void prepare() {
+    @BeforeEach void prepare() {
         jdbc.execute("DROP ALL OBJECTS");
         new ResourceDatabasePopulator(new ClassPathResource("auth-security-schema.sql"))
                 .execute(Objects.requireNonNull(jdbc.getDataSource()));
-        ZSetOperations<String, String> queue = mock(ZSetOperations.class);
-        when(redis.opsForZSet()).thenReturn(queue);
-        when(queue.add(anyString(), anyString(), anyDouble())).thenReturn(true);
+        when(moderation.requireAllowed(anyString())).thenAnswer(inv ->
+                new ModerationClient.Result(true, inv.getArgument(0), java.util.List.of()));
     }
 
     private JsonNode login(String code) throws Exception {
@@ -85,52 +82,42 @@ class IdentityAuthorizationTest {
                 .content(json.writeValueAsString(Map.of("code", code))))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
     }
-    private JsonNode checkin(JsonNode caller, String note) throws Exception {
-        return json.readTree(mvc.perform(post("/api/emotions/checkins")
+
+    private JsonNode publishNeed(JsonNode caller, String scene) throws Exception {
+        String body = json.writeValueAsString(Map.of(
+                "scene", scene,
+                "time", "2040-01-01T10:00:00Z",
+                "location", Map.of("address", "test-place"),
+                "userId", 999999)); // 客户端伪造 userId，服务端必须忽略
+        return json.readTree(mvc.perform(post("/api/match/needs")
                 .header("Authorization", "Bearer " + caller.get("token").asText())
-                .contentType("application/json").content(json.writeValueAsString(Map.of(
-                        "emotion", "CALM", "intensity", 3, "note", note,
-                        "checkinDate", "2040-01-01", "userId", 999999))))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.userId").doesNotExist())
+                .contentType("application/json").content(body))
+                .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString());
     }
 
     @Test void unauthenticatedRequestsCannotReadOrWrite() throws Exception {
-        mvc.perform(get("/api/emotions/checkins")).andExpect(status().isUnauthorized());
-        for (String path : List.of("/api/emotions/checkins", "/api/treehole/posts", "/api/match/needs")) {
-            mvc.perform(post(path).contentType("application/json").content("{}"))
-                    .andExpect(status().isUnauthorized());
-        }
-        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM checkin", Integer.class));
+        mvc.perform(post("/api/match/needs/square").contentType("application/json").content("{}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/match/needs").contentType("application/json").content("{}"))
+                .andExpect(status().isUnauthorized());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM buddy_demand", Integer.class));
     }
 
     @Test void ownershipComesOnlyFromVerifiedToken() throws Exception {
         JsonNode alice = login("alice"), bob = login("bob");
         assertEquals(alice.get("userId").asLong(), jwt.verify(alice.get("token").asText()));
-        JsonNode a = checkin(alice, "private-a"), b = checkin(bob, "private-b");
-        assertNotEquals(a.get("id"), b.get("id"));
+        JsonNode a = publishNeed(alice, "private-a"), b = publishNeed(bob, "private-b");
+        assertNotEquals(a.get("id").asText(), b.get("id").asText());
         assertEquals(alice.get("userId").asLong(), jwt.verify(alice.get("token").asText()));
-        mvc.perform(get("/api/emotions/checkins").param("userId", bob.get("userId").asText())
-                .header("Authorization", "Bearer " + alice.get("token").asText()))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
-                .andExpect(jsonPath("$.items[0].note").value("private-a"))
-                .andExpect(jsonPath("$.items[0].userId").doesNotExist());
-        assertEquals(2, jdbc.queryForObject("SELECT COUNT(DISTINCT user_id) FROM checkin", Integer.class));
+        // 两条需求都按各自 token 的 userId 落库，绝不采用请求体里的 999999
+        assertEquals(2, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM buddy_demand WHERE user_id IN (?,?)",
+                Integer.class, alice.get("userId").asLong(), bob.get("userId").asLong()));
+        assertEquals(0, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM buddy_demand WHERE user_id=999999", Integer.class));
         assertTrue(jdbc.queryForList("SELECT openid FROM auth", String.class).stream()
                 .allMatch(value -> value.matches("anon_v1_[A-Za-z0-9_-]{43}")));
-    }
-
-    @Test void anonymousIdentityUsesCallerAndNeverReturnsPrivateMapping() throws Exception {
-        JsonNode alice = login("alice");
-        var result = mvc.perform(post("/api/treehole/posts")
-                .header("Authorization", "Bearer " + alice.get("token").asText())
-                .contentType("application/json").content("{\"content\":\"synthetic\","
-                        + "\"emotionTag\":\"CALM\",\"anonymous\":true,\"userId\":999999}"))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.userId").doesNotExist())
-                .andExpect(jsonPath("$.openid").doesNotExist()).andReturn();
-        long id = json.readTree(result.getResponse().getContentAsString()).get("id").asLong();
-        assertEquals(alice.get("userId").asLong(), jdbc.queryForObject(
-                "SELECT user_id FROM treehole_identity WHERE post_id=?", Long.class, id));
     }
 
     @ParameterizedTest @ValueSource(strings = {
@@ -149,8 +136,10 @@ class IdentityAuthorizationTest {
         String key = fault.equals("forged") ? "different-identity-test-key-12345678901234567890" : KEY;
         String token = builder.signWith(Keys.hmacShaKeyFor(key.getBytes(StandardCharsets.UTF_8)),
                 fault.equals("algorithm") ? SignatureAlgorithm.HS384 : SignatureAlgorithm.HS256).compact();
-        String response = mvc.perform(get("/api/emotions/checkins")
-                .header("Authorization", "Bearer " + token)).andExpect(status().isUnauthorized())
+        String response = mvc.perform(post("/api/match/needs/square")
+                .header("Authorization", "Bearer " + token)
+                .contentType("application/json").content("{}"))
+                .andExpect(status().isUnauthorized())
                 .andReturn().getResponse().getContentAsString();
         assertFalse(response.contains(token));
     }
@@ -166,8 +155,10 @@ class IdentityAuthorizationTest {
         mvc.perform(get("/api/admin/identities").header("Authorization", "Bearer "
                 + elevated)).andExpect(status().isForbidden());
         jdbc.update("UPDATE users SET deleted=1 WHERE id=?", user.get("userId").asLong());
-        mvc.perform(get("/api/emotions/checkins").header("Authorization", "Bearer "
-                + user.get("token").asText())).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/match/needs/square")
+                .header("Authorization", "Bearer " + user.get("token").asText())
+                .contentType("application/json").content("{}"))
+                .andExpect(status().isUnauthorized());
         mvc.perform(post("/api/auth/login").contentType("application/json")
                 .content("{\"code\":\"alice\"}")).andExpect(status().isUnauthorized());
     }

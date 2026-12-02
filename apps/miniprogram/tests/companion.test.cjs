@@ -1,0 +1,201 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+test('消息和信用时间转换为北京时间，跨日正确且不重复偏移本地时间', () => {
+  const context = { require: () => ({ request() {} }), module: { exports: {} }, Date };
+  vm.runInNewContext(
+    fs.readFileSync(path.join(__dirname, '../utils/companion.js'), 'utf8'),
+    context
+  );
+  const { timestamp } = context.module.exports;
+  assert.equal(timestamp('2026-12-01T10:31:00.000+00:00'), '2026-12-01 18:31');
+  assert.equal(timestamp('2026-12-01T20:31:00.000Z'), '2026-12-02 04:31');
+  assert.equal(timestamp('2026-12-01T18:31:00+08:00'), '2026-12-01 18:31');
+  assert.equal(timestamp('2026-12-01T18:31:00'), '2026-12-01 18:31');
+  assert.equal(timestamp(null), '');
+});
+function page(name, api) {
+  let definition;
+  const wx = {
+    showToast() {},
+    switchTab() {},
+    navigateTo() {},
+    navigateBack() {},
+    pageScrollTo() {},
+  };
+  const context = {
+    Page: (d) => {
+      definition = d;
+    },
+    require: () => ({
+      api,
+      screen: (d) => {
+        definition = d;
+      },
+      timestamp: (x) => String(x),
+    }),
+    wx,
+    console,
+    Set,
+    Date,
+    Math,
+    setInterval,
+    clearInterval,
+    setTimeout,
+    clearTimeout,
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../pages', name), 'utf8'), context);
+  definition.data = structuredClone(definition.data);
+  definition.setData = function (values, callback) {
+    Object.assign(this.data, values);
+    if (callback) callback();
+  };
+  return { page: definition, wx };
+}
+test('首页原生点击处理按所选偏好匹配并展示结果，重复点击只发送一次', async () => {
+  let resolve;
+  const calls = [];
+  const { page: home, wx } = page('index/index.js', (url, method, data) => {
+    calls.push({ url, method, ...data });
+    return new Promise((r) => {
+      resolve = r;
+    });
+  });
+  let scroll;
+  wx.pageScrollTo = (options) => {
+    scroll = options.selector;
+  };
+  home.onSceneTap({ currentTarget: { dataset: { scene: '运动' } } });
+  assert.equal(home.data.selected, '运动');
+  const first = home.onMatchTap();
+  await home.onMatchTap();
+  assert.equal(home.data.matching, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].scene, '运动');
+  resolve([{ userId: 3, nickname: '测试同学', score: 90 }]);
+  await first;
+  assert.equal(home.data.matched, true);
+  assert.equal(home.data.matching, false);
+  assert.equal(home.data.recommendations[0].score, 90);
+  assert.equal(scroll, '#match-results');
+  let target;
+  wx.navigateTo = (options) => {
+    target = options.url;
+  };
+  home.onProfileTap({ currentTarget: { dataset: { id: 3 } } });
+  assert.equal(target, '/pages/person/index?id=3');
+});
+test('首页匹配失败显示原因并释放按钮，能够再次匹配空结果', async () => {
+  let failed = true;
+  const { page: home } = page('index/index.js', async () => {
+    if (failed) throw new Error('本地接口暂不可用');
+    return [];
+  });
+  await home.onMatchTap();
+  assert.equal(home.data.error, '本地接口暂不可用');
+  assert.equal(home.data.matching, false);
+  assert.equal(home.data.matched, false);
+  failed = false;
+  await home.onMatchTap();
+  assert.equal(home.data.matched, true);
+  assert.equal(home.data.error, '');
+  assert.equal(home.data.recommendations.length, 0);
+});
+
+test('匹配期间切换活动，旧结果不能覆盖当前偏好的结果', async () => {
+  const pending = [];
+  const { page: home } = page(
+    'index/index.js',
+    () => new Promise((resolve) => pending.push(resolve))
+  );
+  const first = home.onMatchTap();
+  home.onSceneTap({ currentTarget: { dataset: { scene: '学习' } } });
+  const second = home.onMatchTap();
+  pending[1]([{ userId: 3, score: 70 }]);
+  await second;
+  pending[0]([{ userId: 4, score: 90 }]);
+  await first;
+  assert.equal(home.data.selected, '学习');
+  assert.equal(home.data.recommendations[0].userId, 3);
+});
+test('消息超时重试复用请求标识，成功后才清空输入', async () => {
+  const calls = [];
+  let fail = true;
+  const { page: chat } = page('chat/index.js', async (url, method, data) => {
+    calls.push({ ...data });
+    if (fail) throw new Error('timeout');
+    return { id: 1 };
+  });
+  chat.id = 1;
+  chat.refresh = async () => {};
+  chat.data.text = '你好';
+  await assert.rejects(() => chat.send());
+  assert.equal(chat.data.text, '你好');
+  fail = false;
+  await chat.send();
+  assert.equal(calls[0].clientId, calls[1].clientId);
+  assert.equal(chat.data.text, '');
+});
+test('发送中的重复点击不会并发写入消息', async () => {
+  let release;
+  let calls = 0;
+  const { page: chat } = page('chat/index.js', async () => {
+    calls++;
+    await new Promise((r) => {
+      release = r;
+    });
+  });
+  chat.id = 1;
+  chat.data.text = '你好';
+  chat.refresh = async () => {};
+  const sending = chat.send();
+  await chat.send();
+  assert.equal(calls, 1);
+  release();
+  await sending;
+});
+test('发布需求拒绝过去时间且不发送HTTP请求', async () => {
+  let calls = 0;
+  const { page: publish } = page('plaza/publish/publish.js', async () => {
+    calls++;
+  });
+  Object.assign(publish.data, {
+    scene: '学习',
+    date: '2000-01-01',
+    time: '12:00',
+    remark: '一起读书',
+  });
+  await assert.rejects(() => publish.submit(), /未来/);
+  assert.equal(calls, 0);
+});
+test('服务端失败不会清空发布表单或伪造发布成功', async () => {
+  const { page: publish } = page('plaza/publish/publish.js', async () => {
+    throw new Error('unavailable');
+  });
+  Object.assign(publish.data, {
+    scene: '学习',
+    date: '2099-01-01',
+    time: '12:00',
+    remark: '一起读书',
+  });
+  await assert.rejects(() => publish.submit());
+  assert.equal(publish.data.remark, '一起读书');
+  assert.equal(publish.data.saving, false);
+});
+test('筛选变更后较旧查询返回不会覆盖最新结果', async () => {
+  const pending = [];
+  const { page: search } = page(
+    'plaza/index.js',
+    () => new Promise((resolve) => pending.push(resolve))
+  );
+  const first = search.load(true);
+  search.data.keyword = '图书馆';
+  const second = search.load(true);
+  pending[1]([{ id: 2, title: '图书馆', description: '学习' }]);
+  await second;
+  pending[0]([{ id: 1, title: '篮球场' }]);
+  await first;
+  assert.equal(search.data.items[0].id, 2);
+});

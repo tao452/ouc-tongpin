@@ -1,251 +1,88 @@
-const {request} = require('../../../utils/request')
-
-Page({
+const { api, screen } = require('../../../utils/companion');
+const { datePicker, changeDatePicker } = require('../../../utils/date-picker');
+screen({
   data: {
-    sceneOptions: ['自习', '运动', '学习', '美食', '娱乐', '其他'],
-    sceneIndex: -1,
+    scenes: ['运动', '学习', '美食', '娱乐', '散步', '其他'],
+    icons: ['🏀', '📖', '🍜', '🎬', '🌿', '✦'],
     scene: '',
-
-    today: '',
     date: '',
     time: '',
-
-    location: {
-      address: '',
-      lat: null,
-      lng: null
-    },
-
-    skillTags: [],
-    tagInput: '',
     remark: '',
-
-    submitting: false
+    address: '',
+    saving: false,
+    error: '',
+    picker: '',
+    datePicker: null,
+    timePicker: [18, 0],
+    hours: Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')),
+    minutes: Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')),
   },
-
   onLoad() {
-    const now = new Date()
-    const today = this.formatDate(now)
-
+    const d = new Date();
     this.setData({
-      today
-    })
+      today:
+        d.getFullYear() +
+        '-' +
+        String(d.getMonth() + 1).padStart(2, '0') +
+        '-' +
+        String(d.getDate()).padStart(2, '0'),
+    });
   },
-
-  // 格式化日期
-  formatDate(date) {
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
-
-    return `${year}-${month}-${day}`
+  select(e) {
+    this.setData({ scene: e.currentTarget.dataset.scene });
   },
-
-  // 选择场景
-  onSceneChange(e) {
-    const index = Number(e.detail.value)
-
+  input(e) {
+    this.setData({ [e.currentTarget.dataset.field]: e.detail.value });
+  },
+  openDate() {
+    this.onLoad();
+    this.setData({ picker: 'date', datePicker: datePicker(this.data.today, this.data.date) });
+  },
+  changeDate(e) {
     this.setData({
-      sceneIndex: index,
-      scene: this.data.sceneOptions[index]
-    })
+      datePicker: changeDatePicker(this.data.datePicker, e.detail.value, this.data.today),
+    });
   },
-
-  // 选择日期
-  onDateChange(e) {
+  openTime() {
     this.setData({
-      date: e.detail.value
-    })
+      picker: 'time',
+      timePicker: (this.data.time || '18:00').split(':').map(Number),
+    });
   },
-
-  // 选择时间
-  onTimeChange(e) {
-    this.setData({
-      time: e.detail.value
-    })
+  changeTime(e) {
+    this.setData({ timePicker: e.detail.value });
   },
-
-  // 选择地点
-  chooseLocation() {
-    wx.chooseLocation({
-      success: (res) => {
-        this.setData({
-          location: {
-            address: res.address || res.name,
-            lat: res.latitude,
-            lng: res.longitude
-          }
-        })
-      },
-      fail: (err) => {
-        console.error('地点选择失败，具体原因：', err)
-        if (err.errMsg && err.errMsg.includes('cancel')) {
-          return
-        }
-
-        wx.showToast({
-          title: '地点选择失败，请重试',
-          icon: 'none'
-        })
-      }
-    })
+  cancelPicker() {
+    this.setData({ picker: '' });
   },
-
-  // 输入技能标签
-  onTagInput(e) {
-    this.setData({
-      tagInput: e.detail.value
-    })
+  confirmPicker() {
+    if (this.data.picker === 'date') this.setData({ date: this.data.datePicker.date });
+    if (this.data.picker === 'time')
+      this.setData({ time: this.data.timePicker.map((v) => String(v).padStart(2, '0')).join(':') });
+    this.cancelPicker();
   },
-
-  // 添加技能标签
-  addTag() {
-    const tag = this.data.tagInput.trim()
-
-    if (!tag) {
-      wx.showToast({
-        title: '请输入标签内容',
-        icon: 'none'
-      })
-      return
-    }
-
-    if (this.data.skillTags.length >= 5) {
-      wx.showToast({
-        title: '最多添加5个标签',
-        icon: 'none'
-      })
-      return
-    }
-
-    if (this.data.skillTags.includes(tag)) {
-      wx.showToast({
-        title: '请勿重复添加标签',
-        icon: 'none'
-      })
-      return
-    }
-
-    this.setData({
-        skillTags: this.data.skillTags.concat(tag),
-      tagInput: ''
-    })
-  },
-
-  // 删除技能标签
-  removeTag(e) {
-    const index = Number(e.currentTarget.dataset.index)
-    const skillTags = this.data.skillTags.slice()
-
-    skillTags.splice(index, 1)
-
-    this.setData({
-      skillTags
-    })
-  },
-
-  // 输入补充说明
-  onRemarkInput(e) {
-    this.setData({
-      remark: e.detail.value
-    })
-  },
-
-  // 表单校验
-  validateForm() {
-    const {
-      scene,
-      date,
-      time,
-      location
-    } = this.data
-
-    if (!scene) {
-      wx.showToast({
-        title: '请选择需求场景',
-        icon: 'none'
-      })
-      return false
-    }
-
-    if (!date || !time) {
-      wx.showToast({
-        title: '请选择期望时间',
-        icon: 'none'
-      })
-      return false
-    }
-
-    if (!location.address || location.lat === null || location.lng === null) {
-      wx.showToast({
-        title: '请选择活动地点',
-        icon: 'none'
-      })
-      return false
-    }
-
-    return true
-  },
-
-  // 提交需求
-  async submitNeed() {
-    if (this.data.submitting) {
-      return
-    }
-
-    if (!this.validateForm()) {
-      return
-    }
-
-    const {
-      scene,
-      date,
-      time,
-      location,
-      skillTags,
-      remark
-    } = this.data
-
-    const requestData = {
-      scene,
-      time: new Date(`${date}T${time}:00`).toISOString(),
-      location,
-      skillTags,
-      remark: remark.trim()
-    }
-
-    this.setData({
-      submitting: true
-    })
-
+  stopPropagation() {},
+  async submit() {
+    if (this.data.saving) return;
+    const { scene, date, time, remark, address } = this.data;
+    if (!scene || !date || !time || !remark.trim())
+      throw new Error('请填写活动类型、时间和一句话描述');
+    const when = new Date(date + 'T' + time + ':00+08:00');
+    if (when.getTime() <= Date.now()) throw new Error('请选择未来的活动时间');
+    this.setData({ saving: true, error: '' });
     try {
-      const res = await request({
-        url: '/api/match/needs',
-        method: 'POST',
-        data: requestData
-      })
-
-      wx.showToast({
-        title: '发布成功',
-        icon: 'success'
-      })
-
-      console.log('需求发布结果：', res)
-
-      setTimeout(() => {
-        wx.navigateBack()
-      }, 1200)
-    } catch (err) {
-      console.error('需求发布失败：', err)
-
-      wx.showToast({
-        title: '发布失败，请稍后重试',
-        icon: 'none'
-      })
+      await api('/api/match/needs', 'POST', {
+        scene,
+        time: when.toISOString(),
+        location: { address: address.trim() || '地点待商议', lat: null, lng: null },
+        skillTags: [],
+        remark: remark.trim(),
+      });
+      this.setData({ scene: '', date: '', time: '', remark: '', address: '' });
+      wx.showToast({ title: '需求已发布', icon: 'success' });
+      wx.switchTab({ url: '/pages/plaza/index' });
     } finally {
-      this.setData({
-        submitting: false
-      })
+      this.setData({ saving: false });
     }
-  }
-})
+  },
+});

@@ -1,0 +1,87 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="state-card">正在加载需求详情…</view>
+
+  <view wx:elif="{{error}}" class="state-card">
+    <view class="state-title">{{error}}</view>
+    <view class="state-hint">需求可能已被关闭，或网络暂时不可用</view>
+    <button class="retry-btn" bindtap="retry">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="card hero">
+      <view class="hero-top">
+        <text class="badge">{{detail.category}}</text>
+        <text class="status">{{detail.status === 'OPEN' ? '招募中' : detail.status}}</text>
+      </view>
+      <view class="title">{{detail.title}}</view>
+      <view class="desc">{{detail.description || '发布人暂未补充说明'}}</view>
+      <view wx:if="{{detail.tags.length}}" class="tags">
+        <text class="tag" wx:for="{{detail.tags}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">活动时间地点</view>
+      <view class="info-row">
+        <text class="info-label">时间</text>
+        <text class="info-value">{{detail.time}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">地点</text>
+        <text class="info-value">{{detail.location}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">距离</text>
+        <text class="info-value">{{distanceText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">发布</text>
+        <text class="info-value">{{detail.publishText}}</text>
+      </view>
+    </view>
+
+    <view class="card publisher" bindtap="viewPublisher">
+      <image wx:if="{{detail.publisher.avatar}}" class="avatar" src="{{detail.publisher.avatar}}" />
+      <view wx:else class="avatar avatar-placeholder">友</view>
+      <view class="publisher-meta">
+        <view class="nickname">{{detail.publisher.nickname || '同校同学'}}</view>
+        <view class="hint">查看画像 › 申请通过后在消息页破冰</view>
+      </view>
+    </view>
+
+    <view class="card safety">
+      <view class="section-title">同频约定</view>
+      <view class="hint">先申请、再对话、后履约。双方确认到场后可匿名互评，信用记录会帮助大家更快找到靠谱搭子。</view>
+    </view>
+    <view class="footer" bindtap="report">举报不当需求</view>
+  </block>
+</view>
+
+<view wx:if="{{!loading && !error}}" class="action-bar">
+  <button
+    class="apply-btn {{applied ? 'applied' : ''}}"
+    disabled="{{applied}}"
+    bindtap="openApply"
+  >{{applied ? '已申请，等待回应' : '申请成为搭子'}}</button>
+</view>
+
+<view wx:if="{{showApply}}" class="mask" bindtap="closeApply">
+  <view class="dialog" catchtap="noop">
+    <view class="dialog-title">申请成为搭子</view>
+    <view class="dialog-subtitle">向 {{detail.publisher.nickname || '同校同学'}} 说一句破冰的话</view>
+    <textarea
+      class="context-input"
+      placeholder="例如：我也想周末打球，水平不限～"
+      placeholder-class="search-placeholder"
+      value="{{context}}"
+      maxlength="200"
+      bindinput="onContextInput"
+    />
+    <view class="dialog-actions">
+      <button class="cancel-btn" bindtap="closeApply">取消</button>
+      <button class="confirm-btn" disabled="{{applying}}" bindtap="submitApply">
+        {{applying ? '发送中…' : '发送申请'}}
+      </button>
+    </view>
+  </view>
+</view>

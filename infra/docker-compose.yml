@@ -44,7 +44,9 @@ services:
       WX_MOCK_ENABLED: ${WX_MOCK_ENABLED:-false}
       WX_APPID: ${WX_APPID:-}
       WX_SECRET: ${WX_SECRET:-}
+      ADMIN_USER_IDS: ${ADMIN_USER_IDS:-}
       MODERATION_BASE_URL: http://algo:8000
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Shanghai
     depends_on:
       mysql: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -56,6 +58,11 @@ services:
     restart: unless-stopped
   algo:
     build: ../services/algo
+    environment:
+      MODERATION_AI_BASE_URL: ${MODERATION_AI_BASE_URL:-}
+      MODERATION_AI_API_KEY: ${MODERATION_AI_API_KEY:-}
+      MODERATION_AI_MODEL: ${MODERATION_AI_MODEL:-}
+      MODERATION_AI_TIMEOUT_SECONDS: "15"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 5s

@@ -1,53 +1,61 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/checkin/index",
-    "pages/treehole/index",
     "pages/plaza/index",
+    "pages/plaza/list/list",
+    "pages/plaza/detail/detail",
     "pages/plaza/publish/publish",
+    "pages/message/index",
     "pages/mine/index",
     "pages/student-verify/index",
-    "pages/checkin/form",
-    "pages/checkin/rule",
-    "pages/checkin/records",
-    "pages/checkin/result",
-    "pages/checkin-calendar/checkin-calendar",
     "pages/profile/profile",
-    "pages/logs/logs"
+    "pages/person/index",
+    "pages/status/index",
+    "pages/applications/index",
+    "pages/chat/index",
+    "pages/credit/index"
   ],
-  "requiredPrivateInfos": [
-    "chooseLocation"
-  ],
+  "requiredPrivateInfos": ["chooseLocation"],
   "window": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "OUC 同频",
-    "navigationBarBackgroundColor": "#ffffff"
+    "navigationBarTitleText": "OUC同频",
+    "navigationBarBackgroundColor": "#f5fafb"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#426B7A",
+    "color": "#8296a2",
+    "selectedColor": "#27b584",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页"
-      },
-      {
-        "pagePath": "pages/checkin/index",
-        "text": "打卡"
-      },
-      {
-        "pagePath": "pages/treehole/index",
-        "text": "树洞"
+        "text": "首页",
+        "iconPath": "assets/tabs/home.png",
+        "selectedIconPath": "assets/tabs/home-active.png"
       },
       {
         "pagePath": "pages/plaza/index",
-        "text": "广场"
+        "text": "找搭子",
+        "iconPath": "assets/tabs/search.png",
+        "selectedIconPath": "assets/tabs/search-active.png"
+      },
+      {
+        "pagePath": "pages/plaza/publish/publish",
+        "text": "发布需求",
+        "iconPath": "assets/tabs/publish.png",
+        "selectedIconPath": "assets/tabs/publish-active.png"
+      },
+      {
+        "pagePath": "pages/message/index",
+        "text": "消息",
+        "iconPath": "assets/tabs/message.png",
+        "selectedIconPath": "assets/tabs/message-active.png"
       },
       {
         "pagePath": "pages/mine/index",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "assets/tabs/mine.png",
+        "selectedIconPath": "assets/tabs/mine-active.png"
       }
     ]
   },

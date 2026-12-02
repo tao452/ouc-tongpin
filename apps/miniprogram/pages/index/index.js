@@ -1,84 +1,97 @@
-const app = getApp()
-
+const { api } = require('../../utils/companion');
 Page({
   data: {
-    loginReady: false,
-    loginSuccess: false,
-    needStudentVerify: false,
-    userId: ''
+    scenes: ['不限', '运动', '学习', '美食', '娱乐', '散步'],
+    icons: ['✦', '🏀', '📖', '🍜', '🎬', '🌿'],
+    selected: '不限',
+    matching: false,
+    matched: false,
+    recommendations: [],
+    daily: [],
+    statuses: [],
+    error: '',
   },
-
-  onShow() {
-    this.syncLoginState()
-  },
-
-  // 同步全局登录状态
-  syncLoginState() {
-    const globalData = app.globalData
-
-    if (!globalData.loginReady && app.loginPromise) {
-      app.loginPromise.then(() => {
-        this.updateLoginState()
-      })
-      return
+  async onShow() {
+    try {
+      await Promise.all([this.loadDaily(), this.loadStatuses()]);
+    } catch (error) {
+      this.showError(error);
     }
-
-    this.updateLoginState()
   },
-
-  // 更新页面上的登录状态
-  updateLoginState() {
-    const globalData = app.globalData
-    const userInfo = globalData.userInfo || {}
-
+  async loadStatuses() {
+    this.setData({ statuses: await api('/api/companion/statuses') });
+  },
+  onSceneTap(e) {
+    this.matchRequestId = (this.matchRequestId || 0) + 1;
     this.setData({
-      loginReady: globalData.loginReady,
-      loginSuccess: !!globalData.token,
-      needStudentVerify: !!userInfo.needStudentVerify,
-      userId: userInfo.userId || ''
-    })
+      selected: e.currentTarget.dataset.scene,
+      matched: false,
+      matching: false,
+      recommendations: [],
+    });
   },
-
-  // 跳转到打卡 TabBar 页面
-  goCheckin() {
-    wx.switchTab({
-      url: '/pages/checkin/index'
-    })
+  async loadDaily() {
+    this.pool = (await api('/api/match/recommendations', 'POST', { size: 20 })) || [];
+    this.onRotateDailyTap();
   },
-
-  // 跳转到树洞 TabBar 页面；树洞页已接入真实发布 / 列表接口
-  goTreehole() {
-    wx.switchTab({
-      url: '/pages/treehole/index'
-    })
+  onRotateDailyTap() {
+    const pool = this.pool || [];
+    this.offset =
+      this.offset == null
+        ? Math.floor(Date.now() / 86400000) % Math.max(1, pool.length)
+        : (this.offset + 2) % Math.max(1, pool.length);
+    this.setData({
+      daily: pool.slice(this.offset).concat(pool.slice(0, this.offset)).slice(0, 2),
+      error: '',
+    });
   },
-
-  // 跳转到学号认证页面
-  goStudentVerify() {
+  async doMatch() {
+    if (this.data.matching) return;
+    const requestId = (this.matchRequestId || 0) + 1;
+    this.matchRequestId = requestId;
+    this.setData({ matching: true, error: '' });
+    try {
+      const recommendations = await api('/api/match/recommendations', 'POST', {
+        scene: this.data.selected === '不限' ? null : this.data.selected,
+        size: 10,
+      });
+      if (requestId !== this.matchRequestId) return;
+      this.setData({ recommendations: recommendations || [], matched: true }, () => {
+        wx.pageScrollTo({ selector: '#match-results', duration: 250 });
+      });
+    } catch (error) {
+      if (requestId === this.matchRequestId) this.showError(error);
+    } finally {
+      if (requestId === this.matchRequestId) this.setData({ matching: false });
+    }
+  },
+  onMatchTap() {
+    return this.doMatch();
+  },
+  showError(error) {
+    const message = (error.data && error.data.message) || error.message || '暂时无法完成，请重试';
+    this.setData({ error: message });
+    wx.showToast({ title: message, icon: 'none' });
+  },
+  onProfileTap(e) {
     wx.navigateTo({
-      url: '/pages/student-verify/index'
-    })
+      url: '/pages/person/index?id=' + e.currentTarget.dataset.id,
+      fail: (error) => this.showError(error),
+    });
   },
-
-  // 跳转到打卡日历页面
-  goCalendar() {
-    wx.navigateTo({
-      url: '/pages/checkin-calendar/checkin-calendar'
-    })
+  onSearchTap() {
+    wx.switchTab({ url: '/pages/plaza/index' });
   },
-
-  // 跳转到个人资料页面
-  goProfile() {
-    wx.navigateTo({
-      url: '/pages/profile/profile'
-    })
+  async onApplyTap(e) {
+    try {
+      await api('/api/match/applications', 'POST', {
+        source: 'PROFILE',
+        targetUserId: Number(e.currentTarget.dataset.id),
+        context: '从首页推荐认识你，一起做搭子吧',
+      });
+      wx.showToast({ title: '申请已发送', icon: 'success' });
+    } catch (error) {
+      this.showError(error);
+    }
   },
-
-  // 进入搭子广场
-  goPlaza() {
-    wx.switchTab({
-      url: '/pages/plaza/index'
-    })
-  }
-
-})
+});
