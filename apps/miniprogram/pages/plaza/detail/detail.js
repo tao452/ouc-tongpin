@@ -2,6 +2,7 @@
 const { request } = require('../../../utils/request.js');
 const { getToken } = require('../../../utils/storage.js');
 const { reportObject } = require('../../../utils/companion.js');
+const config = require('../../../config.js');
 
 Page({
   data: {
@@ -29,32 +30,120 @@ Page({
     this.fetchDetail();
   },
 
-  fetchDetail() {
-    this.setData({ loading: true, error: '' });
-    return request({
-      url: '/api/match/needs/' + this.data.id,
-      method: 'GET',
-    })
-      .then((res) => {
-        const detail = (res && res.data) || null;
-        if (!detail) {
-          this.setData({ loading: false, error: '需求不存在或已关闭' });
-          return;
-        }
-        const distance =
-          typeof detail.distance === 'number' ? detail.distance : this.fallbackDistance;
-        this.setData({
-          detail,
-          distanceText: typeof distance === 'number' ? `距离 ${distance} km` : '距离未测',
-          loading: false,
-        });
-        wx.setNavigationBarTitle({ title: detail.title || '需求详情' });
-      })
-      .catch((err) => {
-        const message = (err && err.data && err.data.message) || '详情加载失败，请稍后重试';
-        this.setData({ loading: false, error: message });
+
+fetchDetail() {
+  this.setData({ loading: true, error: '' });
+
+  // Mock 模式：从广场已缓存的数据中查找对应需求
+  if (config.localDemo) {
+    const rows = wx.getStorageSync('plazaNeeds') || [];
+
+    const item = rows.find(
+      row => String(row.id) === String(this.data.id)
+    );
+
+    if (!item) {
+      this.setData({
+        loading: false,
+        error: '未找到该需求，请返回广场刷新列表'
       });
-  },
+      return Promise.resolve();
+    }
+
+    // Mock 发布人信息
+    const publishers = {
+      '60': { userId: '1001', nickname: '小林', avatar: null },
+      '61': { userId: '1002', nickname: '小周', avatar: null },
+      '62': { userId: '1003', nickname: '小陈', avatar: null },
+      '63': { userId: '1004', nickname: '小雨', avatar: null },
+      '64': { userId: '1005', nickname: '小许', avatar: null },
+      '65': { userId: '1006', nickname: '小张', avatar: null },
+      '66': { userId: '1007', nickname: '小王', avatar: null },
+      '67': { userId: '1008', nickname: '小刘', avatar: null },
+      '68': { userId: '1009', nickname: '小赵', avatar: null },
+      '69': { userId: '1010', nickname: '小杨', avatar: null },
+      '70': { userId: '1011', nickname: '小吴', avatar: null },
+      '71': { userId: '1012', nickname: '小郑', avatar: null },
+      '72': { userId: '1013', nickname: '小孙', avatar: null },
+      '73': { userId: '1014', nickname: '小李', avatar: null },
+      '74': { userId: '1015', nickname: '小何', avatar: null },
+      '75': { userId: '1016', nickname: '小唐', avatar: null }
+    };
+
+    const detail = {
+      ...item,
+      publisher: item.publisher || publishers[String(item.id)] || {
+        userId: '1001',
+        nickname: '同校同学',
+        avatar: null
+      }
+    };
+
+    const distance =
+      typeof detail.distance === 'number'
+        ? detail.distance
+        : this.fallbackDistance;
+
+    this.setData({
+      detail,
+      distanceText: typeof distance === 'number'
+        ? `距离 ${distance} km`
+        : '距离未测',
+      loading: false
+    });
+
+    wx.setNavigationBarTitle({
+      title: detail.title || '需求详情'
+    });
+
+    return Promise.resolve(detail);
+  }
+
+  // 真实接口模式：根据 ID 请求后端
+  return request({
+    url: '/api/match/needs/' + this.data.id,
+    method: 'GET'
+  })
+    .then(res => {
+      const detail = (res && res.data) || null;
+
+      if (!detail) {
+        this.setData({
+          loading: false,
+          error: '需求不存在或已关闭'
+        });
+        return;
+      }
+
+      const distance =
+        typeof detail.distance === 'number'
+          ? detail.distance
+          : this.fallbackDistance;
+
+      this.setData({
+        detail,
+        distanceText: typeof distance === 'number'
+          ? `距离 ${distance} km`
+          : '距离未测',
+        loading: false
+      });
+
+      wx.setNavigationBarTitle({
+        title: detail.title || '需求详情'
+      });
+    })
+    .catch(err => {
+      const message =
+        (err && err.data && err.data.message) ||
+        '详情加载失败，请稍后重试';
+
+      this.setData({
+        loading: false,
+        error: message
+      });
+    });
+},
+
 
   retry() {
     this.fetchDetail();
