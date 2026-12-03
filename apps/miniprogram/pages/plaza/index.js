@@ -372,13 +372,12 @@ screen({
     const id = e.currentTarget.dataset.id;
     const distance = e.currentTarget.dataset.distance;
 
-    let url = '/pages/plaza/detail/detail?id=' + id;
-
-    if (distance !== undefined && distance !== null && distance !== '') {
-      url += '&distance=' + encodeURIComponent(distance);
-    }
-
-    wx.navigateTo({ url });
+    wx.navigateTo({
+      url: '/pages/plaza/detail/detail?id=' + id +
+        (distance !== undefined && distance !== null && distance !== ''
+          ? '&distance=' + encodeURIComponent(distance)
+          : '')
+    });
   },
 
   // 去匹配
