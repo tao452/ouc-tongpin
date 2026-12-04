@@ -39,8 +39,14 @@ def code(account, path, body=None, method="POST", expected=200):
     return value
 
 
-def main():
-    admin = ok("/api/auth/login", "POST", {"code": "local-buddy-admin"})
+def configure(request_fn, ok_fn, sql_fn):
+    """Reuse the same scenarios in the disposable CI stack with its own transport."""
+    global request, ok, sql
+    request, ok, sql = request_fn, ok_fn, sql_fn
+
+
+def main(admin=None, extra_checks=None):
+    admin = admin or ok("/api/auth/login", "POST", {"code": "local-buddy-admin"})
     accounts = []
     for i in range(7):
         a = ok("/api/auth/login", "POST", {"code": RUN + "-" + str(i)})
@@ -209,6 +215,8 @@ def main():
 
     fc = create_pair(f, unverified)
     check("未认证用户不能确认到场", lambda: code(unverified, base + f"/conversations/{fc}/attendance", expected=403)["message"])
+    if extra_checks:
+        extra_checks(locals())
     return 0
 
 
