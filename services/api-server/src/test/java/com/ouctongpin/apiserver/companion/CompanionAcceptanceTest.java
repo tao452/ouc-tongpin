@@ -170,6 +170,80 @@ class CompanionAcceptanceTest {
   assertFalse(response.getContentAsString().contains("student_no"));
  }
  @Test void nullStatusFieldsAreClientError()throws Exception{assertEquals(400,mvc.perform(put("/api/companion/status").header("Authorization","Bearer "+jwt.generateToken(1L)).contentType(MediaType.APPLICATION_JSON).content("{}")).andReturn().getResponse().getStatus());}
+ @Test void outsiderCannotReviewOrConfirmAttendance()throws Exception{
+  long id=ready();
+  assertEquals(403,postCode(3,review(id),"{\"rating\":5,\"text\":\"\"}"));
+  assertEquals(403,postCode(3,"/api/companion/conversations/"+id+"/attendance","{}"));
+  assertEquals(0,count("companion_review"));assertEquals(2,count("companion_attendance"));
+  assertEquals(2,count("credit_event"));assertEquals(82,score(2));
+ }
+ @Test void deletedAccountCannotUseAnExistingToken()throws Exception{
+  long id=ready();String token=jwt.generateToken(1L);
+  db.update("UPDATE users SET deleted=1 WHERE id=1");
+  assertEquals(401,mvc.perform(post(review(id)).header("Authorization","Bearer "+token)
+      .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":5,\"text\":\"\"}"))
+      .andReturn().getResponse().getStatus());
+  assertEquals(0,count("companion_review"));assertEquals(82,score(2));
+ }
+ @org.junit.jupiter.params.ParameterizedTest
+ @org.junit.jupiter.params.provider.ValueSource(ints={422,503})
+ void everyCompanionTextEntryFailsClosed(int status)throws Exception{
+  long id=ready();service.setStatus(1,"MOOD","开心","原有状态");
+  when(moderation.requireAllowed(anyString())).thenThrow(new ResponseStatusException(HttpStatus.valueOf(status)));
+  assertEquals(status,postCode(1,review(id),"{\"rating\":5,\"text\":\"待审核内容\"}"));
+  assertEquals(status,postCode(1,message(id),"{\"clientId\":\"blocked-message\",\"text\":\"待审核内容\"}"));
+  assertEquals(status,postCode(1,"/api/match/applications","{\"source\":\"PROFILE\",\"targetUserId\":3,\"context\":\"待审核内容\"}"));
+  assertEquals(status,postCode(1,"/api/companion/tickets","{\"type\":\"REPORT\",\"objectType\":\"CONVERSATION\",\"objectId\":"+id+",\"reason\":\"待审核内容\"}"));
+  assertEquals(status,mvc.perform(put("/api/companion/status").header("Authorization","Bearer "+jwt.generateToken(1L))
+      .contentType(MediaType.APPLICATION_JSON).content("{\"group\":\"MOOD\",\"mood\":\"开心\",\"text\":\"待审核内容\"}"))
+      .andReturn().getResponse().getStatus());
+  for(String table:List.of("companion_review","companion_message","match_application","companion_ticket"))assertEquals(0,count(table),table);
+  assertEquals("原有状态",service.activeStatus(1).get("text"));assertEquals(82,score(2));assertEquals(2,count("credit_event"));
+ }
+ @Test void reviewTextBoundaryCannotBypassCreditRules()throws Exception{
+  long id=ready();
+  assertEquals(400,postCode(1,review(id),json.writeValueAsString(Map.of("rating",5,"text","好".repeat(201)))));
+  assertEquals(0,count("companion_review"));assertEquals(82,score(2));
+  assertEquals(200,postCode(1,review(id),json.writeValueAsString(Map.of("rating",5,"text","好".repeat(200)))));
+  assertEquals(83,score(2));assertEquals(1,count("companion_review"));
+ }
+ @Test void exactExpiryBoundaryAndReplacementUseTwentyFourHours(){
+  var zone=java.time.ZoneId.of("Asia/Shanghai");
+  var start=java.time.Instant.parse("2026-12-04T15:59:59Z");
+  var before=new CompanionService(db,moderation,java.time.Clock.fixed(start,zone));
+  before.setStatus(1,"MOOD","开心","合成状态");
+  var deadline=db.queryForObject("SELECT expires_at FROM user_status WHERE user_id=1",java.sql.Timestamp.class).toLocalDateTime();
+  assertEquals(java.time.LocalDateTime.of(2026,12,5,23,59,59),deadline);
+  var near=new CompanionService(db,moderation,java.time.Clock.fixed(start.plusSeconds(86399),zone));
+  assertNotNull(near.activeStatus(1));
+  var at=new CompanionService(db,moderation,java.time.Clock.fixed(start.plusSeconds(86400),zone));
+  assertNull(at.activeStatus(1));assertTrue(at.statusFeed(2).isEmpty());
+  at.setStatus(1,"INTENT","想打球","更新状态");at.burnExpired();
+  assertEquals("更新状态",at.activeStatus(1).get("text"));
+  var later=new CompanionService(db,moderation,java.time.Clock.fixed(start.plusSeconds(172800),zone));
+  later.burnExpired();assertEquals(0,count("user_status"));
+ }
+ @Test void dailyCapResetsAtShanghaiMidnightButOldPairsCannotReearn(){
+  var zone=java.time.ZoneId.of("Asia/Shanghai");
+  var clock=java.time.Clock.fixed(java.time.Instant.parse("2026-12-04T15:59:59Z"),zone);
+  var before=new CompanionService(db,moderation,clock);
+  for(int target:List.of(2,3,5)){long id=before.ensureConversation(1,target);before.attend(1,id);before.attend(target,id);}
+  assertEquals(85,score(1));
+  var after=new CompanionService(db,moderation,java.time.Clock.offset(clock,java.time.Duration.ofSeconds(1)));
+  long old=after.ensureConversation(1,2);after.attend(1,old);after.attend(2,old);assertEquals(85,score(1));
+  long fresh=after.ensureConversation(1,6);after.attend(1,fresh);after.attend(6,fresh);assertEquals(87,score(1));
+ }
+ @Test void creditResponseUsesAnExplicitAnonymousFieldAllowlist()throws Exception{
+  long id=ready();service.review(1,id,5,"私有评价原文");
+  var response=mvc.perform(get("/api/companion/credit").header("Authorization","Bearer "+jwt.generateToken(2L))).andReturn().getResponse();
+  assertEquals(200,response.getStatus());
+  JsonNode data=json.readTree(response.getContentAsByteArray()).get("data");
+  for(JsonNode event:data.get("events")){
+   Set<String> fields=new HashSet<>();event.fieldNames().forEachRemaining(fields::add);
+   assertEquals(Set.of("id","kind","delta","scoreAfter","createdAt"),fields);
+  }
+  assertFalse(response.getContentAsString().contains("私有评价原文"));
+ }
  private List<Integer> concurrent(Callable<Integer> action)throws Exception{
   var pool=Executors.newFixedThreadPool(10);var barrier=new CyclicBarrier(10);List<Future<Integer>> jobs=new ArrayList<>();
   try{for(int i=0;i<10;i++)jobs.add(pool.submit(()->{barrier.await(10,TimeUnit.SECONDS);return action.call();}));List<Integer> result=new ArrayList<>();for(var job:jobs)result.add(job.get(20,TimeUnit.SECONDS));return result;}finally{pool.shutdownNow();}

@@ -35,6 +35,8 @@ jobs:
           # CI uses a synthetic provider: no paid key, no claim about model accuracy.
           # The legacy dictionary's pure-function dataset regression stays in the algo job.
           docker compose --env-file .env -f infra/docker-compose.yml images --format json > qa-private/w2-images.json
+      - name: Verify buddy flow, credit anti-abuse and runtime privacy
+        run: python scripts/qa/run_companion_regression.py --output qa-private/companion-regression.json
       # 以下两个回归脚本含已下线的 checkin/treehole case（接口返回 404）。
       # 脚本保留以存历史证据；非必过，避免旧 case 阻塞 V1.0 交付流水线。
       - name: Execute existing API and high-priority catalogue regression
@@ -64,6 +66,7 @@ jobs:
           path: |
             qa-private/stack-results.json
             qa-private/ai-moderation-http.json
+            qa-private/companion-regression.json
             qa-private/w2-images.json
             qa-private/existing-api-regression.json
             qa-private/w3-api-regression.json

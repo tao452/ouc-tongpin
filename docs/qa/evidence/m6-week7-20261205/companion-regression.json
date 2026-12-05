@@ -1,0 +1,381 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-04T16:45:22.454191+00:00",
+  "source_commit": "1183afa9df1d8aae8820119f97c1343d9f6f699f",
+  "expected_cases": 38,
+  "completed_at": "2026-12-04T16:45:42.521196+00:00",
+  "environment": "disposable MySQL8/Redis7/Java17/AI transport fixture",
+  "model_accuracy_evaluated": false,
+  "independent_human_review": false,
+  "status": "PASS",
+  "cases": [
+    {
+      "case": "重复申请被拒绝",
+      "result": "PASS",
+      "evidence": "你已经申请过，请勿重复提交",
+      "seconds": 0.012
+    },
+    {
+      "case": "外人不能接受申请",
+      "result": "PASS",
+      "evidence": "只有申请对象可以接受",
+      "seconds": 0.01
+    },
+    {
+      "case": "MySQL十并发接受只生成一个对话",
+      "result": "PASS",
+      "evidence": {
+        "http": [
+          200,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ]
+      },
+      "seconds": 0.152
+    },
+    {
+      "case": "文字消息持久化且超时重试幂等",
+      "result": "PASS",
+      "evidence": 1,
+      "seconds": 0.031
+    },
+    {
+      "case": "消息同标识不同正文被拒绝",
+      "result": "PASS",
+      "evidence": "重复标识的消息内容不同",
+      "seconds": 0.009
+    },
+    {
+      "case": "对方读取已保存的文字消息",
+      "result": "PASS",
+      "evidence": "周末一起运动",
+      "seconds": 0.009
+    },
+    {
+      "case": "外人无法读取私聊",
+      "result": "PASS",
+      "evidence": "这不是你的对话",
+      "seconds": 0.01
+    },
+    {
+      "case": "未登录互评被拒绝",
+      "result": "PASS",
+      "evidence": {
+        "code": 401,
+        "message": "请先登录",
+        "data": null
+      },
+      "seconds": 0.004
+    },
+    {
+      "case": "未到场不可互评",
+      "result": "PASS",
+      "evidence": "双方确认到场后才能互评",
+      "seconds": 0.011
+    },
+    {
+      "case": "单方到场不计分且不可互评",
+      "result": "PASS",
+      "evidence": [
+        80,
+        "双方确认到场后才能互评"
+      ],
+      "seconds": 0.019
+    },
+    {
+      "case": "重复到场不刷分",
+      "result": "PASS",
+      "evidence": {
+        "score": 82,
+        "attended": 1,
+        "reviewed": 0
+      },
+      "seconds": 0.009
+    },
+    {
+      "case": "非法评分类型和边界均不落库",
+      "result": "PASS",
+      "evidence": {
+        "invalid_values_rejected": 10
+      },
+      "seconds": 0.077
+    },
+    {
+      "case": "MySQL十并发互评只写一条并只加一分",
+      "result": "PASS",
+      "evidence": {
+        "http": [
+          200,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "credit": {
+          "score": 83,
+          "attended": 1,
+          "reviewed": 1
+        }
+      },
+      "seconds": 0.067
+    },
+    {
+      "case": "换文案换JWT仍不能重复评价",
+      "result": "PASS",
+      "evidence": "你已评价过这位搭子，每个方向只能评价一次",
+      "seconds": 0.021
+    },
+    {
+      "case": "反向评价独立且低评分扣一分",
+      "result": "PASS",
+      "evidence": 81,
+      "seconds": 0.017
+    },
+    {
+      "case": "状态24小时契约到期焚毁且不影响匹配算法",
+      "result": "PASS",
+      "evidence": {
+        "algorithm_unchanged": true,
+        "expired_hidden_and_burned": true
+      },
+      "seconds": 8.093
+    },
+    {
+      "case": "跨入口再匹配不能绕过同一对仅评一次",
+      "result": "PASS",
+      "evidence": {
+        "same_conversation": 1,
+        "repeat_review": 409
+      },
+      "seconds": 0.066
+    },
+    {
+      "case": "后台下架和恢复同步搜索缓存与详情",
+      "result": "PASS",
+      "evidence": {
+        "hide_search": 0,
+        "hide_detail": 404,
+        "restore_search": 1
+      },
+      "seconds": 0.082
+    },
+    {
+      "case": "普通用户不能进入运营后台",
+      "result": "PASS",
+      "evidence": {
+        "code": 403,
+        "message": "无权访问",
+        "data": null
+      },
+      "seconds": 0.005
+    },
+    {
+      "case": "举报需求写入真实工单",
+      "result": "PASS",
+      "evidence": {
+        "id": 1
+      },
+      "seconds": 0.017
+    },
+    {
+      "case": "重复举报不能刷工单",
+      "result": "PASS",
+      "evidence": "该对象已提交过工单",
+      "seconds": 0.013
+    },
+    {
+      "case": "运营工单核查显示真实证据且仅管理员可读",
+      "result": "PASS",
+      "evidence": {
+        "participants": 2,
+        "messages": 1,
+        "non_admin_http": 403
+      },
+      "seconds": 0.035
+    },
+    {
+      "case": "核实失约扣分与处置日志幂等",
+      "result": "PASS",
+      "evidence": 75,
+      "seconds": 0.072
+    },
+    {
+      "case": "真实MySQL每日正向加分封顶5且保留负分",
+      "result": "PASS",
+      "evidence": {
+        "score": 84,
+        "attended": 4,
+        "reviewed": 4
+      },
+      "seconds": 0.351
+    },
+    {
+      "case": "未认证用户不能确认到场",
+      "result": "PASS",
+      "evidence": "请先完成校内身份认证",
+      "seconds": 0.009
+    },
+    {
+      "case": "M6-01 数据库核对同向互评与信用事件均只有一条",
+      "result": "PASS",
+      "evidence": {
+        "reviews": 1,
+        "review_credit_events": 1
+      },
+      "seconds": 0.1
+    },
+    {
+      "case": "M6-02 无关用户不能到场或互评",
+      "result": "PASS",
+      "evidence": {
+        "review_http": 403,
+        "attendance_http": 403
+      },
+      "seconds": 0.015
+    },
+    {
+      "case": "M6-03 过期伪造和错误受众JWT均拒绝",
+      "result": "PASS",
+      "evidence": {
+        "expired_wrong_signature_wrong_audience": [
+          401,
+          401,
+          401
+        ]
+      },
+      "seconds": 0.011
+    },
+    {
+      "case": "M6-04 停用账号的原JWT失效",
+      "result": "PASS",
+      "evidence": {
+        "existing_token_http": 401
+      },
+      "seconds": 0.213
+    },
+    {
+      "case": "M6-05 需求详情第三入口真实申请与接受",
+      "result": "PASS",
+      "evidence": {
+        "source": "NEEDS",
+        "accepted": true
+      },
+      "seconds": 0.121
+    },
+    {
+      "case": "M6-AI CI_PROVIDER_BLOCK 七个文本入口失败均不写库",
+      "result": "PASS",
+      "evidence": {
+        "entrypoints": 7,
+        "http": 422,
+        "database_unchanged": true
+      },
+      "seconds": 1.339
+    },
+    {
+      "case": "M6-AI CI_PROVIDER_REVIEW 七个文本入口失败均不写库",
+      "result": "PASS",
+      "evidence": {
+        "entrypoints": 7,
+        "http": 422,
+        "database_unchanged": true
+      },
+      "seconds": 1.361
+    },
+    {
+      "case": "M6-AI CI_PROVIDER_INVALID_JSON 七个文本入口失败均不写库",
+      "result": "PASS",
+      "evidence": {
+        "entrypoints": 7,
+        "http": 503,
+        "database_unchanged": true
+      },
+      "seconds": 1.486
+    },
+    {
+      "case": "M6-AI CI_PROVIDER_TRUNCATED 七个文本入口失败均不写库",
+      "result": "PASS",
+      "evidence": {
+        "entrypoints": 7,
+        "http": 503,
+        "database_unchanged": true
+      },
+      "seconds": 1.604
+    },
+    {
+      "case": "M6-AI CI_PROVIDER_UNAVAILABLE 七个文本入口失败均不写库",
+      "result": "PASS",
+      "evidence": {
+        "entrypoints": 7,
+        "http": 503,
+        "database_unchanged": true
+      },
+      "seconds": 1.347
+    },
+    {
+      "case": "M6-06 信用事件只返回匿名字段白名单",
+      "result": "PASS",
+      "evidence": {
+        "event_fields": [
+          "createdAt",
+          "delta",
+          "id",
+          "kind",
+          "scoreAfter"
+        ],
+        "events_checked": 3
+      },
+      "seconds": 0.006
+    },
+    {
+      "case": "M6-07 真实响应与应用日志PII扫描及私有字段阳性对照",
+      "result": "PASS",
+      "evidence": {
+        "channels": {
+          "private_auth": {
+            "lines_scanned": 2,
+            "candidate_lines": 2
+          },
+          "public_responses": {
+            "lines_scanned": 12,
+            "candidate_lines": 0
+          },
+          "application_log": {
+            "lines_scanned": 55,
+            "candidate_lines": 0
+          }
+        },
+        "private_positive_control_matched": true,
+        "private_canary_leaks": 0,
+        "raw_material_retained": false,
+        "scope": "Real isolated API/MySQL/log output with synthetic identities; not a live-user compliance or independent-review conclusion."
+      },
+      "seconds": 0.528
+    },
+    {
+      "case": "M6-08 微信登录标识以隔离HMAC假名存储",
+      "result": "PASS",
+      "evidence": {
+        "unique_hmac_identities": 7,
+        "raw_values_retained": false
+      },
+      "seconds": 0.102
+    }
+  ],
+  "totals": {
+    "passed": 38,
+    "failed": 0
+  }
+}

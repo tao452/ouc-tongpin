@@ -1,0 +1,2228 @@
+{
+  "date": "2026-12-05",
+  "test_environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "Python 3.13.5"
+  },
+  "base_commit": "eaaf76da3ad633b6c86123212924dbff1cbbcfba",
+  "validated_source_commit": "1183afa9df1d8aae8820119f97c1343d9f6f699f",
+  "execution_context": "Local tests executed before commit; source files compared byte-for-byte after newline normalization against this commit. No runtime production acceptance.",
+  "java": {
+    "tests": 208,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "java_suites": [
+    {
+      "suite": "com.ouctongpin.apiserver.admin.AdminStatsHttpTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "f4f28199a3e810f84827fff26a12f14dbed011228b54f55e558938288b763be5"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.auth.IdentityAuthorizationTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "2b5c4d978b2c03735f950cb1b69bf7414731eab1a6dfb34280d6d8c08c4c839e"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.auth.StudentVerifyHttpTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "32c2bf2945b4889a9aedd539f41d818f87046517c4c266029b74c3ec3c155a48"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.auth.WeChatSessionContractTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "c55a2212742b6ba46be64e2fc4783aa626948ca4bcbabe0a8685eb09de7dfbd2"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.buddy.dto.BuddyCreateReqTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "976583bedafeff07da74a2f648c8eca6d8b166b15d673da2f0943654f4b8cdf6"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.buddy.NeedDetailHttpTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "822eee26926816169d3ea257ffc4ee48e191b207f8b33c61394df3e123fbfa1a"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.buddy.service.BuddyServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "8d60b215811faffccb964d77caa43f8dea1da7b10b99174e5acfe7059aca1633"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.buddy.service.BuddySquareCacheTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b4be0b39ccabd708dad6507525c738a4723c1321f44377cce1216afcd708e72a"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.buddy.service.BuddySquareMappingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "e778cd1b07f41f23a8e2c5ebd037ef81c4438af8f5fb9135587ee29b850dbfda"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.burn.ExpiryBurnTaskTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "e325b86fc94e68330506ed1026847be1782437a5cbf92b308cfb925f119af9c5"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.companion.CompanionAcceptanceTest",
+      "tests": 42,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "aa53e82a39520517a575322b4bbe9149d35d8210c3f1573cebe7214a8f15e6c9"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.match.MatchApplicationHttpTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "965fa128e44d0940184a35645c9de1199f7a65b8808f96b307d7940da17cc111"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.match.MatchRecommendationHttpTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "aee430308490d477444a75ec99330a9633dc69885e8d8271b307f5af52cc99f4"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.match.MatchScorerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "cb03091d8db3737a8addbc932cbc756b59278257d69e4280d867aaf0f10782e9"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.match.ScenePreferenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "581ef9dc1839a280d61608f0ea887daf800d66d37903f2b6353ace791a635043"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.moderation.ModerationClientTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "7a5b816b11d51327ebb7dde4c9bca415fe61139595ce04986fd97f28b152e21d"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.moderation.ModerationHttpTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "2ebe8adef2b4ac7bc02a8448a652c8c2a4fe15c38427aa3cad9673a87a4c2290"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.privacy.AnonymousIdGeneratorTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "d6b4a462975cc2536186e12b244e2f3137dbd3806052038b8742effd6c01c3f3"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "62be917d5e32cbea1862a9aa23b78683eb03cb54a20905bc5f33dc1c124d41d7"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.privacy.LogRedactorTest",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "043f8b50de29e987c2243b816500fc67539b5bd38170d90f2137b9b6d7107f09"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.regression.MockLoginFlagsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b5a858cdaedfc43e7b2471d012ab3e66ae74917298ec37dfa0d0113182819b77"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.user.dto.ProfileUpdateReqTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "f6c4841db3ab6771ea0f40ae8a7dffa4f67a04744815f131844780fbe5e085b4"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.user.service.UserProfileServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "5659e49e591d160ba0fb5f3193d2fc9a9a21c8c8da4efd69b9a42caecd9ed07c"
+    },
+    {
+      "suite": "com.ouctongpin.apiserver.user.UserProfileHttpTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "afaa3d3947cf3813d4942b707c67bd45ae7f32075a6fdc30d36b786bbf0ee0c4"
+    }
+  ],
+  "python": {
+    "tests": 322,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "passed": 318,
+    "skips": [
+      {
+        "test": "test_cli_output_cannot_replace_corpus[symlink]",
+        "reason": "symlink is unavailable on this filesystem"
+      },
+      {
+        "test": "test_output_cannot_replace_any_input[symlink]",
+        "reason": "symlink is unavailable on this filesystem"
+      },
+      {
+        "test": "test_w3_output_cannot_replace_inputs_before_execution[hardlink-manifest]",
+        "reason": "Hardlinks are unavailable across these filesystem volumes"
+      },
+      {
+        "test": "test_w3_output_cannot_replace_inputs_before_execution[hardlink-code]",
+        "reason": "Hardlinks are unavailable across these filesystem volumes"
+      }
+    ]
+  },
+  "coverage_including_branches_percent": 97.25,
+  "miniprogram": {
+    "passed": 31,
+    "failed": 0,
+    "lint": "PASS",
+    "project_pages": 14,
+    "navigation_links": 19
+  },
+  "admin": {
+    "passed": 4,
+    "failed": 0,
+    "lint": "PASS",
+    "build": "PASS"
+  },
+  "pii": {
+    "baseline_version": "1.0.0",
+    "data_origin": "developer-authored-synthetic",
+    "production_acceptance": false,
+    "scope": "Synthetic offline UTF-8 text fixtures only; no database/network or real users.",
+    "cases_total": 62,
+    "kind_counts": {
+      "positive": 36,
+      "negative": 16,
+      "review": 4,
+      "out_of_scope": 6
+    },
+    "candidate_cases": 40,
+    "expectations_matched": 62,
+    "mismatched_case_ids": [],
+    "baseline_passed": true,
+    "per_rule": {
+      "authorization": {
+        "expected_candidate_cases": 6,
+        "observed_candidate_cases": 6,
+        "missed_case_ids": [],
+        "extra_case_ids": []
+      },
+      "credential_field": {
+        "expected_candidate_cases": 10,
+        "observed_candidate_cases": 10,
+        "missed_case_ids": [],
+        "extra_case_ids": []
+      },
+      "email": {
+        "expected_candidate_cases": 9,
+        "observed_candidate_cases": 9,
+        "missed_case_ids": [],
+        "extra_case_ids": []
+      },
+      "identity_number": {
+        "expected_candidate_cases": 7,
+        "observed_candidate_cases": 7,
+        "missed_case_ids": [],
+        "extra_case_ids": []
+      },
+      "phone": {
+        "expected_candidate_cases": 8,
+        "observed_candidate_cases": 8,
+        "missed_case_ids": [],
+        "extra_case_ids": []
+      },
+      "student_field": {
+        "expected_candidate_cases": 8,
+        "observed_candidate_cases": 8,
+        "missed_case_ids": [],
+        "extra_case_ids": []
+      }
+    },
+    "documented_gap_case_ids": [
+      "PII-057",
+      "PII-058",
+      "PII-059",
+      "PII-060",
+      "PII-061",
+      "PII-062"
+    ],
+    "limitations": "Expected candidate-rule matches, not real-world precision/recall. Review examples need human context. Out-of-scope cases are documented gaps, not negative evidence of privacy risk. No business privacy acceptance claim.",
+    "executed_at_utc": "2026-12-04T16:38:44.493132+00:00",
+    "python_version": "3.13.5",
+    "corpus_sha256": "e29fd64fc98b81f8fe34e61f60d45615f68d83e4543cd87cbf244c6714b06fad",
+    "code_sha256": {
+      "scripts/qa/pii_scan.py": "ee817e1c2a49d554ee218489bf8d88e02da7401a9e6ad33a009d8ffe7379c219",
+      "scripts/qa/pii_baseline.py": "70f86272f314017de95b10bef4fcecb9f2640c57b2a12dc48531ed15b9889e89",
+      "scripts/qa/run_pii_baseline.py": "e72d83ae14a083efd5bfa8c8f5be3a7afc6d851f2e97e40dffb1f582d7d30a1d"
+    },
+    "source_revision": "eaaf76da3ad633b6c86123212924dbff1cbbcfba",
+    "working_tree_dirty": true,
+    "results": [
+      {
+        "case_id": "PII-001",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "phone"
+        ],
+        "observed_rules": [
+          "phone"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-002",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "phone"
+        ],
+        "observed_rules": [
+          "phone"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-003",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "phone"
+        ],
+        "observed_rules": [
+          "phone"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-004",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "phone"
+        ],
+        "observed_rules": [
+          "phone"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-005",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "phone"
+        ],
+        "observed_rules": [
+          "phone"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-006",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "identity_number"
+        ],
+        "observed_rules": [
+          "identity_number"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-007",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "identity_number"
+        ],
+        "observed_rules": [
+          "identity_number"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-008",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "identity_number"
+        ],
+        "observed_rules": [
+          "identity_number"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-009",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "identity_number"
+        ],
+        "observed_rules": [
+          "identity_number"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-010",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "identity_number"
+        ],
+        "observed_rules": [
+          "identity_number"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-011",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "student_field"
+        ],
+        "observed_rules": [
+          "student_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-012",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "student_field"
+        ],
+        "observed_rules": [
+          "student_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-013",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "student_field"
+        ],
+        "observed_rules": [
+          "student_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-014",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "student_field"
+        ],
+        "observed_rules": [
+          "student_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-015",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "student_field"
+        ],
+        "observed_rules": [
+          "student_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-016",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "credential_field"
+        ],
+        "observed_rules": [
+          "credential_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-017",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "credential_field"
+        ],
+        "observed_rules": [
+          "credential_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-018",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "credential_field"
+        ],
+        "observed_rules": [
+          "credential_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-019",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "credential_field"
+        ],
+        "observed_rules": [
+          "credential_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-020",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "credential_field"
+        ],
+        "observed_rules": [
+          "credential_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-021",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "email"
+        ],
+        "observed_rules": [
+          "email"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-022",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "email"
+        ],
+        "observed_rules": [
+          "email"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-023",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "email"
+        ],
+        "observed_rules": [
+          "email"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-024",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "email"
+        ],
+        "observed_rules": [
+          "email"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-025",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "email"
+        ],
+        "observed_rules": [
+          "email"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-026",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "authorization"
+        ],
+        "observed_rules": [
+          "authorization"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-027",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "authorization"
+        ],
+        "observed_rules": [
+          "authorization"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-028",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "authorization"
+        ],
+        "observed_rules": [
+          "authorization"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-029",
+        "kind": "positive",
+        "channel": "log_or_text",
+        "expected_rules": [
+          "authorization"
+        ],
+        "observed_rules": [
+          "authorization"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-030",
+        "kind": "positive",
+        "channel": "json_or_export",
+        "expected_rules": [
+          "authorization"
+        ],
+        "observed_rules": [
+          "authorization"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-031",
+        "kind": "positive",
+        "channel": "mixed_fields",
+        "expected_rules": [
+          "email",
+          "phone"
+        ],
+        "observed_rules": [
+          "email",
+          "phone"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-032",
+        "kind": "positive",
+        "channel": "mixed_fields",
+        "expected_rules": [
+          "credential_field",
+          "student_field"
+        ],
+        "observed_rules": [
+          "credential_field",
+          "student_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-033",
+        "kind": "positive",
+        "channel": "mixed_fields",
+        "expected_rules": [
+          "authorization",
+          "phone"
+        ],
+        "observed_rules": [
+          "authorization",
+          "phone"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-034",
+        "kind": "positive",
+        "channel": "mixed_fields",
+        "expected_rules": [
+          "email",
+          "identity_number"
+        ],
+        "observed_rules": [
+          "email",
+          "identity_number"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-035",
+        "kind": "positive",
+        "channel": "mixed_fields",
+        "expected_rules": [
+          "credential_field",
+          "student_field"
+        ],
+        "observed_rules": [
+          "credential_field",
+          "student_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-036",
+        "kind": "positive",
+        "channel": "mixed_fields",
+        "expected_rules": [
+          "credential_field",
+          "email",
+          "phone",
+          "student_field"
+        ],
+        "observed_rules": [
+          "credential_field",
+          "email",
+          "phone",
+          "student_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-037",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-038",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-039",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-040",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-041",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-042",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-043",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-044",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-045",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-046",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-047",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-048",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-049",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-050",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-051",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-052",
+        "kind": "negative",
+        "channel": "clean_or_masked",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-053",
+        "kind": "review",
+        "channel": "manual_review_examples",
+        "expected_rules": [
+          "identity_number"
+        ],
+        "observed_rules": [
+          "identity_number"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-054",
+        "kind": "review",
+        "channel": "manual_review_examples",
+        "expected_rules": [
+          "credential_field"
+        ],
+        "observed_rules": [
+          "credential_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-055",
+        "kind": "review",
+        "channel": "manual_review_examples",
+        "expected_rules": [
+          "email"
+        ],
+        "observed_rules": [
+          "email"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-056",
+        "kind": "review",
+        "channel": "manual_review_examples",
+        "expected_rules": [
+          "credential_field"
+        ],
+        "observed_rules": [
+          "credential_field"
+        ],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-057",
+        "kind": "out_of_scope",
+        "channel": "documented_gap",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-058",
+        "kind": "out_of_scope",
+        "channel": "documented_gap",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-059",
+        "kind": "out_of_scope",
+        "channel": "documented_gap",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-060",
+        "kind": "out_of_scope",
+        "channel": "documented_gap",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-061",
+        "kind": "out_of_scope",
+        "channel": "documented_gap",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      },
+      {
+        "case_id": "PII-062",
+        "kind": "out_of_scope",
+        "channel": "documented_gap",
+        "expected_rules": [],
+        "observed_rules": [],
+        "expectation_matches": true
+      }
+    ]
+  },
+  "legacy_dictionary": {
+    "samples": 300,
+    "confusion_matrix": {
+      "tp": 100,
+      "fp": 0,
+      "tn": 200,
+      "fn": 0
+    },
+    "recall": 1.0,
+    "benign_samples": 200,
+    "blocked_samples": 100,
+    "minimum_benign_samples": 200,
+    "minimum_blocked_samples": 100,
+    "sample_requirements_met": true,
+    "false_positive_rate": 0.0,
+    "function_p95_ms": 0.06189997657202184,
+    "both_classes_present": true,
+    "thresholds_met_on_supplied_rows": true,
+    "dataset_sha256": "7e9e7038775fc6371c0ce4344f7f71636955b167e4f7db4a3cb1b648e5bca0b9",
+    "dictionary_sha256": "73591bcdea7021a5dc946afd4ea894537409101ec604c8a91e0073e52248981d",
+    "evaluation_mode": "function",
+    "limitations": "Labels supplied by caller; review/independence not verified. Sequential samples; no concurrency or production acceptance claim."
+  },
+  "static_checks": {
+    "ruff": "PASS",
+    "actionlint": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "logs": [
+    {
+      "path": "qa-private/m6-week7-20261205/admin-build.log",
+      "sha256": "a9154dc5b64e28ee13ac759347d9b2250fcb9e4739a96cd36278d269914775d1"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/admin-lint.log",
+      "sha256": "61f7fc728b5b2bd819d357ba86ca46259367fc0d08186db903397ec5c0b53975"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/admin.log",
+      "sha256": "a1595fad911a39812775b92c59f46ce4f4cc60fe6601324a6ed8210af608a85e"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/companion-boundaries.log",
+      "sha256": "adbd99768148991711fece3877d16cb81b1721e69cbcf552eac4dcab01997a7a"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/java-final.log",
+      "sha256": "6479493a770eb5e27145ede6270d3b5416b2555c0129a3142a48f0e735df2248"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/legacy-dictionary.log",
+      "sha256": "af15c88f60ee811384e3c5eb6e3c8c44b211353aab93b749d13ba7ed3c244727"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/mini-lint.log",
+      "sha256": "a383685ac55b55564825860c76ef9f8d5bb010bbaab5896a80a19a6744478056"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/mini-project.log",
+      "sha256": "8eb1d196bd6c8df4c119382ce687ae9b6e9f5237ce851ea8f004c58cfd1c85db"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/miniprogram.log",
+      "sha256": "e77483ef7725260aa0a4ebb1850c85641eb758771de06198a6a453914186b752"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/pii.log",
+      "sha256": "58109b600bb66e028861575f7b840e8636c15824798de5e7cd43c16c461bb7f0"
+    },
+    {
+      "path": "qa-private/m6-week7-20261205/python-final.log",
+      "sha256": "7dcf1d161b92c6ba3b3008e9e6dcda0314d397dfe9a1b0e099603943bd38e516"
+    }
+  ],
+  "code_inputs": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "working_file_sha256": "ea0ff6405611e54fa4d651c9ddac87e7970f12b8742f333142bce87e6f860a3f"
+    },
+    {
+      "path": ".github/workflows/deploy-test.yml",
+      "working_file_sha256": "65cfc11c29ea165c6a5da1d96a2dc3a9d4756c759ab76218fab68ca8936137b7"
+    },
+    {
+      "path": ".github/workflows/nightly.yml",
+      "working_file_sha256": "d07dc20be96d54db1e734742f003f8d71161e16e608953870a63df056bfd0d53"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "working_file_sha256": "8cfb5587e72854576db297285dad4b6fa31415323aba20b0bc0d666ce320a173"
+    },
+    {
+      "path": "apps/admin-web/.gitkeep",
+      "working_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "apps/admin-web/README.md",
+      "working_file_sha256": "18b0cfc5e0b71a0b7671ccbc64f73b42e891a88ad0483c30afd04ac3c9dcc681"
+    },
+    {
+      "path": "apps/admin-web/eslint.config.js",
+      "working_file_sha256": "e41593c1118d3383454b26eeb7b9e81eaf5da58c7db13da5129742fd81bc2afa"
+    },
+    {
+      "path": "apps/admin-web/index.html",
+      "working_file_sha256": "65cb547260bd702beadbbe0666664595b3800bd73ff9848ca3200870472abe0f"
+    },
+    {
+      "path": "apps/admin-web/package-lock.json",
+      "working_file_sha256": "401c8744fb2e9a21c462fb5cc9914b02ee24ea63f3b2577a71961466ecd3767c"
+    },
+    {
+      "path": "apps/admin-web/package.json",
+      "working_file_sha256": "a87a5cf02111ad679981d5338226c755ca993ecb6a0cc70504006d85b848626c"
+    },
+    {
+      "path": "apps/admin-web/src/App.vue",
+      "working_file_sha256": "db3a17c8504ed7f307cecc3f9f87af2894e9f0ca8d0a4521f20e8ad571e853e1"
+    },
+    {
+      "path": "apps/admin-web/src/main.ts",
+      "working_file_sha256": "1297cf214fa1b84a364b43b5f05c9c364beb4c5385b7c8aa05c48a9bf41323ce"
+    },
+    {
+      "path": "apps/admin-web/tests/app.test.js",
+      "working_file_sha256": "0b2d039dd89dad8105bd5355359485fbbe1c6d5057b4752359e3081c1889bba0"
+    },
+    {
+      "path": "apps/admin-web/tests/setup.js",
+      "working_file_sha256": "04a7c3d729533f2763bffc26114e29d2b25ec3125d7b6a5d2782c50f9012288d"
+    },
+    {
+      "path": "apps/admin-web/vite.config.js",
+      "working_file_sha256": "fc29051c55dfb165c685bc6f61f495a28be1f2b5efec49ea434b4bbb9bb4cd65"
+    },
+    {
+      "path": "apps/admin-web/vitest.config.js",
+      "working_file_sha256": "96dddf490d94114ad715c4b51e6d37fbfb4a3ddfd364a1702be71bc0a769446e"
+    },
+    {
+      "path": "apps/miniprogram/.eslintrc.json",
+      "working_file_sha256": "7484f511ac42cc61baff88fb0523cef6e014b82363309b4f5446429380cd7acd"
+    },
+    {
+      "path": "apps/miniprogram/.gitkeep",
+      "working_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "apps/miniprogram/.husky/pre-commit",
+      "working_file_sha256": "e2b7c9733375d7182af2033bda9a7d2a05d0db5eef5be53d26eb7b5f3df8fbc3"
+    },
+    {
+      "path": "apps/miniprogram/.prettierrc.json",
+      "working_file_sha256": "aea9eeb59e181b8a5b5664517b57acc8e93e20bdcd38bb7a77ce3e1993052e92"
+    },
+    {
+      "path": "apps/miniprogram/README.md",
+      "working_file_sha256": "fe71a01cdd0aada69e9f371935c57f353121b6f8eeffc6514b8cb1fd52154734"
+    },
+    {
+      "path": "apps/miniprogram/app.js",
+      "working_file_sha256": "6c84757b4f2d85c88ec21f8fdc72ae4cb778604a8eea0941f194588d39e1a6d2"
+    },
+    {
+      "path": "apps/miniprogram/app.json",
+      "working_file_sha256": "a996d2f00275d0ca5d0046a6af9f6a0d57593a0f6b78ef5929dcdd77546c5a12"
+    },
+    {
+      "path": "apps/miniprogram/app.wxss",
+      "working_file_sha256": "ec80b77ef53fbec2858ffb323be56b2281b2745bddd87cd871353a712ccca49e"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/home-active.png",
+      "working_file_sha256": "b0eefcf2e77dda8e6fc413c2b0960fbb97c64d91fd6897d1cada0a7d003ffdce"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/home.png",
+      "working_file_sha256": "b259bf9252c480bbb5449b101ff49e401e6488c81ff576ae3440a3a305f88cb3"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/message-active.png",
+      "working_file_sha256": "fd2664f51f0a25385b74043f4dc8249eea9d99b84acac6990d630dcce4048bca"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/message.png",
+      "working_file_sha256": "1b228b38bb1de9c46e87cbc420d40566ab2d772edc43629bfc1900bfc13f6733"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/mine-active.png",
+      "working_file_sha256": "ecc4f506223bed966607d262c0a57017f0fa22f79535f8c7877222efe12e5fbd"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/mine.png",
+      "working_file_sha256": "fc50efb6bda891598747f10e7e1e0b1a97fcd179c4aff68de3bf7256e0372727"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/publish-active.png",
+      "working_file_sha256": "3f0a78f69cfceee0ba0f1b7abb840e22c6e9d406673afa4701bcfebc3f924ac1"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/publish.png",
+      "working_file_sha256": "cd7d612467cefdd76f5ce9559badc598b9de8a72db67e556a7cbf9a56d795f10"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/search-active.png",
+      "working_file_sha256": "2192a29c8e0ff6b4365546ce797962717e782cc482ca6acaca8fa82f4f655405"
+    },
+    {
+      "path": "apps/miniprogram/assets/tabs/search.png",
+      "working_file_sha256": "de034ec4e78d961470dee279ecb8b0444629056faea5f813c593b60b65a7d86e"
+    },
+    {
+      "path": "apps/miniprogram/components/need-card/need-card.js",
+      "working_file_sha256": "dfdbe6baccb2ad84fd521c44c4de727ba1e8918db5f2c267ae1f1cf83fd0168b"
+    },
+    {
+      "path": "apps/miniprogram/components/need-card/need-card.json",
+      "working_file_sha256": "697782cacbc74a4ab040b518eecc317f7f99e6a96209e2190a5514ebc2bb6ca9"
+    },
+    {
+      "path": "apps/miniprogram/components/need-card/need-card.wxml",
+      "working_file_sha256": "b17ba6bfe0ed7aec08820fc61443b6fbc4bd89db2f72a93b3748322f8eb008f7"
+    },
+    {
+      "path": "apps/miniprogram/components/need-card/need-card.wxss",
+      "working_file_sha256": "b87a28903feb8c62827f198777b0499bc638a0e57907c8561f0bd0fa459a87b8"
+    },
+    {
+      "path": "apps/miniprogram/config.js",
+      "working_file_sha256": "4ecd4c672b4a5f0946f4344d36ffa47ea0f647c430f25e147119b1c356f835ba"
+    },
+    {
+      "path": "apps/miniprogram/package-lock.json",
+      "working_file_sha256": "b49ddec3f9bc57d2c9609a6e66fae1ce59c641ac1ee9fb9bf1fbfe35f052b9c4"
+    },
+    {
+      "path": "apps/miniprogram/package.json",
+      "working_file_sha256": "dd0a156ca490351039d962319e4af1968ba4a79d3274aee93f070234558561d1"
+    },
+    {
+      "path": "apps/miniprogram/pages/applications/index.js",
+      "working_file_sha256": "41efb8a5a0bccda283a255af23ea40f6af37ae046617ab68bbc63f27d1a429eb"
+    },
+    {
+      "path": "apps/miniprogram/pages/applications/index.json",
+      "working_file_sha256": "89b46477660cc45dff21fb0d679abb2f10de7218f83b86f36a6247848628b413"
+    },
+    {
+      "path": "apps/miniprogram/pages/applications/index.wxml",
+      "working_file_sha256": "783c8602bb62c92af65c0161ea62c9dfbf1b64ebcec939ea62f7bda28deef2f3"
+    },
+    {
+      "path": "apps/miniprogram/pages/applications/index.wxss",
+      "working_file_sha256": "f92f0399e9bd982131d4145a265af80e9db3fcf212f9d7b7d6cf9f79845fd02d"
+    },
+    {
+      "path": "apps/miniprogram/pages/chat/index.js",
+      "working_file_sha256": "1593b041d62430213d5dfee5d3d1f8e48fff6bbb5b32f127e9895e45ccd9a10f"
+    },
+    {
+      "path": "apps/miniprogram/pages/chat/index.json",
+      "working_file_sha256": "d4744ab8d2b45ca4dbec7f9fe678fdd29295305760d6e3d99979131ec8ebd659"
+    },
+    {
+      "path": "apps/miniprogram/pages/chat/index.wxml",
+      "working_file_sha256": "0be86467b6fcfb2eade0eb1bf4b18b06f76f2354c216d07b254235c6fb43dc83"
+    },
+    {
+      "path": "apps/miniprogram/pages/chat/index.wxss",
+      "working_file_sha256": "987392276c93c40f7d3a5d11196fc859305a381f704b2580f80564d460d8594e"
+    },
+    {
+      "path": "apps/miniprogram/pages/credit/index.js",
+      "working_file_sha256": "f93681b62927a51f33dc611dea88b3a003b44589f30b2f9f5ce9782e1ef23db5"
+    },
+    {
+      "path": "apps/miniprogram/pages/credit/index.json",
+      "working_file_sha256": "f0a14d767f1611ff872243319f182c1fa9ebaf21bf9937fe5237951fac152b7a"
+    },
+    {
+      "path": "apps/miniprogram/pages/credit/index.wxml",
+      "working_file_sha256": "5106da99853bf9da99b01ce2969155047c63a8dcf974374615b432067fc9cb15"
+    },
+    {
+      "path": "apps/miniprogram/pages/credit/index.wxss",
+      "working_file_sha256": "56a4e275c102484fd06c4abf6f7d251b5359c4dc127feeec632059a668679bf2"
+    },
+    {
+      "path": "apps/miniprogram/pages/index/index.js",
+      "working_file_sha256": "569cd4546a646de56fa7f0c455e65fa0d9913253a10f22ec8ee2f7e116249978"
+    },
+    {
+      "path": "apps/miniprogram/pages/index/index.json",
+      "working_file_sha256": "e9855c008134217b13856fca019c551a06b64f00ced1a60e40de117f67f4ca8c"
+    },
+    {
+      "path": "apps/miniprogram/pages/index/index.wxml",
+      "working_file_sha256": "5a8c68a0bff1fab92e880704b701aab1086caac87c35da27dca8af3c539b0b15"
+    },
+    {
+      "path": "apps/miniprogram/pages/index/index.wxss",
+      "working_file_sha256": "fb402bb817027562bd23f9688d10bdd838e02bc2e3a4c93ce2b79d348f6762a1"
+    },
+    {
+      "path": "apps/miniprogram/pages/message/index.js",
+      "working_file_sha256": "8ed90db4e4c184bd606cb2c953bd898f3bcdf05e9d32f08ebabe4bde83e600ab"
+    },
+    {
+      "path": "apps/miniprogram/pages/message/index.json",
+      "working_file_sha256": "e151b53c27f2ce6fb9f88fa44b418e8669f4939c90dcc20464429af680f4c61a"
+    },
+    {
+      "path": "apps/miniprogram/pages/message/index.wxml",
+      "working_file_sha256": "4b70382901e07521ffb3e1c6921dc918110bad4a7001229e17d2e113c4554691"
+    },
+    {
+      "path": "apps/miniprogram/pages/message/index.wxss",
+      "working_file_sha256": "40fb20a5b744028f8615d6b4538725bfd097b63f094762984b155c4fcc0c93b6"
+    },
+    {
+      "path": "apps/miniprogram/pages/mine/index.js",
+      "working_file_sha256": "4f85412917a61d5f4240725db7af78c0c3fec463922873475e92f1807a4b79d0"
+    },
+    {
+      "path": "apps/miniprogram/pages/mine/index.json",
+      "working_file_sha256": "715e77e63778380f8adbd85bf9ba356ac7ad05a2802c38893c210dad62fe4018"
+    },
+    {
+      "path": "apps/miniprogram/pages/mine/index.wxml",
+      "working_file_sha256": "d14eb3d397ad5887515e9d667b151f2b7f6b13d841837162fd70bf2f74dbad48"
+    },
+    {
+      "path": "apps/miniprogram/pages/mine/index.wxss",
+      "working_file_sha256": "7bd7926c92b184f65fa16f63435ff08aaf7a8a103d2aa52caf59e3d537d08c5f"
+    },
+    {
+      "path": "apps/miniprogram/pages/person/index.js",
+      "working_file_sha256": "764d3f2e05533867f4025597af6e0ac1efab843464946333abe6ba645d0ca3aa"
+    },
+    {
+      "path": "apps/miniprogram/pages/person/index.json",
+      "working_file_sha256": "bd88a03ab4ddeba9bab6736bf9c2be94a142f3caa50ed933f9aedfcb126750c0"
+    },
+    {
+      "path": "apps/miniprogram/pages/person/index.wxml",
+      "working_file_sha256": "2b08fd5956d995d059e21bff11d8140410e3c47946d17d1631f8bdbc2c5392b6"
+    },
+    {
+      "path": "apps/miniprogram/pages/person/index.wxss",
+      "working_file_sha256": "130e9c73b5f83d136f489ff1756009eef5e5a2ce72ebf4d7f82fe12a9281d41f"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/detail/detail.js",
+      "working_file_sha256": "37cc503574226b9b4d6a9f203a0d2f5be9c19fce79f1e6c1555179d793e06bba"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/detail/detail.json",
+      "working_file_sha256": "a7ad5c0410c422bea2c298c9401d69f824bab155a5eb94ddede16865194c773b"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/detail/detail.wxml",
+      "working_file_sha256": "f24bf8f6b2eaaaadb281e4bda00c147385d7dd0cfdbee1873c31c02923a714f4"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/detail/detail.wxss",
+      "working_file_sha256": "b69fbc7a391d6632e386e14a96cd75225cd388c059cef0d8aa7b6180d610cb25"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/index.js",
+      "working_file_sha256": "790487cef7a64d50a97996704f47105159cfe82eadb068c22530919e78c4c093"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/index.json",
+      "working_file_sha256": "7ec6461cbe927bf67e9f212cbe75398d904843b75cacf3f7e2736ceda0b49d6d"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/index.wxml",
+      "working_file_sha256": "70e6ecfefc0e9bc5b197755c0fb11bff664d1ffcc12151e9e8073c744597e7c7"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/index.wxss",
+      "working_file_sha256": "15f8da2328a25463e0edd52d40583523cccd952995ee491b65c9845c087a4884"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/list/list.js",
+      "working_file_sha256": "fa039d7e55d8a8589de11836e91fde8acb7afdaf8fdc5d8ada4a652c4ad72351"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/list/list.json",
+      "working_file_sha256": "d87e6e70d26605b3a1ddff649581b987d88b924732df17a6d870faba44b4237b"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/list/list.wxml",
+      "working_file_sha256": "c53380cb2a5606b09d9a94266b624dc13f1e891e2801825dda0bd4d6aaf76980"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/list/list.wxss",
+      "working_file_sha256": "7440e4ee25a3b3c0fbd3990de4082aa302d61c6c5384d8a814aa1416a2123851"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/publish/publish.js",
+      "working_file_sha256": "bafa5e4d6df1683686b3205dd6e6847cad80cd3b856e5f7828336aa7265ddfbd"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/publish/publish.json",
+      "working_file_sha256": "0772f94bab21a921df1c02b41918cbe99cdd3d7aa76cf79cd45b99baaefdf001"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/publish/publish.wxml",
+      "working_file_sha256": "87257c242e893b823d926b2aa6e7dc0b820db273a22e5c9837a05d41abcd4d90"
+    },
+    {
+      "path": "apps/miniprogram/pages/plaza/publish/publish.wxss",
+      "working_file_sha256": "a6ead74edc4a36129c548c124ee268b0a6340e56e3af6779c7ee5459803aa04b"
+    },
+    {
+      "path": "apps/miniprogram/pages/profile/profile.js",
+      "working_file_sha256": "71986e13014b700bc319c28604765c75e90ae9237cecd1a169148b6d2269090f"
+    },
+    {
+      "path": "apps/miniprogram/pages/profile/profile.json",
+      "working_file_sha256": "c7219384d7dc978d41fae545edc4cadf1af24c16ba34ff55cff526638b2e579a"
+    },
+    {
+      "path": "apps/miniprogram/pages/profile/profile.wxml",
+      "working_file_sha256": "b735e2218f745984cf9693e53761347868d853fa5a58ddd80aac9f735385a83f"
+    },
+    {
+      "path": "apps/miniprogram/pages/profile/profile.wxss",
+      "working_file_sha256": "a3872e486a820d17b8da52faef441c5576e4d4dbbb088e3abdbd2b6d200c1ab2"
+    },
+    {
+      "path": "apps/miniprogram/pages/status/index.js",
+      "working_file_sha256": "1dac29e1ad8682ae29908e6419591852d029e8b7292edc54156e8d588c645ba3"
+    },
+    {
+      "path": "apps/miniprogram/pages/status/index.json",
+      "working_file_sha256": "ab320304d762e5ee357c78b9beed8572d083cc99ce29aca2c45e8983f43606dd"
+    },
+    {
+      "path": "apps/miniprogram/pages/status/index.wxml",
+      "working_file_sha256": "218b4a95ba71a5e98b3de4caf0d309158e04936c3fd755c2409d2b143c652b6e"
+    },
+    {
+      "path": "apps/miniprogram/pages/status/index.wxss",
+      "working_file_sha256": "a3872e486a820d17b8da52faef441c5576e4d4dbbb088e3abdbd2b6d200c1ab2"
+    },
+    {
+      "path": "apps/miniprogram/pages/student-verify/index.js",
+      "working_file_sha256": "40bc609649bdb4e66bcd961d2af90ebdea16709bcef94d9c5e2229579577f50b"
+    },
+    {
+      "path": "apps/miniprogram/pages/student-verify/index.json",
+      "working_file_sha256": "be35cb9944a76e516c8c7e6266eb6426653394c5bd6170a2c9bafe96d060b8a6"
+    },
+    {
+      "path": "apps/miniprogram/pages/student-verify/index.wxml",
+      "working_file_sha256": "f0601cedf230a70b2e72a665e34f69fa3c2d99e10b864741648b05895b73ca83"
+    },
+    {
+      "path": "apps/miniprogram/pages/student-verify/index.wxss",
+      "working_file_sha256": "bbbffa96f48f2c67c809146b9651e22eaaecd9257b9eaba2b8181901c71a15ce"
+    },
+    {
+      "path": "apps/miniprogram/project.config.json",
+      "working_file_sha256": "74a0772038d06925b42c45937bdb103d9b4becd33e3c2c9344d122bdf54bf6cc"
+    },
+    {
+      "path": "apps/miniprogram/scripts/check-project.cjs",
+      "working_file_sha256": "c70b48a35be767f1eabc88bc8a4716d6829ad59eed231be8e5477b1220b459de"
+    },
+    {
+      "path": "apps/miniprogram/sitemap.json",
+      "working_file_sha256": "2812d3c18f15b8cca2b70e3001514c315daaa1f888f60295d8d8a55d16a69faf"
+    },
+    {
+      "path": "apps/miniprogram/tests/companion.test.cjs",
+      "working_file_sha256": "dadec2c0226e1675c1127421bf44611268a543f13152c81a6c52873345df8418"
+    },
+    {
+      "path": "apps/miniprogram/tests/date-picker.test.cjs",
+      "working_file_sha256": "6e65ea831a4b87e9f5a9178dc5db51c6c88ed4689d1e8526f4a8a0ba37ca3ff6"
+    },
+    {
+      "path": "apps/miniprogram/tests/login.test.cjs",
+      "working_file_sha256": "5fac00674d5adc5f116e43a3e7b3587ed0d3a8fd2aec34ddb00767b0adb73498"
+    },
+    {
+      "path": "apps/miniprogram/tests/profile.test.cjs",
+      "working_file_sha256": "d543dbce5c6ff77b2b0c025e1da8a43c4228348ed594823861e398f4a8cb80a6"
+    },
+    {
+      "path": "apps/miniprogram/tests/request.test.cjs",
+      "working_file_sha256": "ade2f9b1a3f5840b93c410aa413725dc98977cd5f0f7f48de660024c54f0b40d"
+    },
+    {
+      "path": "apps/miniprogram/utils/companion.js",
+      "working_file_sha256": "f2617577adab5cfe265c9f144f4816770e22a00d7256464739e70c6c615e08e7"
+    },
+    {
+      "path": "apps/miniprogram/utils/date-picker.js",
+      "working_file_sha256": "701001483917ff4f4ce786c84c74ed1fe9f514150fe2f3b4baad225203b7bace"
+    },
+    {
+      "path": "apps/miniprogram/utils/profile.js",
+      "working_file_sha256": "534430b595ec10231588f39dd9075fc8c838e4169e287199537a5fcdcdc865c8"
+    },
+    {
+      "path": "apps/miniprogram/utils/request.js",
+      "working_file_sha256": "1bcdd3561caf5d0ca74d7b7137f7459ae7074a83aa5fb018ccd47f94fc0cb08b"
+    },
+    {
+      "path": "apps/miniprogram/utils/storage.js",
+      "working_file_sha256": "49f0aa84de9f258b556af0e7e9222cba0bf4963fb131c0f3ce43a4213c15d84d"
+    },
+    {
+      "path": "scripts/ci/ai-provider-fixture.py",
+      "working_file_sha256": "35b25b3c6fa47e5617226c1ef3e9513a2e68a3845bf731b21da9ece495affa20"
+    },
+    {
+      "path": "scripts/ci/create-test-env.py",
+      "working_file_sha256": "95ee9cb0c6dc061da2e405b66078dc9a7d6462409d598dec2c5bbe4bc313e8f3"
+    },
+    {
+      "path": "scripts/ci/verify-ai-moderation.py",
+      "working_file_sha256": "2b816adfe4140d89036f1f0f3ef6b76adab092d29ef279b20dc214d76c71d1f0"
+    },
+    {
+      "path": "scripts/deploy/run.py",
+      "working_file_sha256": "5ffc76a8d42231c25fd2d60c2ea73e4f54fb92491b496939380d08891217f5fa"
+    },
+    {
+      "path": "scripts/e2e/.gitkeep",
+      "working_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scripts/e2e/foundation-smoke.py",
+      "working_file_sha256": "558e5f54168aba5de0a9c6bacb2f9d7546556e07baad6c6b2d286fab058ba1ad"
+    },
+    {
+      "path": "scripts/local/README.md",
+      "working_file_sha256": "b53c0352186a4ea5e47a1607729b585665e1fce61d13cc5ff5b50c9a4e1378af"
+    },
+    {
+      "path": "scripts/local/acceptance.py",
+      "working_file_sha256": "8a3d21fb0a865e0d0d0d63710be8a75ff65af4bb3c24942cbb723ac7d431715d"
+    },
+    {
+      "path": "scripts/local/make_tab_icons.py",
+      "working_file_sha256": "7b0eff3f2d258ab7f7e10670191c46772da29347e30b312c0b9a77672500435e"
+    },
+    {
+      "path": "scripts/local/run.py",
+      "working_file_sha256": "0c3308f2875b9a9590e8c103a89c832273438639e0ac84d6a95df398a42f6446"
+    },
+    {
+      "path": "scripts/local/seed.py",
+      "working_file_sha256": "2cfb022ac325dc00c07d7b71903cd33c5f6baf8833941b465f58e64677c0ba78"
+    },
+    {
+      "path": "scripts/qa/collect_java_evidence.py",
+      "working_file_sha256": "04a3cfe5cf94fdd9410a7864a14b50f6b82cff72b77f84687506533750a338c7"
+    },
+    {
+      "path": "scripts/qa/collect_mysql_initialization.py",
+      "working_file_sha256": "6b3e359dc137736e00db536c1bb41be16baabf63e94f71f0dde9d74af587a39f"
+    },
+    {
+      "path": "scripts/qa/execute_http_cases.py",
+      "working_file_sha256": "7027c169c380b530afa9c811718f09a1d148cc9d40a3c600c63ab7d48714f793"
+    },
+    {
+      "path": "scripts/qa/execute_stack_cases.py",
+      "working_file_sha256": "37a82e478ebe965752802f096c7f2bba805b7d8fd7b01a32e55e74437b1da8a3"
+    },
+    {
+      "path": "scripts/qa/pii_baseline.py",
+      "working_file_sha256": "70f86272f314017de95b10bef4fcecb9f2640c57b2a12dc48531ed15b9889e89"
+    },
+    {
+      "path": "scripts/qa/pii_scan.py",
+      "working_file_sha256": "ee817e1c2a49d554ee218489bf8d88e02da7401a9e6ad33a009d8ffe7379c219"
+    },
+    {
+      "path": "scripts/qa/record_regression.py",
+      "working_file_sha256": "cbf7f3ac0b2a1f1fb589a8fcc6e31f0b26ede04fae0c30c88118412e9af0861c"
+    },
+    {
+      "path": "scripts/qa/regression_auth.py",
+      "working_file_sha256": "007aab1bb15e01af758943649f64c798a84558d2bc4e9e684ef7ed8e997c7a33"
+    },
+    {
+      "path": "scripts/qa/regression_checkin.py",
+      "working_file_sha256": "81f94d40781a5072d4dd95655fae092bb20b22cc4b0b4ca73d749a8907a7e92a"
+    },
+    {
+      "path": "scripts/qa/regression_http.py",
+      "working_file_sha256": "06cf3325f25569cec955e03659c1a002c58399efd2715c6f1bc4f4e53c9fbe58"
+    },
+    {
+      "path": "scripts/qa/regression_match.py",
+      "working_file_sha256": "299477ed81298828f90ab8ee9be811996c38ae654061e12938b7989e942390f9"
+    },
+    {
+      "path": "scripts/qa/regression_moderation.py",
+      "working_file_sha256": "2998a61a795d7ce0e76e078538d271702b5655e1cbbbbd09f2501c013ebdb04a"
+    },
+    {
+      "path": "scripts/qa/regression_plan.py",
+      "working_file_sha256": "ce9be8edd5ffcc5fb45c900a1d299e1966c4a84697d27b835af24907ff270d93"
+    },
+    {
+      "path": "scripts/qa/regression_stack.py",
+      "working_file_sha256": "31f57fc91edfb173de4ddd8456a8ba1d052d0603aec92f492157275184a7be77"
+    },
+    {
+      "path": "scripts/qa/regression_treehole.py",
+      "working_file_sha256": "0a415607f008bc69befc90168ac01603a4437102d145bebf8f5918fbe39b7c25"
+    },
+    {
+      "path": "scripts/qa/report_w3_delivery.py",
+      "working_file_sha256": "97fa5beb449a5dca86b73e2290d3924952003a677746fdd1f48169bee251c015"
+    },
+    {
+      "path": "scripts/qa/run_companion_regression.py",
+      "working_file_sha256": "3d7e1e651bfa8a042fa008281d9830225363d2c71d57a4b409d52027bcaa1e96"
+    },
+    {
+      "path": "scripts/qa/run_existing_api_regression.py",
+      "working_file_sha256": "91044393cf2cf3b4f4c3b93e93810ea6224275c4bc58683d024a5df542e7e491"
+    },
+    {
+      "path": "scripts/qa/run_pii_baseline.py",
+      "working_file_sha256": "e72d83ae14a083efd5bfa8c8f5be3a7afc6d851f2e97e40dffb1f582d7d30a1d"
+    },
+    {
+      "path": "scripts/qa/run_us25_security.py",
+      "working_file_sha256": "d6a6f1bf14d914b83c32a55e9565757bbb97eb35f52cb6f3196b8d134a0431a1"
+    },
+    {
+      "path": "scripts/qa/run_w3_api_regression.py",
+      "working_file_sha256": "4e253ff2869ad90dfe48cce7ae3bef34669ee3186a2d4ba57ee1580f54c978c7"
+    },
+    {
+      "path": "scripts/qa/run_w3_load.py",
+      "working_file_sha256": "4aaa009e657db31b02b47ff0f108658a6c6429f29b738306a82e8aa5196009b8"
+    },
+    {
+      "path": "scripts/qa/us25_privacy_runtime.py",
+      "working_file_sha256": "02831c63fcee0de7e2b87a707e4fadc7be63eea6475cc28b1b71335cd055227d"
+    },
+    {
+      "path": "scripts/qa/us25_security_cases.py",
+      "working_file_sha256": "e7f36bc91786b2cdf3e96f2fa64785b6a6db65731d51de040b8296ed5940772b"
+    },
+    {
+      "path": "scripts/qa/verify_treehole_moderation.py",
+      "working_file_sha256": "8b4f25195f4aa1ab815484d31ac092b85d2c8355e4e5d4d516379a2221acdbc6"
+    },
+    {
+      "path": "scripts/qa/w3_api_auth.py",
+      "working_file_sha256": "3820281cd988bef4bb24dc5867c6961281b05ee9365f8a8354548b3fe7f8fe73"
+    },
+    {
+      "path": "scripts/qa/w3_api_checkin.py",
+      "working_file_sha256": "274dfe82af995ffc20e972997561cd9742eb7b86ef46a192f3522e06dc427313"
+    },
+    {
+      "path": "scripts/qa/w3_api_treehole.py",
+      "working_file_sha256": "b25a03f68e39f0e8cd5ae6405e3a784bc71ea55a7b2cadaf02268c3465c9902c"
+    },
+    {
+      "path": "scripts/qa/w3_delivery_checks.py",
+      "working_file_sha256": "a93c91708a855f914f2c4cb30c41944597da0387c160e5b0759e0fbcdcab3669"
+    },
+    {
+      "path": "scripts/qa/w4_page_probes.cjs",
+      "working_file_sha256": "2d2b2958b46926ac23bbc2a80fe75246bcff7a8aa1f4bcd57f801ff6cbba1eea"
+    },
+    {
+      "path": "scripts/release/package_candidate.py",
+      "working_file_sha256": "f6a375f555568b238baf2292113d46d404a34ed123b904847091bea1b6649099"
+    },
+    {
+      "path": "scripts/release/publish_candidate.py",
+      "working_file_sha256": "65e0cf3a510e1fc6df23c7fb3aabc350471571662833fb7a57c836d79a5eccbc"
+    },
+    {
+      "path": "scripts/w1/poc-cases.json",
+      "working_file_sha256": "f46a54868a96ba5cdb75f7f595ce3eade44390287c895b00fb458e66899f644b"
+    },
+    {
+      "path": "scripts/w1/run_poc.py",
+      "working_file_sha256": "9fbc8d7ca48e0051a276ab423d5cbd69de5283998f17e287a011ea3914cff3fc"
+    },
+    {
+      "path": "services/algo/.dockerignore",
+      "working_file_sha256": "134953b8fc24c2cb94f86c5eab83f1c8d89613eccd5b5746389626cc1ccf2365"
+    },
+    {
+      "path": "services/algo/.gitkeep",
+      "working_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "services/algo/Dockerfile",
+      "working_file_sha256": "155c9b513457063360dce6f1b50a2cce9cbb80e738cea87db033e3d4604381ce"
+    },
+    {
+      "path": "services/algo/README.md",
+      "working_file_sha256": "816d066be07432c76a681bd7813a0ac7aef81c6daa5b28c3fbf1b1f23d0d4c8c"
+    },
+    {
+      "path": "services/algo/app/__init__.py",
+      "working_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "services/algo/app/body_limit.py",
+      "working_file_sha256": "01ab33cc1566a1be182c21cdcfc1695e9f3ec79c429ef7ca11c6e5c3e05deb49"
+    },
+    {
+      "path": "services/algo/app/data/words.json",
+      "working_file_sha256": "73591bcdea7021a5dc946afd4ea894537409101ec604c8a91e0073e52248981d"
+    },
+    {
+      "path": "services/algo/app/main.py",
+      "working_file_sha256": "48edda2933b2e57efd945bc49677437c5f5b1cd7413e1980f142aef766b644da"
+    },
+    {
+      "path": "services/algo/app/models/__init__.py",
+      "working_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "services/algo/app/models/dictionary.py",
+      "working_file_sha256": "aa51178512f37e5ecc0c7698792a57b66d0159675b0820352c5844a9d534e8be"
+    },
+    {
+      "path": "services/algo/app/models/moderation.py",
+      "working_file_sha256": "16d3e81d5cb4b436f00899aca73827878b7ff6a4d464314d1aebc3a9798a0c69"
+    },
+    {
+      "path": "services/algo/app/routers/__init__.py",
+      "working_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "services/algo/app/routers/moderation.py",
+      "working_file_sha256": "446b75b8016ba25522a6221cd71041e783d8d5506ddf75c19cb2ff27e0999b4c"
+    },
+    {
+      "path": "services/algo/app/services/__init__.py",
+      "working_file_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "services/algo/app/services/ai_moderation.py",
+      "working_file_sha256": "cf43953249468bf34b77d9d2435f2451c704dc866ff7b6a3755af599cd80193d"
+    },
+    {
+      "path": "services/algo/app/services/moderation.py",
+      "working_file_sha256": "fa783c1ead84713ff4ef5d9926f5a6b157861605966682d85765257d272e4be7"
+    },
+    {
+      "path": "services/algo/app/services/normalization.py",
+      "working_file_sha256": "2f734a81c6f5511c8f3ef9f5152bab0f2d12b38984bfdfa63d430a2ca6758122"
+    },
+    {
+      "path": "services/algo/app/verify_moderation.py",
+      "working_file_sha256": "6e0ef8b280809bdface9d071856972848b160bfadbcd1be2b3adbee4c16273fe"
+    },
+    {
+      "path": "services/algo/pyproject.toml",
+      "working_file_sha256": "3e2a04b634720dbbc42072703a8c380dddd9f248e91a689eb74b62b8f0a670e6"
+    },
+    {
+      "path": "services/algo/requirements-dev.txt",
+      "working_file_sha256": "d7cea235236e858c86b5a4113e8f24340230a7f9e4ba03d683745b5c224d1c07"
+    },
+    {
+      "path": "services/algo/requirements.txt",
+      "working_file_sha256": "fbbac25219de3cf2c65592336f44676049098beb2074d65d7a716b840a8421fa"
+    },
+    {
+      "path": "services/algo/scripts/evaluate.py",
+      "working_file_sha256": "949368d6029901ce4c237b0bdd80f10619d400ab95151f037c28da415784e413"
+    },
+    {
+      "path": "services/algo/scripts/evaluate_dataset.py",
+      "working_file_sha256": "61a92e8ce932104cde6d038c5ff02dfb3b46a8dddad784343275864e91dcf500"
+    },
+    {
+      "path": "services/algo/tests/test_ai_moderation.py",
+      "working_file_sha256": "45b2c1406733182124b972f199ea8ec837ead38b29545a82aa767ebf8dcf44fa"
+    },
+    {
+      "path": "services/algo/tests/test_api.py",
+      "working_file_sha256": "30c331a28feba17629f36a44a83fa22dcda034705cff11113748b968726960f7"
+    },
+    {
+      "path": "services/algo/tests/test_body_limit.py",
+      "working_file_sha256": "b2102ff9365cfb60ae1a6e29b4a3ec62dfe3044fd4ac711b90bb943e3eb7bf42"
+    },
+    {
+      "path": "services/algo/tests/test_catalogue.py",
+      "working_file_sha256": "1d430ae8232f15ce08bee15c5eb23a50e7e31c7c8d2112a9257232cdb5e21618"
+    },
+    {
+      "path": "services/algo/tests/test_companion_regression.py",
+      "working_file_sha256": "36e1aa419c177bf49ef5174e5f6f7dc45d3d693cd7a807b7ab32c7a6d10b42e3"
+    },
+    {
+      "path": "services/algo/tests/test_deployment_entrypoints.py",
+      "working_file_sha256": "d989831b1e4ff31160fef67050dd7ed3f7c92b5f79963a88a7b05cc7189babc9"
+    },
+    {
+      "path": "services/algo/tests/test_dictionary.py",
+      "working_file_sha256": "0ab1371fd9b16fbe86280cba8888158d2005cfaa9fba492e3dc0f371e45850e1"
+    },
+    {
+      "path": "services/algo/tests/test_emotion_lexicon.py",
+      "working_file_sha256": "20c7b57d326bbbc1f3097ab87d2cac20b35cb4146dce92279b3e07fcc7b3b559"
+    },
+    {
+      "path": "services/algo/tests/test_evaluate_dataset.py",
+      "working_file_sha256": "68937291f3aa69b34fdc894ebc2ba294f83c3fe68c3fc8074f2f4d98f9a3d05b"
+    },
+    {
+      "path": "services/algo/tests/test_moderation.py",
+      "working_file_sha256": "38f6c87086cec4808346e26a69628ef2564bcbbc2c71f5e715682512ec41bed6"
+    },
+    {
+      "path": "services/algo/tests/test_pii_baseline.py",
+      "working_file_sha256": "de6368462061b62d03210aad83fb51cf8849ec325e05d6b32cd55a2389aa72bd"
+    },
+    {
+      "path": "services/algo/tests/test_pii_scan.py",
+      "working_file_sha256": "1b38c0bd8ee07a72fb620f6597ed96851026c189bfa3000f89e48899cee5b21b"
+    },
+    {
+      "path": "services/algo/tests/test_regression_evidence.py",
+      "working_file_sha256": "8b27931e81969b5457b39b43bcfc9f18cb2b73d6970b0f32036605ae1a9dee80"
+    },
+    {
+      "path": "services/algo/tests/test_release_candidate.py",
+      "working_file_sha256": "4c73ea20be69f983a4d3b8298d0ee35a0b649020c8801efc9df10618f3f0ddba"
+    },
+    {
+      "path": "services/algo/tests/test_us25_security.py",
+      "working_file_sha256": "da3fcb920395aadd42290adb1ce2087cf6040de560c6225411f63fa664e19d18"
+    },
+    {
+      "path": "services/algo/tests/test_verify_moderation.py",
+      "working_file_sha256": "6eb88d1a2c43371aefc5092b22fefeb0dd6ee5a5b24214b5084b5f8c1907c80e"
+    },
+    {
+      "path": "services/algo/tests/test_w2_moderation.py",
+      "working_file_sha256": "7f661df8f0abb1ea7312783fcff2462eab5b221a16516743e588f44bd0d311fd"
+    },
+    {
+      "path": "services/algo/tests/test_w3_api_regression.py",
+      "working_file_sha256": "ed76457cc40d9de8ed64689d2c277bda96b0ef86ed8f0c7a78c8822051fade52"
+    },
+    {
+      "path": "services/algo/tests/test_w3_delivery.py",
+      "working_file_sha256": "6cc6d27a42f80b46d88dc3513616af82297f60f9fad00952b068eb41a99a17af"
+    },
+    {
+      "path": "services/algo/tests/test_w3_load.py",
+      "working_file_sha256": "43462223b2b363652da3c61047ff58870d812f396c288b84f235208e73627fce"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/ApiServerApplication.java",
+      "working_file_sha256": "dc0991b69e686265a4efd705d6242e151fad7afefaaf11b36973a28d6efbfd24"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/admin/controller/AdminStatsController.java",
+      "working_file_sha256": "7bde13a7141a786fb0ecd3a01fbb10f54945861e6f185cf426eff46b99762ab0"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/admin/dto/AdminStatsResponse.java",
+      "working_file_sha256": "2d6e88bb963651948247ef82b8624b2427844bcd602fcb582a9225c4b022819c"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/admin/service/AdminStatsService.java",
+      "working_file_sha256": "5211af9bacf984b33562fd707b84ab1b9f319ede6cad68a3955b21942f24aa30"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/config/CallerIdentity.java",
+      "working_file_sha256": "bcd79ab4b338a3b5c7fd2f8428d40e1ad7ca5b7ea3530aa180e58c8f43da9e79"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/config/JwtAuthenticationFilter.java",
+      "working_file_sha256": "cd8d2e9e7351a12a31d6a434643e4eba4c2f61093c3b53e693deb5b39b244f2a"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/config/JwtUtil.java",
+      "working_file_sha256": "97429774644b563aa7376b004d6ee1ffbc7dfb3eaf07d08744f7c46eb106cc79"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/config/SecurityConfig.java",
+      "working_file_sha256": "fd3b83fabc54a52f486ad5ad95bbc3f6eb9928a3360a3096c4f385007ad0ec16"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/controller/AuthController.java",
+      "working_file_sha256": "12a1a9b4aa2eec31656973e1e0bee046f5a2985db9b84d95d5b83e9cea20664e"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/dto/LoginReq.java",
+      "working_file_sha256": "6699b405d65cac178aecb5b4d5bc9c56246eeced81568033c4f8ca364a3211cd"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/entity/Auth.java",
+      "working_file_sha256": "f64809292f0697a73db713e1c03e4867b349b545f20131d5475d67e33ce5da1b"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/entity/User.java",
+      "working_file_sha256": "3f01e4d11162be72563dbd7bef4e5f823439fd2636f3763ead13d6b614d60c08"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/mapper/AuthMapper.java",
+      "working_file_sha256": "43bb620a2101ada4f8d6b71b5bff769302efd657b3b81dec4f852e8b27cf7f46"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/mapper/UserMapper.java",
+      "working_file_sha256": "e73ffe2a7933a296dea6c3540a336fd734549d93f97549a33d151b5732812f35"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/service/AuthService.java",
+      "working_file_sha256": "49df46d3aaa1b723e044a396e1fb516951a26768b553ea0ac9478cc19b8e4b2c"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/service/IdentityRegistration.java",
+      "working_file_sha256": "e4bc3d7055104c8200715cee2e4f619532f0ad103872f9dc769bf1464c76c00b"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/auth/service/WeChatSessionClient.java",
+      "working_file_sha256": "78a9ba423d28e65e2fad967c2e6ad3d06d287fe7dc6979c208ffbf1f1da37473"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/buddy/controller/BuddyController.java",
+      "working_file_sha256": "8af7a0777745175da6e8fdfd8dc0e7f3af2f3e60d56d36a71b88148f6663a570"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/buddy/dto/BuddyCreateReq.java",
+      "working_file_sha256": "2560a422d0b573f531768ad0c749faa8506a3be7c86b28fa083a356346a2ac3d"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/buddy/dto/BuddyQueryReq.java",
+      "working_file_sha256": "c023bca9434a247b69bcd3de6813188f94d30194f64de61d2fcf8daa2e0941ba"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/buddy/dto/BuddyResponse.java",
+      "working_file_sha256": "536b7f4c165ca61df9c382c3dd49dc7284d5171f4df45394fb3de2f827aeef90"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/buddy/dto/NeedDetailResponse.java",
+      "working_file_sha256": "a76c2824f344bb4a3bd035178d54d6b7514a3c58900180dfc7ead9f45d5b55d1"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/buddy/dto/SquareItemResponse.java",
+      "working_file_sha256": "0d97590c0a9c26421e52313398e1ce5bc6db9eeeab31ecdcb0810d1ba2b948de"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/buddy/entity/BuddyDemand.java",
+      "working_file_sha256": "dd0b75c95ebbbb59aba7ce0950a18d0cfca46805d20553b448135ca97e0dd256"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/buddy/mapper/BuddyDemandMapper.java",
+      "working_file_sha256": "c0ad3ee250ad0d9fc124a19517426c6933796815d4b5d8d1338c767f48973fa8"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/buddy/service/BuddyService.java",
+      "working_file_sha256": "93861682ef449089660bfe987ff49fa6d0182863d34be2ed4d1a08be4cf15cb8"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/burn/BurnHandler.java",
+      "working_file_sha256": "496d1845b57a7a22ce83c2e0b3dae00dcd75e4ccfcbba0027040097d859aa460"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/burn/ExpiryBurnTask.java",
+      "working_file_sha256": "30297bdbf655300ad7f33c9b38192bab56b5ff5b16ef8227e2dd36fb02e1df11"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/common/DesensitizeUtil.java",
+      "working_file_sha256": "2d23f2577ffa5e2b41b220ddd768d10885aa66cf437a01261c2a7e305c1e4090"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/common/GlobalExceptionHandler.java",
+      "working_file_sha256": "ca4f1068543881d92f2f65621041cb0c13d67ce9b15c5ded695828ca45be3d02"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/common/Result.java",
+      "working_file_sha256": "d4e8b4302a168bdcc664b7eafca15ac9cedf035151817abbff6095904136e51e"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/companion/CompanionController.java",
+      "working_file_sha256": "c78efa7e114fb6aa6f1a99b77c84c9636a5a7f37d12216812ec01e0cfe42bc8c"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/companion/CompanionService.java",
+      "working_file_sha256": "a3a63780f3efc15e010918c34418b74c6afcd60836062d60dcc70794b0048008"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/companion/OperationsController.java",
+      "working_file_sha256": "cacf23868429013470bd4b108609add3d828f0117a53f2dbb8ec6bc1fc71a5e9"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/config/MybatisPlusConfig.java",
+      "working_file_sha256": "480f9ca6a002389359161c3c8f640408ed03c39f7525cd45eebeb17e5c574451"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/controller/HealthController.java",
+      "working_file_sha256": "0548fa0911a0901328c9ce6d4e367f62df11ae00b29efe80e19e050397a3801c"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/controller/MatchApplicationController.java",
+      "working_file_sha256": "75af6b7125b4a2e61b110f73f457debfa3e1fbd90ec72ce85588e85db6bc4631"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/controller/MatchController.java",
+      "working_file_sha256": "96c71df2f3c46e306978d8d6d9248433c26f75ef7904f0adef9afd95d9d77b9c"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/dto/ApplyReq.java",
+      "working_file_sha256": "db191ec6d9f38f9d862bb66dede4edf34a14a00243d6e9d4a021ec47ea071a5e"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/dto/MatchApplicationView.java",
+      "working_file_sha256": "5c8cad85e417a4291f5ad78dbab6932150648e988ceacb2b474ee180736df213"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/dto/RecommendReq.java",
+      "working_file_sha256": "f9bb1ff875c61fe826cf840208fb2aa68f51c8963ca0f57bd3d1da4a55bde777"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/dto/RecommendationItem.java",
+      "working_file_sha256": "5aae638b8ae8750fcc37b7681cc597dd494812097a8915644f576efd50957fd4"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/dto/ScoreBreakdown.java",
+      "working_file_sha256": "116755498e5f9d823d11c0a0dcc7d79cce8aa6d109719b0cb9ea719d9caa23d7"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/entity/MatchApplication.java",
+      "working_file_sha256": "bf2b7c6ddfdf1b76829bc81c3070610131cd916c17a7fc6ea99e0fe65fc8c5e0"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/mapper/MatchApplicationMapper.java",
+      "working_file_sha256": "21ba4c3db12598b848ebe9e4b90f7a4fba077252999dce54f9edf06f03ec34f5"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/service/MatchApplicationService.java",
+      "working_file_sha256": "eb3472c8698db6d1e80c0c0ddfdbc8c7abfea771ffd2636edc0542d6dadb6f70"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/service/MatchScorer.java",
+      "working_file_sha256": "b426712b8bc37ef5236af823a686a6a58b4779fffd9dfaa6aaef32634e0b5764"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/service/MatchService.java",
+      "working_file_sha256": "234eaf4e718cd6815f3bc721f59ed782abe9d67b68c8d502f8ca6fb388df9c45"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/match/service/ScenePreference.java",
+      "working_file_sha256": "e73f43a7824eb7f73e47beff304cf7d4773dd68faa07ac30b69070c635f6d58b"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/moderation/ModerationClient.java",
+      "working_file_sha256": "45999d4547d060e612de97a8b35e6c40e95d5357f921341ecfe56a171612a8a1"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/privacy/AnonymousIdGenerator.java",
+      "working_file_sha256": "f1e84972716d23a6b573b1553a03b2494b96d74f19a627c1216d8e4ed31ce824"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/privacy/LogRedactor.java",
+      "working_file_sha256": "8660d5d12b294283d803bad518c41a14ec155e3999735c404ffa7f3b74df8a79"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/privacy/RedactingCompositeConverter.java",
+      "working_file_sha256": "74d2f7df198b11565f1e883a36a9f42cecee47aae7c7771350fed661ddf974bb"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/user/controller/UserProfileController.java",
+      "working_file_sha256": "bbb0a2c01b7dd4ffd3811f748b0e1c6ccbc358616da756df04032707cc897450"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/user/dto/ProfileResponse.java",
+      "working_file_sha256": "48525e487072272d1a084baca5de2fe184bc89e0c826bfb5916f0714bfdbdaf0"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/user/dto/ProfileUpdateReq.java",
+      "working_file_sha256": "c81f573e0ee1a71d7678339a512ba3df2dc1fd06d45d8103c174e4ac55e584d2"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/user/entity/UserProfile.java",
+      "working_file_sha256": "b9835ca532226c7795c6082479e720c1571f03553bed1088d750622385875d32"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/user/entity/UserTag.java",
+      "working_file_sha256": "c58f2bd263ee70cec15f1866d9adc4e46d8104f33cc9e76d90575f1b9bf91f61"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/user/mapper/UserProfileMapper.java",
+      "working_file_sha256": "9e88d9e85d10db7763cebc81f795594d36e2a29c2214af640fa0062484719b77"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/user/mapper/UserTagMapper.java",
+      "working_file_sha256": "e25121b3211a7aa2c56940b812d5302a9eca48769f6d01915eee27764182523a"
+    },
+    {
+      "path": "services/api-server/src/main/java/com/ouctongpin/apiserver/user/service/UserProfileService.java",
+      "working_file_sha256": "365bb558e0c23eab3699150b6872b132e66b56de59b9dc1dccd4ae8a2b4c02dd"
+    },
+    {
+      "path": "services/api-server/src/main/resources/application.yml",
+      "working_file_sha256": "0fd3a3e4a432613464cfaadb3497d4f3b93458c3962b03b0a7c7617d0ef6c0ad"
+    },
+    {
+      "path": "services/api-server/src/main/resources/logback-spring.xml",
+      "working_file_sha256": "3aee57249d73f3f498d2b6b2a530da14767d13b7a91d25d3f22e12ea3e4244db"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/admin/AdminStatsHttpTest.java",
+      "working_file_sha256": "34d1a4b6befb68ad134bc7c8e82c7b62af713f92de4f6292eac8860e5ae27534"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/auth/IdentityAuthorizationTest.java",
+      "working_file_sha256": "f7aa3748c32d5ee587699005d6e149d3b01be237d20ddc164d578cf6517c99e8"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/auth/StudentVerifyHttpTest.java",
+      "working_file_sha256": "19e3676d56f66637390d7bb4f66f103d2b5ac616b3f6476fdb28cf77034c5f6f"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/auth/WeChatSessionContractTest.java",
+      "working_file_sha256": "e462f3b913c3e06f267e6970fda570f15eb8fc9793fd3858622ffb65523dc797"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/buddy/NeedDetailHttpTest.java",
+      "working_file_sha256": "d716f3d0720b4e7919bf57b4a3935fde5943edec2deb2f9cf774aaf83efd8c60"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/buddy/dto/BuddyCreateReqTest.java",
+      "working_file_sha256": "378e90ece4141352652c5387ef41542e85f06f7f55776e5418da668471ccb6fa"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/buddy/service/BuddyServiceTest.java",
+      "working_file_sha256": "6b4d118a4a6522f1b95bd96258b4a5a1ac662eec34c4950ba1bafad41593a023"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/buddy/service/BuddySquareCacheTest.java",
+      "working_file_sha256": "118eed0467ea9192e56781e7d5a168157fd7819554b8f279900a30ae5662b4b6"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/buddy/service/BuddySquareMappingTest.java",
+      "working_file_sha256": "7f18171ea7297ef2fde2492afbb98dfb6974622f8294ea069b3734fabe1cd4e1"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/burn/ExpiryBurnTaskTest.java",
+      "working_file_sha256": "c795660105369fb462a61cfb1ecb3e7a6be5e85760d3cb0708efef457004baaa"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/companion/CompanionAcceptanceTest.java",
+      "working_file_sha256": "4524552b8bbe256059d4a9316ea36c667b00ff70d1fc4946e6931e3c72d52e67"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/match/MatchApplicationHttpTest.java",
+      "working_file_sha256": "44b761a3228b5bedb95346d5fd80d721e5ca1a885beab83660d663e319b1e608"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/match/MatchRecommendationHttpTest.java",
+      "working_file_sha256": "294d4a29e519b1c4dd58824da4ecf548305f23bf2a5f5b8ca9bc2d32334db1a9"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/match/MatchScorerTest.java",
+      "working_file_sha256": "80297cf82ff5930a58807f7e27ee91d0c88c323a3fa0a824ce0b0ade51c6dfab"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/match/ScenePreferenceTest.java",
+      "working_file_sha256": "913c2136f3b617e217239293016ce9f6795c172146bccab237cc63a4ba64ce7c"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/moderation/ModerationClientTest.java",
+      "working_file_sha256": "695707530f69cacd4f8991ac41d7ad0c30e1de527d6be9f6c102ce759fa3ec63"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/moderation/ModerationHttpTest.java",
+      "working_file_sha256": "611744cac419b46e72246cff72115c34a07e0bd9a53b404c38d8c1968d895ea2"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/privacy/AnonymousIdGeneratorTest.java",
+      "working_file_sha256": "1192bc32d46c365ce5141607274dcc61b5f8e14eb6b7a52b84da57c6bad5ab4b"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/privacy/CataloguePrivacyExecutionTest.java",
+      "working_file_sha256": "dc36f2e869dea276b92f30f95e092d261515883f888fa6202c0f0da517992184"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/privacy/LogRedactorTest.java",
+      "working_file_sha256": "587f759e54d69ae6a19e2677582b9de08af197889f6c43fc2c78b78a73ffbe91"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/regression/MockLoginFlagsTest.java",
+      "working_file_sha256": "7cffdb63577b6b8eda8208552487180ff977287c4ec9bfbd9ead3d386b0a3f74"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/user/UserProfileHttpTest.java",
+      "working_file_sha256": "eaeb76bb3806568c06f72734358d57f008d11bf9273db928047cf75ff46b82c4"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/user/dto/ProfileUpdateReqTest.java",
+      "working_file_sha256": "b0ed8d9695f67171438c798fd9d3b3890a5390f7a1bdc7b6436b6c3e6e6c44df"
+    },
+    {
+      "path": "services/api-server/src/test/java/com/ouctongpin/apiserver/user/service/UserProfileServiceTest.java",
+      "working_file_sha256": "3da11ab4629d01489d7375fda12c7a8bc6387048fbb5f91f270d7a1b13c63ee6"
+    },
+    {
+      "path": "services/api-server/src/test/resources/auth-security-schema.sql",
+      "working_file_sha256": "9274800164a8bc4ab8646fd45fd7f83854553e25f1a063d513de20d966677e4e"
+    },
+    {
+      "path": "services/api-server/src/test/resources/companion-schema.sql",
+      "working_file_sha256": "66e179c97335e98a088cf1ea3fef9243e7013f0c68e5c39411ce9bf1268b5c6e"
+    }
+  ],
+  "excluded_acceptance": [
+    "independent human review",
+    "WeChat platform end-to-end",
+    "real school verification",
+    "real AI model accuracy",
+    "shared server deployment"
+  ]
+}
