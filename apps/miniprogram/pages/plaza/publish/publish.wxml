@@ -2,7 +2,11 @@
  <text class="form-label first">活动类型 <text class="pink">*</text></text><view class="activity-grid"><view wx:for="{{scenes}}" wx:key="*this" class="activity chip {{scene===item?'selected':''}}" data-scene="{{item}}" bindtap="select"><text>{{icons[index]}}</text>{{item}}</view></view>
  <text class="form-label">时间 <text class="pink">*</text></text><view class="row"><button class="picker-field date-field grow" bindtap="openDate">▦ {{date || '选择日期'}}</button><button class="picker-field date-field grow" bindtap="openTime">◷ {{time || '选择时间'}}</button></view>
  <text class="form-label">一句话描述 <text class="pink">*</text></text><textarea class="textarea" placeholder="比如：周三晚上一起去图书馆，互相监督不摸鱼～" maxlength="200" value="{{remark}}" data-field="remark" bindinput="input"/><view class="count">{{remark.length}}/200</view>
- <text class="form-label">地点 <text class="small muted">（可选）</text></text><input class="input" placeholder="校内食堂、体育馆，或见面后商议" maxlength="100" value="{{address}}" data-field="address" bindinput="input"/>
+ <text class="form-label">地点 <text class="small muted">（可选 · 选点后可用距离筛选）</text></text>
+ <view class="location-row"><button class="location-pick" bindtap="chooseLocation">◎ 地图选点</button><button wx:if="{{locationPicked}}" class="location-clear" bindtap="clearLocation">清除</button></view>
+ <view wx:if="{{locationPicked}}" class="location-picked">已选：{{address || '地图位置'}} · 坐标 {{lat}}, {{lng}}</view>
+ <input class="input" placeholder="或手动填写：校内食堂、体育馆，或见面后商议" maxlength="100" value="{{address}}" data-field="address" bindinput="input"/>
+ <view wx:if="{{locationPicked}}" class="small muted location-hint">手改地址会清除原坐标，可重新点地图选点</view>
  </view><view wx:if="{{error}}" class="error-banner">{{error}}</view><button class="primary publish-submit" loading="{{saving}}" disabled="{{saving}}" bindtap="submit">发布需求</button><view class="footer">发布后返回找搭子页</view></view>
 <view wx:if="{{picker}}" class="date-backdrop" bindtap="cancelPicker" catchtouchmove="stopPropagation">
  <view class="date-sheet" catchtap="stopPropagation">

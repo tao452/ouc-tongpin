@@ -16,6 +16,36 @@
 .activity text {
   font-size: 36rpx;
 }
+.location-row {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+.location-pick,
+.location-clear {
+  flex: 1;
+  margin: 0;
+  padding: 18rpx 12rpx;
+  font-size: 28rpx;
+  line-height: 1.4;
+}
+.location-pick {
+  color: #20856c;
+  background: #eaf6f2;
+}
+.location-clear {
+  flex: 0 0 160rpx;
+  color: #667c88;
+  background: #f2f5f6;
+}
+.location-picked {
+  font-size: 24rpx;
+  color: #20856c;
+  margin-bottom: 12rpx;
+}
+.location-hint {
+  margin-top: 8rpx;
+}
 .publish-submit {
   margin-top: 36rpx;
 }
