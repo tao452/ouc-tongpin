@@ -2,6 +2,7 @@
 const { request } = require('../../../utils/request.js');
 const { getToken } = require('../../../utils/storage.js');
 const { reportObject } = require('../../../utils/companion.js');
+const config = require('../../../config.js');
 
 Page({
   data: {
@@ -14,6 +15,7 @@ Page({
     applying: false,
     applied: false,
     context: '',
+    offlineDemo: false,
   },
 
   onLoad(options) {
@@ -30,7 +32,10 @@ Page({
   },
 
   fetchDetail() {
-    this.setData({ loading: true, error: '' });
+    this.setData({ loading: true, error: '', offlineDemo: false });
+
+    // 详情始终先请求真实接口：申请需要后端返回的真实 publisher.userId。
+    // localDemo 缓存只在后端不可用时兜底展示，且禁止申请（缓存里没有真实发布人 ID）。
     return request({
       url: '/api/match/needs/' + this.data.id,
       method: 'GET',
@@ -41,32 +46,63 @@ Page({
           this.setData({ loading: false, error: '需求不存在或已关闭' });
           return;
         }
-        const distance =
-          typeof detail.distance === 'number' ? detail.distance : this.fallbackDistance;
-        this.setData({
-          detail,
-          distanceText: typeof distance === 'number' ? `距离 ${distance} km` : '距离未测',
-          loading: false,
-        });
-        wx.setNavigationBarTitle({ title: detail.title || '需求详情' });
+        this.applyDetail(detail);
       })
-      .catch((err) => {
-        const message = (err && err.data && err.data.message) || '详情加载失败，请稍后重试';
-        this.setData({ loading: false, error: message });
+      .catch(() => {
+        if (config.localDemo && this.showOfflineDetail()) return;
+        this.setData({ loading: false, error: '详情加载失败，请稍后重试' });
       });
+  },
+
+  applyDetail(detail) {
+    const distance =
+      typeof detail.distance === 'number' ? detail.distance : this.fallbackDistance;
+    this.setData({
+      detail,
+      distanceText: typeof distance === 'number' ? `距离 ${distance} km` : '距离未测',
+      loading: false,
+      offlineDemo: false,
+    });
+    wx.setNavigationBarTitle({ title: detail.title || '需求详情' });
+  },
+
+  // 后端不可用时读广场缓存，仅供展示；不伪造发布人，禁止发起申请。
+  showOfflineDetail() {
+    const rows = wx.getStorageSync('plazaNeeds') || [];
+    const item = rows.find((row) => String(row.id) === String(this.data.id));
+    if (!item) return false;
+    this.setData({
+      detail: { ...item, publisher: null },
+      distanceText: typeof item.distance === 'number' ? `距离 ${item.distance} km` : '距离未测',
+      loading: false,
+      offlineDemo: true,
+    });
+    wx.setNavigationBarTitle({ title: item.title || '需求详情（离线）' });
+    return true;
   },
 
   retry() {
     this.fetchDetail();
   },
+
   viewPublisher() {
-    wx.navigateTo({ url: '/pages/person/index?id=' + this.data.detail.publisher.userId });
+    const publisher = this.data.detail && this.data.detail.publisher;
+    if (!publisher || !publisher.userId) {
+      wx.showToast({ title: '离线演示数据暂无发布人信息', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/person/index?id=' + publisher.userId });
   },
+
   report() {
     return reportObject('NEED', this.data.id).catch(() => {});
   },
 
   openApply() {
+    if (this.data.offlineDemo) {
+      wx.showToast({ title: '离线演示数据不支持申请，请连接后端后刷新', icon: 'none' });
+      return;
+    }
     if (this.data.applied) {
       wx.showToast({ title: '已申请，等待对方回应', icon: 'none' });
       return;
@@ -89,7 +125,7 @@ Page({
   },
 
   submitApply() {
-    if (this.data.applying) return;
+    if (this.data.applying || this.data.offlineDemo) return;
     const detail = this.data.detail;
     const publisher = detail && detail.publisher;
     if (!publisher || !publisher.userId) {
