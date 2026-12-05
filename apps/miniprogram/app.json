@@ -15,7 +15,12 @@
     "pages/chat/index",
     "pages/credit/index"
   ],
-  "requiredPrivateInfos": ["chooseLocation"],
+  "requiredPrivateInfos": ["getLocation", "chooseLocation"],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于展示附近需求并按距离筛选搭子，地址仅用于同城匹配"
+    }
+  },
   "window": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "OUC同频",

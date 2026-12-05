@@ -184,6 +184,38 @@ test('服务端失败不会清空发布表单或伪造发布成功', async () =>
   assert.equal(publish.data.remark, '一起读书');
   assert.equal(publish.data.saving, false);
 });
+test('地图选点回填地址与坐标，发布时随 location 提交', async () => {
+  let payload = null;
+  const { page: publish, wx } = page('plaza/publish/publish.js', async (url, method, data) => {
+    payload = { url, method, data };
+  });
+  wx.chooseLocation = ({ success }) => success({
+    address: '中国海洋大学崂山校区', name: '海大', latitude: 36.16, longitude: 120.5,
+  });
+  Object.assign(publish.data, {
+    scene: '运动', date: '2099-01-01', time: '12:00', remark: '一起打球',
+  });
+  publish.chooseLocation();
+  assert.equal(publish.data.address, '中国海洋大学崂山校区');
+  assert.equal(publish.data.lat, 36.16);
+  assert.equal(publish.data.lng, 120.5);
+  await publish.submit();
+  assert.equal(payload.url, '/api/match/needs');
+  assert.equal(payload.data.location.address, '中国海洋大学崂山校区');
+  assert.equal(payload.data.location.lat, 36.16);
+  assert.equal(payload.data.location.lng, 120.5);
+});
+test('手改地址清除原地图坐标，避免地址与坐标不一致', async () => {
+  const { page: publish } = page('plaza/publish/publish.js', async () => {});
+  Object.assign(publish.data, {
+    address: '老位置', lat: 36.16, lng: 120.5, locationPicked: true,
+  });
+  publish.input({ currentTarget: { dataset: { field: 'address' } }, detail: { value: '新位置' } });
+  assert.equal(publish.data.address, '新位置');
+  assert.equal(publish.data.lat, null);
+  assert.equal(publish.data.lng, null);
+  assert.equal(publish.data.locationPicked, false);
+});
 test('筛选变更后较旧查询返回不会覆盖最新结果', async () => {
   const pending = [];
   const { page: search } = page(
