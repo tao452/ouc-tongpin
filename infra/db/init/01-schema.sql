@@ -158,7 +158,8 @@ CREATE TABLE IF NOT EXISTS `team_member` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 搭子申请表（W8 / US-19）：三入口共用；demand_id=0 表示对人申请，>0 表示对事申请。
--- uk_apply_once 防并发重复提交；业务层仍先查询给出明确的 409 提示。
+-- uk_apply_pending 只对 PENDING 生效（生成列在已处理时置 NULL）：防同一人/同一需求的
+-- 待处理申请并发重复提交；已 ACCEPTED 后允许再次回应（复用同一对话），不占唯一名额。
 CREATE TABLE IF NOT EXISTS `match_application` (
   `id`                BIGINT       NOT NULL AUTO_INCREMENT,
   `applicant_user_id` BIGINT       NOT NULL,
@@ -170,8 +171,12 @@ CREATE TABLE IF NOT EXISTS `match_application` (
   `created_at`        DATETIME     DEFAULT NULL,
   `updated_at`        DATETIME     DEFAULT NULL,
   `deleted`           INT          NOT NULL DEFAULT 0,
+  `pending_key`       VARCHAR(80)  GENERATED ALWAYS AS (
+    CASE WHEN `status` = 'PENDING'
+      THEN CONCAT(`applicant_user_id`, ':', `target_user_id`, ':', `demand_id`)
+      ELSE NULL END) STORED,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_apply_once` (`applicant_user_id`, `target_user_id`, `source`, `demand_id`),
+  UNIQUE KEY `uk_apply_pending` (`pending_key`),
   KEY `idx_apply_target` (`target_user_id`, `status`),
   KEY `idx_apply_applicant` (`applicant_user_id`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
