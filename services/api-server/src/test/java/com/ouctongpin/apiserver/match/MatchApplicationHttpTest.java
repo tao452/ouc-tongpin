@@ -193,4 +193,22 @@ class MatchApplicationHttpTest {
                 .andExpect(status().isOk());
         assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM match_application", Integer.class));
     }
+
+    @Test void acceptedApplicationDoesNotBlockReapplyFromAnotherEntry() throws Exception {
+        mvc.perform(post("/api/match/applications").header("Authorization", "Bearer " + token(1))
+                .contentType(MediaType.APPLICATION_JSON).content(body("PROFILE", 2L, null, null)))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/match/applications/1/accept").header("Authorization", "Bearer " + token(2)))
+                .andExpect(status().isOk());
+        // 已 ACCEPTED 不占 PENDING 唯一名额，对方发新状态后可从 STATUS 入口再次申请。
+        JsonNode again = json.readTree(new String(mvc.perform(post("/api/match/applications")
+                        .header("Authorization", "Bearer " + token(1))
+                        .contentType(MediaType.APPLICATION_JSON).content(body("STATUS", 2L, null, "今晚")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray(), StandardCharsets.UTF_8)).get("data");
+        assertEquals("STATUS", again.get("source").asText());
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM match_application", Integer.class));
+        assertEquals("ACCEPTED", jdbc.queryForObject("SELECT status FROM match_application WHERE id=1", String.class));
+        assertEquals("PENDING", jdbc.queryForObject("SELECT status FROM match_application WHERE id=2", String.class));
+    }
 }

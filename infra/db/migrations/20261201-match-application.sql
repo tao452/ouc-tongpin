@@ -16,8 +16,12 @@ CREATE TABLE IF NOT EXISTS `match_application` (
   `created_at`        DATETIME     DEFAULT NULL,
   `updated_at`        DATETIME     DEFAULT NULL,
   `deleted`           INT          NOT NULL DEFAULT 0,
+  `pending_key`       VARCHAR(80)  GENERATED ALWAYS AS (
+    CASE WHEN `status` = 'PENDING'
+      THEN CONCAT(`applicant_user_id`, ':', `target_user_id`, ':', `demand_id`)
+      ELSE NULL END) STORED,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_apply_once` (`applicant_user_id`, `target_user_id`, `demand_id`),
+  UNIQUE KEY `uk_apply_pending` (`pending_key`),
   KEY `idx_apply_target` (`target_user_id`, `status`),
   KEY `idx_apply_applicant` (`applicant_user_id`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
