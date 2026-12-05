@@ -82,8 +82,9 @@ screen({
         params.scene = this.data.scene;
       }
 
-      // 真实接口模式：由后端执行距离筛选
-      if (!config.localDemo && this.data.distanceRange !== 'ALL') {
+      // 距离筛选统一由后端按坐标计算：未传坐标时后端 distance 为 null，
+      // 前端若再按 null 过滤会把所有需求清空，因此两种模式都要带坐标。
+      if (this.data.distanceRange !== 'ALL') {
         params.radius = Number(this.data.distanceRange);
         params.myLongitude = this.data.longitude;
         params.myLatitude = this.data.latitude;
@@ -333,18 +334,8 @@ screen({
       return;
     }
 
-    // Mock 模式使用示例距离，不申请真实定位
-    if (config.localDemo) {
-      this.setData({
-        distanceRange: value,
-        error: ''
-      }, () => {
-        this.load(true);
-      });
-      return;
-    }
-
-    // 真实接口模式需要用户当前位置
+    // 两种模式都需要用户当前位置：列表来自真实后端，
+    // 不传坐标时后端 distance 为 null，前端会误把全部需求筛掉。
     wx.getLocation({
       type: 'gcj02',
 
