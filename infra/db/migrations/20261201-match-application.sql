@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS `match_application` (
   `updated_at`        DATETIME     DEFAULT NULL,
   `deleted`           INT          NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_apply_once` (`applicant_user_id`, `target_user_id`, `source`, `demand_id`),
+  UNIQUE KEY `uk_apply_once` (`applicant_user_id`, `target_user_id`, `demand_id`),
   KEY `idx_apply_target` (`target_user_id`, `status`),
   KEY `idx_apply_applicant` (`applicant_user_id`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

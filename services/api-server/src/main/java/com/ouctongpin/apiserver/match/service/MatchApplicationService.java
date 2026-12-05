@@ -84,10 +84,12 @@ public class MatchApplicationService {
             throw badRequest("对方账号不可申请");
         }
 
+        // 去重按「申请人 + 对方 + 需求」而非 source：PROFILE 与 STATUS 同属对人申请
+        // （demandId=0），换入口不应能再次申请同一人。NEEDS 则按具体需求区分，
+        // 允许对同一人的不同活动分别申请。
         Long dup = applicationMapper.selectCount(new LambdaQueryWrapper<MatchApplication>()
                 .eq(MatchApplication::getApplicantUserId, applicant)
                 .eq(MatchApplication::getTargetUserId, req.getTargetUserId())
-                .eq(MatchApplication::getSource, source)
                 .eq(MatchApplication::getDemandId, demandId)
                 .eq(MatchApplication::getDeleted, 0));
         if (dup != null && dup > 0) {

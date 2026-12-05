@@ -19,4 +19,4 @@ CREATE TABLE buddy_demand (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT,
 CREATE TABLE match_application (id BIGINT AUTO_INCREMENT PRIMARY KEY, applicant_user_id BIGINT NOT NULL,
  target_user_id BIGINT NOT NULL, source VARCHAR(16) NOT NULL, demand_id BIGINT DEFAULT 0,
  status VARCHAR(16) DEFAULT 'PENDING', context VARCHAR(200), created_at TIMESTAMP, updated_at TIMESTAMP,
- deleted INT DEFAULT 0, UNIQUE(applicant_user_id, target_user_id, source, demand_id));
+ deleted INT DEFAULT 0, UNIQUE(applicant_user_id, target_user_id, demand_id));
