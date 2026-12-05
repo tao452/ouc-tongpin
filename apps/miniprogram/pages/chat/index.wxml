@@ -1,10 +1,218 @@
-<view class="chat-page"><block wx:if="{{conversation}}">
- <view class="match-banner row between"><view><view class="strong">✓ 已与 {{conversation.counterpart.nickname}} 匹配</view><text class="small">真诚沟通，守约同行</text></view><text class="more" bindtap="report">···</text></view>
- <scroll-view class="message-scroll" scroll-y scroll-into-view="{{scrollTo}}" scroll-with-animation><view class="chat-hint">用一句你好，开启同频对话</view><view wx:for="{{messages}}" wx:key="id" id="message-{{item.id}}" class="bubble-row {{item.mine?'outgoing':''}}"><view class="bubble-avatar">{{item.mine?'我':conversation.counterpart.nickname[0]}}</view><view class="bubble-wrap"><view class="bubble">{{item.content}}</view><view class="bubble-time">{{item.time}}</view></view></view><view class="chat-hint" wx:if="{{!messages.length}}">试试下方的话题卡，打破初次见面的拘谨</view></scroll-view>
- <view class="chat-controls"><scroll-view scroll-x class="topics"><view class="topic-row"><view wx:for="{{conversation.topics}}" wx:key="*this" class="topic-card" data-text="{{item}}" bindtap="topic">✧ {{item}}</view></view></scroll-view>
- <view class="row actions"><button class="outline compact" disabled="{{conversation.myAttendance}}" bindtap="attend">{{conversation.myAttendance?'已确认到场 ✓':'◈ 确认到场'}}</button><button class="primary compact" disabled="{{conversation.reviewed || !conversation.myAttendance || !conversation.otherAttendance}}" bindtap="openReview">{{conversation.reviewed?'已互评 ✓':'★ 匿名互评'}}</button></view>
- <view class="attendance-hint" wx:if="{{conversation.myAttendance && !conversation.otherAttendance}}">等待对方确认到场后即可互评</view>
- <view class="composer"><input value="{{text}}" maxlength="500" data-field="text" bindinput="input" bindconfirm="send" confirm-type="send" placeholder="输入消息…" /><button class="primary compact send" loading="{{sending}}" disabled="{{sending || !text}}" bindtap="send">发送</button></view></view>
- </block><view wx:if="{{error}}" class="error-banner">{{error}}</view>
- <view wx:if="{{reviewOpen}}" class="review-mask"><view class="review-panel card"><view class="section-head"><text class="section-title">这次同行怎么样？</text><text class="arrow" bindtap="closeReview">×</text></view><view class="small muted">匿名互评 · 同一位搭子只能评一次</view><view class="stars"><text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" data-value="{{item}}" bindtap="rate" class="{{rating>=item?'lit':''}}">★</text></view><textarea class="textarea" value="{{reviewText}}" maxlength="200" data-field="reviewText" bindinput="input" placeholder="说说这位搭子的履约和配合（可选）"/><button class="primary section" loading="{{reviewing}}" disabled="{{reviewing}}" bindtap="submitReview">提交互评</button></view></view>
-</view>
+
+<view class="chat-page">
+
+    <!-- 匹配成功提示 -->
+    <block wx:if="{{conversation}}">
+
+      <view class="match-banner row between">
+        <view>
+          <view class="strong">
+            ✓ 已与 {{conversation.counterpart.nickname}} 匹配
+          </view>
+          <text class="small">真诚沟通，守约同行</text>
+        </view>
+        <text class="more" bindtap="report">···</text>
+      </view>
+
+      <!-- 聊天消息区域 -->
+      <scroll-view
+        class="message-scroll"
+        scroll-y
+        scroll-into-view="{{scrollTo}}"
+        scroll-with-animation
+      >
+        <view class="chat-hint">
+          用一句你好，开启同频对话
+        </view>
+
+        <view
+          wx:for="{{messages}}"
+          wx:key="id"
+          id="message-{{item.id}}"
+          class="bubble-row {{item.mine?'outgoing':''}}"
+        >
+          <view class="bubble-avatar">
+            {{item.mine?'我':conversation.counterpart.nickname[0]}}
+          </view>
+
+          <view class="bubble-wrap">
+            <view class="bubble">{{item.content}}</view>
+            <view class="bubble-time">{{item.time}}</view>
+          </view>
+        </view>
+
+        <view class="chat-hint" wx:if="{{!messages.length}}">
+          还没有消息，选择一个话题开启聊天吧
+        </view>
+      </scroll-view>
+
+      <!-- 底部操作区域 -->
+      <view class="chat-controls">
+
+        <!-- 破冰话题卡 -->
+        <view class="topic-panel">
+
+          <view class="topic-heading">
+            <view>
+              <view class="topic-title">✧ 破冰话题</view>
+              <view class="topic-subtitle">
+                选一个感兴趣的话题，开启聊天
+              </view>
+            </view>
+          </view>
+
+          <!-- 三个分类 -->
+          <scroll-view
+            wx:if="{{topicGroups.length}}"
+            scroll-x
+            class="topic-tabs"
+            show-scrollbar="{{false}}"
+          >
+            <view class="topic-tab-row">
+              <view
+                wx:for="{{topicGroups}}"
+                wx:for-item="group"
+                wx:for-index="index"
+                wx:key="name"
+                class="topic-tab {{activeTopicGroup === index ? 'active' : ''}}"
+                data-index="{{index}}"
+                bindtap="selectTopicGroup"
+              >
+                {{group.name}}
+              </view>
+            </view>
+          </scroll-view>
+
+          <!-- 两列话题卡 -->
+          <view
+            wx:if="{{topicGroups.length && topicGroups[activeTopicGroup].topics.length}}"
+            class="topic-grid"
+          >
+            <view
+              wx:for="{{topicGroups[activeTopicGroup].topics}}"
+              wx:for-item="item"
+              wx:key="text"
+              class="topic-card {{text === item.text ? 'selected' : ''}}"
+              data-text="{{item.text}}"
+              bindtap="topic"
+            >
+              <view class="topic-icon">{{item.icon}}</view>
+
+              <view class="topic-question">
+                {{item.text}}
+              </view>
+
+              <view class="topic-tag">
+                {{item.tag}}
+              </view>
+            </view>
+          </view>
+
+          <!-- 没有可用话题 -->
+          <view wx:else class="topic-empty">
+            暂时没有可用的破冰话题
+          </view>
+
+        </view>
+
+        <!-- 到场与互评 -->
+        <view class="row actions">
+          <button
+            class="outline compact"
+            disabled="{{conversation.myAttendance}}"
+            bindtap="attend"
+          >
+            {{conversation.myAttendance?'已确认到场 ✓':'◈ 确认到场'}}
+          </button>
+
+          <button
+            class="primary compact"
+            disabled="{{conversation.reviewed || !conversation.myAttendance || !conversation.otherAttendance}}"
+            bindtap="openReview"
+          >
+            {{conversation.reviewed?'已互评 ✓':'★ 匿名互评'}}
+          </button>
+        </view>
+
+        <view
+          class="attendance-hint"
+          wx:if="{{conversation.myAttendance && !conversation.otherAttendance}}"
+        >
+          等待对方确认到场后即可互评
+        </view>
+
+        <!-- 消息输入框 -->
+        <view class="composer">
+          <input
+            value="{{text}}"
+            maxlength="500"
+            data-field="text"
+            bindinput="input"
+            bindconfirm="send"
+            confirm-type="send"
+            placeholder="输入消息…"
+          />
+
+          <button
+            class="primary compact send"
+            loading="{{sending}}"
+            disabled="{{sending || !text}}"
+            bindtap="send"
+          >
+            发送
+          </button>
+        </view>
+
+      </view>
+    </block>
+
+    <!-- 错误提示 -->
+    <view wx:if="{{error}}" class="error-banner">
+      {{error}}
+    </view>
+
+    <!-- 匿名互评弹窗 -->
+    <view wx:if="{{reviewOpen}}" class="review-mask">
+      <view class="review-panel card">
+
+        <view class="section-head">
+          <text class="section-title">这次同行怎么样？</text>
+          <text class="arrow" bindtap="closeReview">×</text>
+        </view>
+
+        <view class="small muted">
+          匿名互评 · 同一位搭子只能评一次
+        </view>
+
+        <view class="stars">
+          <text
+            wx:for="{{[1,2,3,4,5]}}"
+            wx:key="*this"
+            data-value="{{item}}"
+            bindtap="rate"
+            class="{{rating>=item?'lit':''}}"
+          >★</text>
+        </view>
+
+        <textarea
+          class="textarea"
+          value="{{reviewText}}"
+          maxlength="200"
+          data-field="reviewText"
+          bindinput="input"
+          placeholder="说说这位搭子的履约和配合（可选）"
+        />
+
+        <button
+          class="primary section"
+          loading="{{reviewing}}"
+          disabled="{{reviewing}}"
+          bindtap="submitReview"
+        >
+          提交互评
+        </button>
+
+      </view>
+    </view>
+
+  </view>
