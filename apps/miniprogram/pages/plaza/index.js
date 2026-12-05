@@ -2,20 +2,6 @@
 const { api, screen } = require('../../utils/companion');
 const config = require('../../config');
 
-// 解析活动日期
-function getActivityDate(value) {
-  if (!value) return null;
-
-  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!match) return null;
-
-  return new Date(
-    Number(match[1]),
-    Number(match[2]) - 1,
-    Number(match[3])
-  );
-}
-
 screen({
   data: {
     all: [],
@@ -102,10 +88,8 @@ screen({
         ? rows
         : this.data.all.concat(rows);
 
-      // Mock 模式本地筛选，真实接口模式使用服务端结果
-      const items = config.localDemo
-        ? this.filterRows(all)
-        : all;
+      // 广场数据来自真实后端，筛选条件已随请求提交给服务端
+      const items = all;
 
       // 仅 Mock 模式需要缓存列表，供详情页读取
       if (config.localDemo && typeof wx.setStorageSync === 'function') {
@@ -134,132 +118,6 @@ screen({
     }
   },
 
-  // Mock 模式本地筛选
-  filterRows(rows) {
-    const q = this.data.keyword.trim().toLowerCase();
-    const scene = this.data.scene;
-    const timeWindow = this.data.timeWindow;
-    const distanceRange = this.data.distanceRange;
-
-    const maxDistance = distanceRange === 'ALL'
-      ? null
-      : Number(distanceRange) / 1000;
-
-    const now = new Date();
-
-    const today = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate()
-    );
-
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
-
-    const dayAfterTomorrow = new Date(tomorrow);
-    dayAfterTomorrow.setDate(tomorrow.getDate() + 1);
-
-    // 本周一
-    const weekStart = new Date(today);
-    weekStart.setDate(
-      today.getDate() - (today.getDay() + 6) % 7
-    );
-
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekStart.getDate() + 7);
-
-    // 周末
-    const weekendStart = new Date(weekStart);
-    weekendStart.setDate(weekStart.getDate() + 5);
-
-    const weekendEnd = new Date(weekendStart);
-    weekendEnd.setDate(weekendStart.getDate() + 2);
-
-    // 如果本周末已经过去，筛选下周末
-    if (today >= weekendEnd) {
-      weekendStart.setDate(weekendStart.getDate() + 7);
-      weekendEnd.setDate(weekendEnd.getDate() + 7);
-    }
-
-    return rows.filter(item => {
-      // 活动类型
-      const matchScene =
-        scene === '全部' ||
-        String(item.scene || '').includes(scene);
-
-      // 关键词
-      const content = [
-        item.title,
-        item.description,
-        item.scene,
-        item.location,
-        ...(item.tags || [])
-      ].join(' ').toLowerCase();
-
-      const matchKeyword =
-        !q || content.includes(q);
-
-      // 活动时间
-      const activityDate = getActivityDate(item.time);
-
-      let matchTime = true;
-
-      if (timeWindow !== 'ALL') {
-        if (!activityDate) {
-          matchTime = false;
-        } else {
-          switch (timeWindow) {
-            case 'TODAY':
-              matchTime =
-                activityDate >= today &&
-                activityDate < tomorrow;
-              break;
-
-            case 'TOMORROW':
-              matchTime =
-                activityDate >= tomorrow &&
-                activityDate < dayAfterTomorrow;
-              break;
-
-            case 'THIS_WEEK':
-              matchTime =
-                activityDate >= today &&
-                activityDate < weekEnd;
-              break;
-
-            case 'WEEKEND':
-              matchTime =
-                activityDate >= (today > weekendStart ? today : weekendStart) &&
-                activityDate < weekendEnd;
-              break;
-          }
-        }
-      }
-
-      // 活动距离，Mock 数据中的 distance 单位为 km
-      const hasDistance =
-        item.distance !== null &&
-        item.distance !== undefined &&
-        item.distance !== '';
-
-      const itemDistance = Number(item.distance);
-
-      const matchDistance =
-        maxDistance === null ||
-        (
-          hasDistance &&
-          Number.isFinite(itemDistance) &&
-          itemDistance <= maxDistance
-        );
-
-      return (
-        matchScene &&
-        matchKeyword &&
-        matchTime &&
-        matchDistance
-      );
-    });
-  },
 
   // 上滑加载更多
   onReachBottom() {
@@ -340,6 +198,7 @@ screen({
       type: 'gcj02',
 
       success: (res) => {
+
         this.setData({
           distanceRange: value,
           longitude: res.longitude,
