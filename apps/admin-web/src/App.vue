@@ -435,7 +435,7 @@ async function refresh() {
     rows.value = r;
     authenticated.value = true;
     localStorage.setItem("ouc_ops_token", token.value);
-  } catch (e) {
+  } catch {
     error.value = "⚠️ 运营数据接口暂未响应 (503)。请确认后端服务已启动，当前展示为默认状态。";
     summary.value = { needs: 0, applications: 0, reports: 0, matches: 0, attended: 0 };
     rows.value = [];
