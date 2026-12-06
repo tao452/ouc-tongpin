@@ -1,0 +1,90 @@
+{
+  "checked_date": "2026-12-05",
+  "source": "GitHub read-only snapshot",
+  "issues": [
+    {
+      "number": 26,
+      "title": "US-25 我用匿名 ID 关联内容、日志脱敏、按最小必要采集数据",
+      "state": "open",
+      "labels": [
+        "type/feat",
+        "mod/risk",
+        "P0",
+        "S1"
+      ],
+      "url": "https://github.com/tao452/ouc-tongpin/issues/26",
+      "latest_team_comment": "【复核回滚】上一轮按「代码已合入 + 自动化验证通过」关单，放得太宽。按本 Issue 验收标准仍缺截图/录屏与非提交者独立复核，先恢复 open；实现与验证证据保留在上一条评论，后续补齐后再关。",
+      "comment_url": "https://github.com/tao452/ouc-tongpin/issues/26#issuecomment-7337300162"
+    },
+    {
+      "number": 25,
+      "title": "US-24 对文本做敏感词与变体归一化过滤后再入库",
+      "state": "open",
+      "labels": [
+        "type/feat",
+        "mod/risk",
+        "P0",
+        "S1"
+      ],
+      "url": "https://github.com/tao452/ouc-tongpin/issues/25",
+      "latest_team_comment": "【复核回滚】上一轮按「代码已合入 + 自动化验证通过」关单，放得太宽。按本 Issue 验收标准仍缺截图/录屏与非提交者独立复核，先恢复 open；实现与验证证据保留在上一条评论，后续补齐后再关。",
+      "comment_url": "https://github.com/tao452/ouc-tongpin/issues/25#issuecomment-7337298631"
+    },
+    {
+      "number": 22,
+      "title": "US-21 按履约、评价、失约事件计算并更新信用分",
+      "state": "open",
+      "labels": [
+        "type/feat",
+        "mod/credit",
+        "P0",
+        "S2"
+      ],
+      "url": "https://github.com/tao452/ouc-tongpin/issues/22",
+      "latest_team_comment": "【复核回滚】上一轮按「代码已合入 + 自动化验证通过」关单，放得太宽。按本 Issue 验收标准仍缺截图/录屏与非提交者独立复核，先恢复 open；实现与验证证据保留在上一条评论，后续补齐后再关。",
+      "comment_url": "https://github.com/tao452/ouc-tongpin/issues/22#issuecomment-7337296132"
+    },
+    {
+      "number": 21,
+      "title": "US-20 活动结束后我可以匿名互评队友的履约与配合",
+      "state": "open",
+      "labels": [
+        "type/feat",
+        "mod/team",
+        "P1",
+        "S2"
+      ],
+      "url": "https://github.com/tao452/ouc-tongpin/issues/21",
+      "latest_team_comment": "【复核回滚】上一轮按「代码已合入 + 自动化验证通过」关单，放得太宽。按本 Issue 验收标准仍缺截图/录屏与非提交者独立复核，先恢复 open；实现与验证证据保留在上一条评论，后续补齐后再关。",
+      "comment_url": "https://github.com/tao452/ouc-tongpin/issues/21#issuecomment-7337295176"
+    },
+    {
+      "number": 10,
+      "title": "US-09 识别极端言论并生成分级危机预警工单",
+      "state": "open",
+      "labels": [
+        "type/feat",
+        "mod/risk",
+        "P0",
+        "S3"
+      ],
+      "url": "https://github.com/tao452/ouc-tongpin/issues/10",
+      "latest_team_comment": "【W7/W8 分工】M6 主责，S3 候选池：只保留规则草案，不进 V1.0 演示。详见 docs/team/W7-W8-issue分工与工作量.md",
+      "comment_url": "https://github.com/tao452/ouc-tongpin/issues/10#issuecomment-7273077108"
+    },
+    {
+      "number": 37,
+      "title": "US-36 完成压测、灰度发布与一键回滚",
+      "state": "open",
+      "labels": [
+        "type/feat",
+        "mod/infra",
+        "P0",
+        "S3"
+      ],
+      "url": "https://github.com/tao452/ouc-tongpin/issues/37",
+      "latest_team_comment": "【W7/W8 分工】M6 主责，S3 候选池：只压测/灰度/回滚预案，不进 V1.0 演示。详见 docs/team/W7-W8-issue分工与工作量.md",
+      "comment_url": "https://github.com/tao452/ouc-tongpin/issues/37#issuecomment-7273065577"
+    }
+  ]
+}

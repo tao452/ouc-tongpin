@@ -36,13 +36,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {})
         if "CI_PROVIDER_UNAVAILABLE" in text:
             return self.reply(503, {})
-        decision, category = ("BLOCK", "HARASSMENT") if text == "傻 逼" else ("ALLOW", "NONE")
-        if text == "CI_PROVIDER_REVIEW":
+        decision, category = ("BLOCK", "HARASSMENT") if (
+            text == "傻 逼" or "CI_PROVIDER_BLOCK" in text) else ("ALLOW", "NONE")
+        if "CI_PROVIDER_REVIEW" in text:
             decision, category = "REVIEW", "OTHER"
         content = json.dumps({"decision": decision, "category": category})
-        if text == "CI_PROVIDER_INVALID_JSON":
+        if "CI_PROVIDER_INVALID_JSON" in text:
             content = "not JSON"
-        finish = "length" if text == "CI_PROVIDER_TRUNCATED" else "stop"
+        finish = "length" if "CI_PROVIDER_TRUNCATED" in text else "stop"
         return self.reply(200, {"choices": [{"finish_reason": finish, "message": {"content": content}}]})
 
 

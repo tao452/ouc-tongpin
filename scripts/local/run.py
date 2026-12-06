@@ -58,7 +58,7 @@ def sql(statement):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "start", "stop", "status", "build"])
+    parser.add_argument("action", choices=["init", "start", "stop", "status", "build", "verify"])
     parser.add_argument("--cached", action="store_true", help="Use locally built jar/dist and the existing demo runtime images without downloading base images")
     parser.add_argument("--services", nargs="+", choices=["api", "web", "algo"],
                         help="Only rebuild/start the selected application services")
@@ -67,12 +67,13 @@ def main():
         keys = ["MYSQL_ROOT_PASSWORD", "MYSQL_PASSWORD", "REDIS_PASSWORD", "JWT_SECRET", "ANON_ID_SECRET"]
         ENV.write_text("\n".join(key + "=" + secrets.token_hex(32) for key in keys)
                        + "\nADMIN_USER_IDS=1\nMODERATION_AI_BASE_URL=https://api.deepseek.com\n"
-                       + "MODERATION_AI_MODEL=deepseek-flash\nMODERATION_AI_API_KEY=\n", encoding="utf-8")
+                       + "MODERATION_AI_MODEL=deepseek-v4-flash\nMODERATION_AI_API_KEY=\n", encoding="utf-8")
     if args.action == "init":
         print("Private .env.local-buddy is ready; configure the AI key before start. Existing values were preserved.")
         return 0
     commands = {"start": ["up", "-d", "--build", "--wait", "--wait-timeout", "240"],
-                "stop": ["stop"], "status": ["ps"], "build": ["build"]}
+                "stop": ["stop"], "status": ["ps"], "build": ["build"],
+                "verify": ["exec", "-T", "algo", "python", "-m", "app.verify_moderation"]}
     if args.services and args.action != "start":
         parser.error("--services requires start")
     selected = set(args.services or ["api", "web", "algo"])
@@ -112,7 +113,13 @@ def main():
         commands["start"] = ["up", "-d", "--no-build", "--wait", "--wait-timeout", "240"]
     if args.services:
         commands["start"] += ["--no-deps", *args.services]
-    return compose(*commands[args.action]).returncode
+    result = compose(*commands[args.action]).returncode
+    if args.action == "start" and result == 0:
+        result = compose(*commands["verify"]).returncode
+        if result:
+            print("AI verification FAILED. Deployment is not ready; existing services/data are retained.")
+            print("Fix AI settings, recreate algo, then run: python scripts/local/run.py verify")
+    return result
 
 
 if __name__ == "__main__":

@@ -1,17 +1,131 @@
+
 <view class="page">
- <view class="page-title">找搭子</view><view class="subtitle">把想做的事，变成一起做的事</view>
- <button class="primary" bindtap="match">去匹配 ⚡</button>
- <view class="search-box"><text>⌕</text><input placeholder="搜索活动、关键词、地点…" value="{{keyword}}" bindinput="search" confirm-type="search"/></view>
- <scroll-view scroll-x class="filter-scroll"><view class="filter-row"><view wx:for="{{scenes}}" wx:key="*this" class="chip {{scene===item?'selected':''}}" data-scene="{{item}}" bindtap="select">{{item}}</view></view></scroll-view>
- <view wx:if="{{error}}" class="error-banner">{{error}}</view>
- <view class="section-head"><text class="strong">同学正在约</text><text class="small muted">{{items.length}} 个活动</text></view>
- <view wx:for="{{items}}" wx:key="id" class="need-card card" data-id="{{item.id}}" bindtap="detail">
-  <view class="row between"><view class="need-title">{{item.title}}</view><text class="pill blue-pill">{{item.scene}}</text></view>
-  <view class="need-desc">{{item.description || '一起出发，认识校园里的同频搭子'}}</view>
-  <view class="small muted">◷ {{item.time}}</view><view class="small muted">⌖ {{item.location || '地点待商议'}} <text wx:if="{{item.distance != null}}">· {{item.distance}} km</text></view>
-  <view class="row between need-foot"><text class="small muted">{{item.publishText}}</text><view class="mini-apply">查看详情 · 申请 →</view></view>
- </view>
- <view wx:if="{{!items.length}}" class="empty card">{{loading?'正在寻找同学的活动…':'还没有符合条件的需求'}}<view class="small">换个关键词，或发布你的第一个活动</view></view>
- <view class="footer" wx:if="{{items.length}}">{{more?'继续上滑加载更多':'已经看到全部活动了'}}</view>
- <view class="floating-add" bindtap="publish">+</view>
-</view>
+    <!-- 页面标题 -->
+    <view class="page-title">找搭子</view>
+    <view class="subtitle">把想做的事，变成一起做的事</view>
+
+    <!-- 顶部去匹配 -->
+    <button class="primary" bindtap="match">去匹配 ⚡</button>
+
+    <!-- 关键词搜索 -->
+    <view class="search-box">
+      <text>⌕</text>
+      <input
+        placeholder="搜索活动、关键词、地点…"
+        value="{{keyword}}"
+        bindinput="search"
+        confirm-type="search"
+      />
+    </view>
+
+    <!-- 活动类型筛选 -->
+    <scroll-view scroll-x class="filter-scroll">
+      <view class="filter-row">
+        <view
+          wx:for="{{scenes}}"
+          wx:key="*this"
+          class="chip {{scene===item?'selected':''}}"
+          data-scene="{{item}}"
+          bindtap="select"
+        >
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 新增：活动时间筛选 -->
+    <view class="filter-caption">活动时间</view>
+
+    <scroll-view scroll-x class="filter-scroll">
+      <view class="filter-row">
+        <view
+          wx:for="{{timeOptions}}"
+          wx:key="value"
+          class="chip {{timeWindow===item.value?'selected':''}}"
+          data-value="{{item.value}}"
+          bindtap="selectTime"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+
+
+    <!-- 活动距离筛选 -->
+    <view class="filter-caption">活动距离</view>
+
+    <scroll-view scroll-x class="filter-scroll">
+    <view class="filter-row">
+        <view
+        wx:for="{{distanceOptions}}"
+        wx:key="value"
+        class="chip {{distanceRange===item.value?'selected':''}}"
+        data-value="{{item.value}}"
+        bindtap="selectDistance"
+        >
+        {{item.label}}
+        </view>
+    </view>
+    </scroll-view>
+
+
+    <!-- 错误提示 -->
+    <view wx:if="{{error}}" class="error-banner">
+      {{error}}
+    </view>
+
+    <!-- 活动列表标题 -->
+    <view class="section-head">
+      <text class="strong">同学正在约</text>
+      <text class="small muted">{{items.length}} 个活动</text>
+    </view>
+
+    <!-- 需求卡片列表 -->
+    <view
+      wx:for="{{items}}"
+      wx:key="id"
+      class="need-card card"
+      data-id="{{item.id}}"
+      data-distance="{{item.distance}}"
+      bindtap="detail"
+    >
+      <view class="row between">
+        <view class="need-title">{{item.title}}</view>
+        <text class="pill blue-pill">{{item.scene}}</text>
+      </view>
+
+      <view class="need-desc">
+        {{item.description || '一起出发，认识校园里的同频搭子'}}
+      </view>
+
+      <view class="small muted">
+        ◷ {{item.time}}
+      </view>
+
+      <view class="small muted">
+        ⌖ {{item.location || '地点待商议'}}
+        <text wx:if="{{item.distance != null}}">
+          · {{item.distance}} km
+        </text>
+      </view>
+
+      <view class="row between need-foot">
+        <text class="small muted">{{item.publishText}}</text>
+        <view class="mini-apply">查看详情 · 申请 →</view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{!items.length}}" class="empty card">
+      {{loading ? '正在寻找同学的活动…' : '还没有符合条件的需求'}}
+      <view class="small">换个关键词，或发布你的第一个活动</view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="footer" wx:if="{{items.length}}">
+      {{more ? '继续上滑加载更多' : '已经看到全部活动了'}}
+    </view>
+
+    <!-- 发布需求悬浮按钮 -->
+    <view class="floating-add" bindtap="publish">+</view>
+  </view>

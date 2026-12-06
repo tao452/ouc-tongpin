@@ -12,6 +12,8 @@ values = {
     "ANON_ID_SECRET": secrets.token_hex(32),
     "JWT_SECRET": secrets.token_hex(32),
     "WX_MOCK_ENABLED": "true",
+    "QA_SYNTHETIC_ENV": "companion-ci",
+    "ADMIN_USER_IDS": "900000001",
     "WEB_PORT": "8080",
     # Disposable transport fixture inside the algo container, never a real provider key.
     "MODERATION_AI_BASE_URL": "http://127.0.0.1:18081",

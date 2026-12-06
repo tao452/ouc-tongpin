@@ -84,11 +84,15 @@ public class MatchApplicationService {
             throw badRequest("对方账号不可申请");
         }
 
+        // 只拦「待处理」的重复申请：同一申请人 + 对方 + 需求（不区分 source，
+        // PROFILE 与 STATUS 同属对人申请，demandId=0）已有 PENDING 时返回 409。
+        // 已 ACCEPTED / REJECTED 的记录不占名额——对方发了新状态后可再次回应，
+        // accept 时 ensureConversation 会复用同一对话，且互评按对话去重不刷分。
         Long dup = applicationMapper.selectCount(new LambdaQueryWrapper<MatchApplication>()
                 .eq(MatchApplication::getApplicantUserId, applicant)
                 .eq(MatchApplication::getTargetUserId, req.getTargetUserId())
-                .eq(MatchApplication::getSource, source)
                 .eq(MatchApplication::getDemandId, demandId)
+                .eq(MatchApplication::getStatus, "PENDING")
                 .eq(MatchApplication::getDeleted, 0));
         if (dup != null && dup > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "你已经申请过，请勿重复提交");

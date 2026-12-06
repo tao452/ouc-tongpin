@@ -9,6 +9,9 @@ screen({
     time: '',
     remark: '',
     address: '',
+    lat: null,
+    lng: null,
+    locationPicked: false,
     saving: false,
     error: '',
     picker: '',
@@ -32,7 +35,36 @@ screen({
     this.setData({ scene: e.currentTarget.dataset.scene });
   },
   input(e) {
-    this.setData({ [e.currentTarget.dataset.field]: e.detail.value });
+    const field = e.currentTarget.dataset.field;
+    const patch = { [field]: e.detail.value };
+    // 手改地址后原坐标不再对应，必须清掉，避免"地址写 A、坐标在 B"。
+    if (field === 'address') {
+      patch.lat = null;
+      patch.lng = null;
+      patch.locationPicked = false;
+    }
+    this.setData(patch);
+  },
+  chooseLocation() {
+    wx.chooseLocation({
+      success: (res) => {
+        this.setData({
+          address: res.address || res.name || '',
+          lat: res.latitude,
+          lng: res.longitude,
+          locationPicked: true,
+          error: '',
+        });
+      },
+      fail: (err) => {
+        const msg = (err && err.errMsg) || '';
+        if (msg.includes('cancel')) return;
+        wx.showToast({ title: '地图选点失败，可手动填写地点', icon: 'none' });
+      },
+    });
+  },
+  clearLocation() {
+    this.setData({ address: '', lat: null, lng: null, locationPicked: false });
   },
   openDate() {
     this.onLoad();
@@ -64,7 +96,7 @@ screen({
   stopPropagation() {},
   async submit() {
     if (this.data.saving) return;
-    const { scene, date, time, remark, address } = this.data;
+    const { scene, date, time, remark, address, lat, lng } = this.data;
     if (!scene || !date || !time || !remark.trim())
       throw new Error('请填写活动类型、时间和一句话描述');
     const when = new Date(date + 'T' + time + ':00+08:00');
@@ -74,11 +106,18 @@ screen({
       await api('/api/match/needs', 'POST', {
         scene,
         time: when.toISOString(),
-        location: { address: address.trim() || '地点待商议', lat: null, lng: null },
+        location: {
+          address: address.trim() || '地点待商议',
+          lat: Number.isFinite(lat) ? lat : null,
+          lng: Number.isFinite(lng) ? lng : null,
+        },
         skillTags: [],
         remark: remark.trim(),
       });
-      this.setData({ scene: '', date: '', time: '', remark: '', address: '' });
+      this.setData({
+        scene: '', date: '', time: '', remark: '',
+        address: '', lat: null, lng: null, locationPicked: false,
+      });
       wx.showToast({ title: '需求已发布', icon: 'success' });
       wx.switchTab({ url: '/pages/plaza/index' });
     } finally {

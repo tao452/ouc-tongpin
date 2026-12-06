@@ -26,13 +26,22 @@ DeepSeek 配置及合成演示数据；密钥、个人数据库和本机截图�
 
 ## 2 环境拉起（10 分钟）
 
-```bash
-git clone https://github.com/tao452/ouc-tongpin.git
+```text
+git clone --branch develop https://github.com/tao452/ouc-tongpin.git
 cd ouc-tongpin
-cp .env.example .env          # 修改密码并填写 ANON_ID_SECRET；不要提交 .env
-docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait
-# MySQL + Redis + 后端 + 算法 + 管理端；详见 infra/README.md
+python scripts/deploy/run.py init
 ```
+
+编辑生成的私有 `.env`：填写 `MODERATION_AI_API_KEY`、确认模型与 API 地址，并配置微信 AppID/Secret。
+初始化会随机生成数据库、Redis、JWT 等密钥，已有文件不会覆盖。需要 Python 3.11+ 和 Docker Compose v2。
+
+```text
+python scripts/deploy/run.py start
+```
+
+启动会自动调用真实模型验证 AI 审核；检查失败时命令返回非零，保留服务和数据供排查。
+**每位部署者如何配置 AI、团队共用后端、检查 PASS 与故障处理，见 [AI 审核部署指南](infra/AI审核部署指南.md)。**
+标准入口使用 `.env` / 8080；搭子隔离本地入口使用 `.env.local-buddy` / 18080，两者不要混用。
 
 按角色装依赖：
 

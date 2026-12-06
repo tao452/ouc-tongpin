@@ -1,5 +1,6 @@
 package com.ouctongpin.apiserver.common;
 
+import com.ouctongpin.apiserver.moderation.ModerationClient;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +17,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Result<?>> handleResponseStatusException(ResponseStatusException e) {
         int status = e.getStatusCode().value();
-        String message = switch (status) {
+        String message = e instanceof ModerationClient.Failure ? e.getReason() : switch (status) {
             case 422 -> "内容未通过安全检查";
             case 503 -> "服务暂不可用，请稍后重试";
             default -> e.getReason() != null && !e.getReason().isBlank() ? e.getReason() : "请求未通过检查";

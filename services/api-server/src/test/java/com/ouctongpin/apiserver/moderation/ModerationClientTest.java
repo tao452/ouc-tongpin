@@ -4,6 +4,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
+import com.ouctongpin.apiserver.common.GlobalExceptionHandler;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -90,5 +92,30 @@ class ModerationClientTest {
                     () -> client.requireAllowed(input)).getStatusCode().value());
         }
         server.verify();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "422, AI_REVIEW_REQUIRED, 422, 内容未通过自动审核，请修改或补充说明后重试",
+        "503, AI_TIMEOUT, 503, AI 审核超时，内容未提交，请稍后重试",
+        "503, AI_RATE_LIMITED, 503, 审核请求较多，内容未提交，请稍后重试",
+        "503, UNKNOWN, 503, AI 审核暂不可用，内容未提交，请稍后重试"
+    })
+    void forwardsOnlyKnownSafeMessages(int upstream, String code, int expected, String message) {
+        server.expect(anything()).andRespond(withStatus(HttpStatus.valueOf(upstream))
+            .contentType(MediaType.APPLICATION_JSON)
+            .body("{\"detail\":{\"code\":\"" + code + "\",\"message\":\"private provider response\"}}"));
+        var error = assertThrows(ResponseStatusException.class, () -> client.requireAllowed("test"));
+        var response = new GlobalExceptionHandler().handleResponseStatusException(error);
+        assertEquals(expected, response.getStatusCode().value());
+        assertEquals(message, response.getBody().getMessage());
+        assertFalse(response.getBody().getMessage().contains("private"));
+        server.verify();
+    }
+
+    @Test void unrelatedServiceFailuresDoNotExposeTheirReason() {
+        var response = new GlobalExceptionHandler().handleResponseStatusException(
+            new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "private credentials"));
+        assertEquals("服务暂不可用，请稍后重试", response.getBody().getMessage());
     }
 }
