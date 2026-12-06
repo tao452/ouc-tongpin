@@ -473,17 +473,22 @@ async function loginLocal() {
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || "本地登录失败");
     token.value = result.token;
-
-    // 如果登录成功，尝试拉取数据
     await refresh();
   } catch (e) {
-    // 容错处理：如果登录接口挂了，假装登录成功，强行进去演示
+    // 1. 如果报错里包含 403（无权限），严格拦截并提示
+    if (e.message && e.message.includes("403")) {
+      authenticated.value = false;
+      error.value = "无权访问";
+      return; // 直接退出，不放行
+    }
+
+    // 2. 其他情况（比如后端没起），才降级强行放行演示
     console.warn("登录接口未就绪，使用前端 Mock 演示：", e.message);
     token.value = "mock-token-for-demo";
     authenticated.value = true;
-    error.value = "⚠️ 登录接口暂未响应，已降级为本地演示模式。";
+    error.value = "⚠️ 运营数据接口暂未响应 (503)。请确认后端服务已启动，当前展示为默认状态。";
 
-    // 调用 refresh 把顶部卡片和表格置空（触发 503 兜底）
+    // 调用 refresh 把顶部卡片和表格置空
     await refresh();
   } finally {
     loading.value = false;
