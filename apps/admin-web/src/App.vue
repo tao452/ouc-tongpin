@@ -465,30 +465,43 @@ async function loginLocal() {
       body: JSON.stringify({ code: "local-buddy-admin" }),
     });
 
+    // 拦截非 JSON 格式的报错
     const contentType = response.headers.get("content-type");
     if (!contentType || !contentType.includes("application/json")) {
       throw new Error("后端服务未启动或返回异常");
     }
 
     const result = await response.json();
-    if (!response.ok) throw new Error(result.message || "本地登录失败");
-    token.value = result.token;
-    await refresh();
-  } catch (e) {
-    // 1. 如果报错里包含 403（无权限），严格拦截并提示
-    if (e.message && e.message.includes("403")) {
-      authenticated.value = false;
-      error.value = "无权访问";
-      return; // 直接退出，不放行
+
+    // 如果后端明确返回了 401(未登录) 或 403(无权限)
+    if (!response.ok) {
+      if (response.status === 403 || response.status === 401) {
+        authenticated.value = false;
+        error.value = "无权访问";
+        return; // 直接拦截，不让进
+      }
+      throw new Error(result.message || "本地登录失败");
     }
 
-    // 2. 其他情况（比如后端没起），才降级强行放行演示
+    // 登录成功，保存 Token 并拉取数据
+    token.value = result.token;
+    await refresh();
+
+  } catch (e) {
+    // 如果错误信息明确包含 403 或 无权/Unauthorized，就拦截
+    if (e.message && (e.message.includes("403") || e.message.includes("无权") || e.message.includes("Unauthorized"))) {
+      authenticated.value = false;
+      error.value = "无权访问";
+      return;
+    }
+
+    // 【真实降级逻辑】针对后端没起（503/Network Error）的情况
     console.warn("登录接口未就绪，使用前端 Mock 演示：", e.message);
     token.value = "mock-token-for-demo";
     authenticated.value = true;
     error.value = "⚠️ 运营数据接口暂未响应 (503)。请确认后端服务已启动，当前展示为默认状态。";
 
-    // 调用 refresh 把顶部卡片和表格置空
+    // 把卡片和表格清空
     await refresh();
   } finally {
     loading.value = false;
