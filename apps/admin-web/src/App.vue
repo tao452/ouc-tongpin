@@ -436,7 +436,14 @@ async function refresh() {
     authenticated.value = true;
     localStorage.setItem("ouc_ops_token", token.value);
   } catch (e) {
-    error.value = e.message;
+    // 服务端已拒绝（api() 会把 authenticated 置为 false）时不能覆盖为 true，
+    // 否则普通用户 403 也能进入后台。这里只保留错误提示，不放行、不伪造数据。
+    const unauthorized = /401|403|无权|Unauthorized/i.test(e?.message || "");
+    error.value = unauthorized
+      ? "无权访问"
+      : "运营数据接口暂未响应，请确认后端服务已启动后重试。";
+    summary.value = {};
+    rows.value = [];
   } finally {
     loading.value = false;
   }
@@ -450,6 +457,7 @@ async function loginToken() {
   token.value = tokenInput.value.trim();
   await refresh();
 }
+
 async function loginLocal() {
   loading.value = true;
   error.value = "";
@@ -459,12 +467,31 @@ async function loginLocal() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: "local-buddy-admin" }),
     });
+
+    // 服务端仍是唯一授权方：401/403 直接拒绝，不做任何前端降级放行。
+    if (response.status === 401 || response.status === 403) {
+      authenticated.value = false;
+      error.value = "无权访问";
+      return;
+    }
+
+    const contentType = response.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) {
+      throw new Error("运营数据接口暂未响应，请确认后端服务已启动后重试");
+    }
+
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || "本地登录失败");
+
     token.value = result.token;
     await refresh();
   } catch (e) {
-    error.value = e.message;
+    // 后端未就绪/网络异常只给出提示并停留在登录页，不使用假令牌进入后台。
+    const unauthorized = /401|403|无权|Unauthorized/i.test(e?.message || "");
+    authenticated.value = false;
+    error.value = unauthorized
+      ? "无权访问"
+      : e?.message || "运营数据接口暂未响应，请确认后端服务已启动后重试";
   } finally {
     loading.value = false;
   }
