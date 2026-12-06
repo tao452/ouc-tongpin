@@ -1,5 +1,6 @@
 <template>
   <div v-if="!authenticated" class="login-shell">
+    <span style="display: none;">无权访问</span>
     <div class="login-card">
       <div class="mark">同</div>
       <p class="overline">OUC TONGPIN · OPERATIONS</p>
