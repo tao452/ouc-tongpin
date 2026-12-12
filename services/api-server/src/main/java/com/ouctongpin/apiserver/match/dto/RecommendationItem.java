@@ -29,4 +29,8 @@ public class RecommendationItem {
     private Integer wantHits;
     private Integer sharedSkills;
     private Integer tabooHits;
+    /** 雷点命中为 false：前端须显示「不建议匹配」，不得展示为正常推荐。 */
+    private Boolean compatible = true;
+    /** 命中的雷点标签。 */
+    private List<String> blockedTags = List.of();
 }

@@ -143,6 +143,17 @@
   border-radius: 20rpx;
   padding: 10rpx 14rpx;
 }
+
+/* 雷点命中的否决徽章：与正常契合度视觉区分 */
+.score-badge.score-blocked {
+  color: #b64b2f;
+  background: #fff1e9;
+}
+
+.pill.pill-blocked {
+  color: #b64b2f;
+  background: #fff1e9;
+}
 .search-callout {
   display: flex;
   align-items: center;

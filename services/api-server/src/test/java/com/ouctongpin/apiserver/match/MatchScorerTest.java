@@ -2,13 +2,14 @@ package com.ouctongpin.apiserver.match;
 
 import com.ouctongpin.apiserver.match.dto.ScoreBreakdown;
 import com.ouctongpin.apiserver.match.service.MatchScorer;
+import com.ouctongpin.apiserver.match.service.TagSemantics;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** 纯算法单测：验证稳定标签加减分与距离口径，情绪 / 状态不参与。 */
+/** 纯算法单测：比例制契合度、标签语义匹配、雷点硬否决与距离口径，情绪/状态不参与。 */
 class MatchScorerTest {
 
     private static ScoreBreakdown score(List<String> mi, List<String> ms, List<String> mt, List<String> mw,
@@ -17,34 +18,69 @@ class MatchScorerTest {
         return MatchScorer.score(mi, ms, mt, mw, oi, os, ot, ow, km);
     }
 
-    @Test void emptyProfilesGiveConservativeBaseScore() {
+    @Test void emptyProfilesGiveZeroScore() {
         ScoreBreakdown b = score(List.of(), List.of(), List.of(), List.of(),
                 List.of(), List.of(), List.of(), List.of(), null);
-        assertEquals(40, b.getScore());
+        assertEquals(0, b.getScore());
+        assertTrue(b.isCompatible());
         assertEquals(0, b.getDistanceBonus());
     }
 
-    @Test void sharedInterestsAddPoints() {
-        ScoreBreakdown b = score(List.of("篮球", "电影"), List.of(), List.of(), List.of(),
-                List.of("篮球", "电影"), List.of(), List.of(), List.of(), null);
-        assertEquals(40 + 2 * 12, b.getScore());
-        assertEquals(2, b.getSharedInterests());
+    @Test void singleFullySharedDimensionGivesFullMarks() {
+        ScoreBreakdown b = score(List.of("篮球"), List.of(), List.of(), List.of(),
+                List.of("篮球"), List.of(), List.of(), List.of(), null);
+        assertEquals(100, b.getScore());
+        assertEquals(1, b.getSharedInterests());
     }
 
-    @Test void wantMatchesAddPoints() {
-        // 我想找「篮球」，对方兴趣含篮球 -> +10；对方想找「电影」，我兴趣含电影 -> +10
+    @Test void partialOverlapIsScoredByRatioNotCount() {
+        // 我 1 个兴趣「篮球」，对方 4 个：篮球精确 1，跑步/游泳同属运动各 0.25，电影 0。
+        // 加权 Dice = (1 + 1 + 0.25 + 0.25)/(1+4) = 0.5 -> 50（层级关联被计入）。
+        ScoreBreakdown b = score(List.of("篮球"), List.of(), List.of(), List.of(),
+                List.of("篮球", "电影", "跑步", "游泳"), List.of(), List.of(), List.of(), null);
+        assertEquals(50, b.getScore());
+    }
+
+    @Test void extraSharedTagsDoNotBreakTheHundredCeiling() {
+        List<String> tags = List.of("a", "b", "c", "d", "e", "f", "g", "h");
+        ScoreBreakdown b = score(tags, tags, List.of(), tags,
+                tags, tags, List.of(), tags, 1.0);
+        assertEquals(100, b.getScore());
+        assertTrue(b.isCompatible());
+    }
+
+    @Test void wantMatchesOnlyAgainstRealTraits() {
         ScoreBreakdown b = score(List.of("电影"), List.of(), List.of(), List.of("篮球"),
                 List.of("篮球"), List.of(), List.of(), List.of("电影"), null);
-        assertEquals(40 + 20, b.getScore());
+        assertEquals(46, b.getScore());
         assertEquals(2, b.getWantHits());
     }
 
-    @Test void tabooConflictSubtractsPoints() {
-        // 我的雷点「烟味」命中对方标签；对方雷点「熬夜」命中我标签 -> -30
-        ScoreBreakdown b = score(List.of("熬夜"), List.of(), List.of("烟味"), List.of(),
-                List.of("烟味"), List.of(), List.of("熬夜"), List.of(), null);
-        assertEquals(10, b.getScore()); // 40 - 2*15 = 10
-        assertEquals(2, b.getTabooHits());
+    @Test void mutualWantsAreNotCountedAsCompatibility() {
+        ScoreBreakdown b = score(List.of(), List.of(), List.of(), List.of("篮球"),
+                List.of(), List.of(), List.of(), List.of("篮球"), null);
+        assertEquals(0, b.getScore());
+        assertEquals(0, b.getWantHits());
+    }
+
+    @Test void tabooHitIsHardVetoNotPointDeduction() {
+        ScoreBreakdown b = score(List.of("篮球", "电影"), List.of(), List.of("烟味"), List.of(),
+                List.of("篮球", "电影", "烟味"), List.of(), List.of(), List.of(), null);
+        assertEquals(0, b.getScore());
+        assertFalse(b.isCompatible());
+        assertEquals(1, b.getTabooHits());
+        assertTrue(b.getBlockedTags().contains("烟味"));
+    }
+
+    @Test void tabooOnlyChecksRealTraitsNotWants() {
+        ScoreBreakdown b = score(List.of(), List.of(), List.of("烟味"), List.of("烟味"),
+                List.of(), List.of(), List.of(), List.of(), null);
+        assertTrue(b.isCompatible());
+        assertEquals(0, b.getTabooHits());
+        ScoreBreakdown c = score(List.of(), List.of(), List.of("烟味"), List.of(),
+                List.of(), List.of(), List.of(), List.of("烟味"), null);
+        assertTrue(c.isCompatible());
+        assertEquals(0, c.getTabooHits());
     }
 
     @Test void distanceBonusDecaysAndFloorIsZero() {
@@ -55,14 +91,68 @@ class MatchScorerTest {
         assertEquals(0, MatchScorer.distanceBonus(null));
     }
 
-    @Test void scoreIsClampedToZeroAndHundred() {
-        ScoreBreakdown low = score(List.of(), List.of(), List.of("A", "B", "C", "D", "E"), List.of(),
-                List.of("A", "B", "C", "D", "E"), List.of(), List.of(), List.of(), null);
-        assertEquals(0, low.getScore());
-
+    @Test void scoreStaysWithinZeroAndHundred() {
         ScoreBreakdown high = score(List.of("a","b","c","d","e"), List.of("a","b","c","d","e"),
                 List.of(), List.of("a","b","c","d","e"),
                 List.of("a","b","c","d","e"), List.of("a","b","c","d","e"), List.of(), List.of(), 1.0);
         assertEquals(100, high.getScore());
+        assertTrue(high.isCompatible());
+
+        ScoreBreakdown veto = score(List.of(), List.of(), List.of("A"), List.of(),
+                List.of("A"), List.of(), List.of(), List.of(), 1.0);
+        assertEquals(0, veto.getScore());
+        assertFalse(veto.isCompatible());
+    }
+
+    // ---------- 标签语义匹配：同义归一 ----------
+
+    @Test void synonymsNormalizeToSameTag() {
+        assertEquals("篮球", TagSemantics.canonical("打篮球"));
+        assertEquals("篮球", TagSemantics.canonical(" 蓝球 "));
+        assertEquals("追剧", TagSemantics.canonical("看剧"));
+        // 「打篮球」与「篮球」算同一个兴趣 → 100 分，不是 0。
+        ScoreBreakdown b = score(List.of("打篮球"), List.of(), List.of(), List.of(),
+                List.of("篮球"), List.of(), List.of(), List.of(), null);
+        assertEquals(100, b.getScore());
+        assertEquals(1, b.getSharedInterests());
+    }
+
+    // ---------- 标签语义匹配：概念树部分相似 ----------
+
+    @Test void conceptHierarchyGivesPartialCredit() {
+        assertEquals(1.0, TagSemantics.similarity("篮球", "篮球"));
+        assertEquals(0.5, TagSemantics.similarity("篮球", "球类"));
+        assertEquals(0.5, TagSemantics.similarity("篮球", "足球"));
+        assertEquals(0.25, TagSemantics.similarity("篮球", "跑步"));
+        assertEquals(0, TagSemantics.similarity("篮球", "电影"));
+        assertEquals(0, TagSemantics.similarity("篮球", "冷门词"));
+        // 篮球 vs 球类：兴趣相似度 0.5，只有兴趣维度参与 → 50 分。
+        ScoreBreakdown b = score(List.of("篮球"), List.of(), List.of(), List.of(),
+                List.of("球类"), List.of(), List.of(), List.of(), null);
+        assertEquals(50, b.getScore());
+        assertEquals(1, b.getSharedInterests());
+    }
+
+    @Test void hierarchyNeverTurnsIntoFullMatch() {
+        // 兄弟词不算完全相同：篮球 vs 足球 只有 50，不能拿到满分。
+        ScoreBreakdown b = score(List.of("篮球"), List.of(), List.of(), List.of(),
+                List.of("足球"), List.of(), List.of(), List.of(), null);
+        assertEquals(50, b.getScore());
+    }
+
+    // ---------- 雷点只用精确归一，禁止层级误杀 ----------
+
+    @Test void tabooUsesExactCanonicalNotHierarchy() {
+        // 雷点「篮球」vs 对方「球类」：层级相关但不是同一个词，不得一票否决。
+        ScoreBreakdown b = score(List.of("电影"), List.of(), List.of("篮球"), List.of(),
+                List.of("球类"), List.of(), List.of(), List.of(), null);
+        assertTrue(b.isCompatible());
+        assertEquals(0, b.getTabooHits());
+        // 雷点「篮球」vs 对方「打篮球」：归一后同一个词，必须否决。
+        ScoreBreakdown c = score(List.of("电影"), List.of(), List.of("篮球"), List.of(),
+                List.of("打篮球"), List.of(), List.of(), List.of(), null);
+        assertFalse(c.isCompatible());
+        assertEquals(1, c.getTabooHits());
+        assertTrue(c.getBlockedTags().contains("篮球"));
     }
 }

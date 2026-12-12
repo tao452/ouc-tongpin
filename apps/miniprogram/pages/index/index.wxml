@@ -209,12 +209,12 @@
             </text>
           </view>
 
-          <!-- 雷点冲突 -->
+          <!-- 雷点冲突：硬否决，明确提示不建议 -->
           <view
             wx:if="{{item.tabooHits > 0}}"
             class="reason-warning"
           >
-            注意：存在 {{item.tabooHits}} 项雷点冲突
+            命中 {{item.tabooHits}} 项雷点（{{item.blockedTags ? item.blockedTags.join('、') : ''}}），不建议匹配
           </view>
 
           <view
@@ -234,8 +234,11 @@
         </view>
       </view>
 
-      <!-- 契合度 -->
-      <view class="score-badge">
+      <!-- 契合度：雷点命中时不允许展示为正常百分比 -->
+      <view wx:if="{{item.compatible === false}}" class="score-badge score-blocked">
+        雷点冲突 · 不建议
+      </view>
+      <view wx:else class="score-badge">
         契合度 {{item.score}}%
       </view>
 
@@ -271,7 +274,10 @@
             <view class="strong">
               {{item.nickname}}
             </view>
-            <text class="pill">
+            <text wx:if="{{item.compatible === false}}" class="pill pill-blocked">
+              不建议
+            </text>
+            <text wx:else class="pill">
               契合 {{item.score}}%
             </text>
           </view>
