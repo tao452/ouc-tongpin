@@ -295,7 +295,9 @@ def run(args):
         report["cases"].append({"name": "Run completeness", "status": "FAIL",
                                 "error_type": type(exc).__name__,
                                 "function": frame.name, "line": frame.lineno,
-                                "check": str(exc) if isinstance(exc, CheckFailure) else None})
+                                "check": str(exc) if isinstance(exc, CheckFailure) or (
+                                    frame.name == "ok" and Path(frame.filename).name
+                                    == "run_companion_regression.py") else None})
     finally:
         try:
             if users:

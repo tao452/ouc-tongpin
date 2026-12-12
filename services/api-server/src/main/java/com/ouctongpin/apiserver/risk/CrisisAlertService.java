@@ -55,6 +55,19 @@ public class CrisisAlertService {
     }
     @PreDestroy public void close() { if (writerPool != null) writerPool.close(); }
     private LocalDateTime now() { return LocalDateTime.ofInstant(clock.instant(), ZoneOffset.ofHours(8)); }
+    static LocalDateTime databaseTime(Object value) {
+        // MySQL DATETIME is LocalDateTime; H2 and older drivers may return Timestamp.
+        if (value instanceof LocalDateTime local) return local;
+        if (value instanceof java.sql.Timestamp timestamp) return timestamp.toLocalDateTime();
+        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "预警时间暂不可读");
+    }
+    private static List<Map<String,Object>> dated(List<Map<String,Object>> rows) {
+        for (var row : rows) for (var field : row.entrySet()) {
+            if (field.getValue() instanceof LocalDateTime || field.getValue() instanceof java.sql.Timestamp)
+                field.setValue(databaseTime(field.getValue()).atOffset(ZoneOffset.ofHours(8)).toString());
+        }
+        return rows;
+    }
     static void require(boolean ok, HttpStatus status, String message) {
         if (!ok) throw new ResponseStatusException(status, message);
     }
@@ -105,14 +118,14 @@ public class CrisisAlertService {
         List<Object> args = new ArrayList<>();
         if (status != null) { sql += " AND status=?"; args.add(status); }
         if (level != null) { sql += " AND level=?"; args.add(level); }
-        return db.queryForList(sql + " ORDER BY level DESC,id DESC LIMIT 200", args.toArray());
+        return dated(db.queryForList(sql + " ORDER BY level DESC,id DESC LIMIT 200", args.toArray()));
     }
     @Transactional
     public Map<String,Object> detail(long id, long admin) {
         var rows = db.queryForList("SELECT * FROM crisis_alert WHERE id=?", id);
         require(!rows.isEmpty(), HttpStatus.NOT_FOUND, "预警工单不存在");
         var row = rows.get(0);
-        var expiry = ((java.sql.Timestamp)row.get("body_expires_at")).toLocalDateTime();
+        var expiry = databaseTime(row.get("body_expires_at"));
         boolean expired = !expiry.isAfter(now()) || row.get("body_cipher") == null;
         String text = null;
         if (!expired) {
@@ -122,7 +135,7 @@ public class CrisisAlertService {
         db.update("INSERT INTO crisis_alert_audit(alert_id,admin_id,action,note,created_at) VALUES(?,?,'VIEW','',?)", id, admin, now());
         Map<String,Object> result = new LinkedHashMap<>();
         result.put("id", id); result.put("text", text); result.put("bodyExpired", expired);
-        result.put("audit", db.queryForList("SELECT admin_id AS adminId,action,note,created_at AS createdAt FROM crisis_alert_audit WHERE alert_id=? ORDER BY id DESC LIMIT 100", id));
+        result.put("audit", dated(db.queryForList("SELECT admin_id AS adminId,action,note,created_at AS createdAt FROM crisis_alert_audit WHERE alert_id=? ORDER BY id DESC LIMIT 100", id)));
         return result;
     }
     @Transactional

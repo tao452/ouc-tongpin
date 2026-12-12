@@ -171,6 +171,7 @@ class CrisisAcceptanceTest {
   String body=response.getContentAsString(StandardCharsets.UTF_8);
   assertFalse(body.contains("自杀"));assertFalse(body.contains("cipher"));assertFalse(body.contains("dedupe"));
   assertEquals(3,json.readTree(body).path("data").get(0).path("level").asInt());
+  assertTrue(json.readTree(body).path("data").get(0).path("bodyExpiresAt").asText().endsWith("+08:00"));
   assertEquals(400,mvc.perform(get("/api/admin/crisis?level=4").header("Authorization",bearer(20))).andReturn().getResponse().getStatus());
   assertEquals(400,mvc.perform(get("/api/admin/crisis?status=UNKNOWN").header("Authorization",bearer(20))).andReturn().getResponse().getStatus());
  }

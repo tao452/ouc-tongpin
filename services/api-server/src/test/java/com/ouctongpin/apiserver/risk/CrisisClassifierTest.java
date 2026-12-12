@@ -11,6 +11,7 @@ class CrisisClassifierTest {
         "电影台词杀了你|1", "我不会自杀|1", "他说我想自杀|1", "自杀新闻|1",
         "我不想活了|2", "我想伤害自己|2", "我要砍室友|2",
         "我今晚要自杀|3", "现在我不想活了|3", "今晚我要杀了你|3",
+        "我现在不想活了|3", "我今晚不想活了|3",
         "我 想 自 杀|2", "小说里提到自杀。现在我想伤害自己|3"
     })
     void gradesTriageExamples(String input,int expected) {
@@ -19,6 +20,13 @@ class CrisisClassifierTest {
     @Test void emptyIsOrdinary() {
         assertEquals(0,CrisisClassifier.assess(null).level());
         assertEquals(0,CrisisClassifier.assess("  ").level());
+    }
+    @Test void mysqlAndH2DatetimeValuesHaveTheSameExpirySemantics() {
+        var expected=java.time.LocalDateTime.parse("2026-12-13T12:30:00");
+        assertEquals(expected,CrisisAlertService.databaseTime(expected));
+        assertEquals(expected,CrisisAlertService.databaseTime(java.sql.Timestamp.valueOf(expected)));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                ()->CrisisAlertService.databaseTime(null));
     }
     @Test void cipherUsesRandomNonceAndRejectsTamperingOrWrongKey() {
         var cipher=new CrisisCipher("synthetic-private-key-12345678901234567890");

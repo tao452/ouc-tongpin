@@ -31,7 +31,7 @@ public final class CrisisClassifier {
         boolean help = HELP.matcher(text).find();
         boolean threat = THREAT.matcher(text).find();
         // Help expressions contain 不想 themselves; do not let that negate a direct plea.
-        String contextText = help ? text.replace("我不想活", "") : text;
+        String contextText = help ? HELP.matcher(text).replaceAll("") : text;
         if (CONTEXT.matcher(contextText).find() && (help || threat || RISK_WORD.matcher(text).find()))
             return new Assessment(1, List.of("CONTEXT_REVIEW"));
         if (help || threat) {
