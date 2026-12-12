@@ -73,12 +73,15 @@ public class MatchService {
             item.setWantTags(other.getWants());
             ScenePreference.Result preference = ScenePreference.apply(b.getScore(), req.getScene(),
                     other.getInterests(), other.getSkills(), other.getWants());
-            item.setScore(preference.score());
+            // 雷点硬否决：场景加分不能把命中雷点的人「救活」，分数与场景命中一律清零。
+            boolean compatible = b.isCompatible();
+            item.setScore(compatible ? preference.score() : 0);
             item.setProfileScore(b.getScore());
-            item.setSelectedScene(preference.scene());
-            item.setSceneMatched(!preference.matchedTags().isEmpty());
-            item.setSceneMatchTags(preference.matchedTags());
-            item.setReason(preference.scene().isEmpty() ? "根据双方画像匹配"
+            item.setSelectedScene(compatible ? preference.scene() : "");
+            item.setSceneMatched(compatible && !preference.matchedTags().isEmpty());
+            item.setSceneMatchTags(compatible ? preference.matchedTags() : List.of());
+            item.setReason(!compatible ? "雷点冲突：" + String.join("、", b.getBlockedTags()) + "，不建议匹配"
+                    : preference.scene().isEmpty() ? "根据双方画像匹配"
                     : preference.matchedTags().isEmpty() ? "画像中暂未填写" + preference.scene() + "相关偏好"
                     : "同样喜欢：" + String.join("、", preference.matchedTags()));
             item.setDistanceKm(b.getDistanceKm());
@@ -86,10 +89,14 @@ public class MatchService {
             item.setWantHits(b.getWantHits());
             item.setSharedSkills(b.getSharedSkills());
             item.setTabooHits(b.getTabooHits());
+            item.setCompatible(compatible);
+            item.setBlockedTags(b.getBlockedTags());
             result.add(item);
         }
 
-        result.sort(Comparator.comparingInt(RecommendationItem::getScore).reversed()
+        // 可推荐的排前，雷点命中的沉底；各自再按契合度、userId 稳定排序。
+        result.sort(Comparator.comparing(RecommendationItem::getCompatible).reversed()
+                .thenComparing(Comparator.comparingInt(RecommendationItem::getScore).reversed())
                 .thenComparing(RecommendationItem::getUserId));
         int size = req.getSize() == null ? 10 : req.getSize();
         return result.size() <= size ? result : new ArrayList<>(result.subList(0, size));

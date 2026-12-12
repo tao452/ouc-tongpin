@@ -164,7 +164,9 @@ class MatchRecommendationHttpTest {
         assertEquals("打球同学", sports.get(0).get("nickname").asText());
         assertEquals("电影同学", movies.get(0).get("nickname").asText());
         assertTrue(sports.get(0).get("score").asInt() > movies.get(1).get("score").asInt());
-        assertEquals(40, sports.get(0).get("profileScore").asInt());
+        // Beta 比例制：双方兴趣标签（阅读 vs 篮球）无语义重合，兴趣相似度为 0，
+        // profileScore 因此为 0；排序由下面的场景加分决定，不再有旧算法的绝对基础分。
+        assertEquals(0, sports.get(0).get("profileScore").asInt());
         assertEquals("篮球", sports.get(0).get("sceneMatchTags").get(0).asText());
         assertTrue(movies.get(0).get("sceneMatched").asBoolean());
         JsonNode repeated = json.readTree(recommend(me, "{\"scene\":\"娱乐\"}")
