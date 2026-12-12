@@ -1,0 +1,38 @@
+{
+  "provider": "synthetic CI transport fixture",
+  "model_accuracy_evaluated": false,
+  "results": [
+    {
+      "case": "allow",
+      "http": 200
+    },
+    {
+      "case": "block",
+      "http": 200
+    },
+    {
+      "case": "allow",
+      "http": 200
+    },
+    {
+      "case": "CI_PROVIDER_REVIEW",
+      "http": 422
+    },
+    {
+      "case": "CI_PROVIDER_INVALID_JSON",
+      "http": 503
+    },
+    {
+      "case": "CI_PROVIDER_TRUNCATED",
+      "http": 503
+    },
+    {
+      "case": "CI_PROVIDER_UNAVAILABLE",
+      "http": 503
+    },
+    {
+      "case": "java_write_not_persisted_on_ai_failure",
+      "http": 503
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "artifact_id": 16629076332,
+  "artifact_sha256": "sha256:69b152700910a606b9dee6afbff078edd3857b1e43b70e3385632cb1497bfd35",
+  "ci_url": "https://github.com/tao452/ouc-tongpin/actions/runs/49002746850",
+  "head_commit": "3151a9b41e2a0f0a81038b1e8cab237272fceab0",
+  "tested_merge_commit": "0d6cce0d47bb220a2300ca7086473c2d09c4cdfe",
+  "independent_human_review": false,
+  "files": [
+    {
+      "path": "ai-moderation-http.json",
+      "bytes": 638,
+      "sha256": "bf35a9fc71eff8549e40c6d20bcf73ced93b5f77e61bd179eef92f50ad7a9914"
+    },
+    {
+      "path": "companion-regression.json",
+      "bytes": 9094,
+      "sha256": "2c67870cbeb3084ba363a5209330d8617b511afb1a21dfe8d0d1eb6883f1fc5f"
+    },
+    {
+      "path": "rollout/state.json",
+      "bytes": 4422,
+      "sha256": "5aa2682037fa4da48174ec4ea0990a979ac7b4e3b796992d4841430b6f84b5bb"
+    },
+    {
+      "path": "s3-browser/01-queue.png",
+      "bytes": 187141,
+      "sha256": "b1b9d8fe602eb20a4145ad14d1acb53eafbea34ad901aade49e1eb4a41c59162"
+    },
+    {
+      "path": "s3-browser/02-review.png",
+      "bytes": 202699,
+      "sha256": "67a861c7d8320476c94321a6eaeb766f4d492674c8afaeabaf7a90b807185412"
+    },
+    {
+      "path": "s3-browser/03-resolved.png",
+      "bytes": 176564,
+      "sha256": "04caa25e652e1839e3df6c7f5a8de64fdf242607f9e23682ca7d62d771341753"
+    },
+    {
+      "path": "s3-load-100.json",
+      "bytes": 25833,
+      "sha256": "f03282003a7f2a07bd1bf1912ab0bb002ef38c6138b30151378edaa0427fa326"
+    },
+    {
+      "path": "s3-load-20.json",
+      "bytes": 24786,
+      "sha256": "06367f475b1084e3f091e372aa02fd0450178119bf28d3ae87c518839574d21b"
+    },
+    {
+      "path": "s3-load-5.json",
+      "bytes": 24531,
+      "sha256": "13c1bbfb802e1365737ca866fc746eb759acb3872e24b248f9f6994b7d2d8c02"
+    },
+    {
+      "path": "s3-load-50.json",
+      "bytes": 25186,
+      "sha256": "6328effbb62f14197921481be981401a2d70569fd30d05ab3e250a6e16ff9eda"
+    },
+    {
+      "path": "s3-stack.json",
+      "bytes": 12943,
+      "sha256": "1a4127d8240138dc03d50e53d4244d5e4c51dfa6602e450c8415e7979ae6b3c7"
+    }
+  ]
+}
