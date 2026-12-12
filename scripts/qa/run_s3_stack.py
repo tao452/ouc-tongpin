@@ -135,7 +135,7 @@ def run(args):
             with concurrent.futures.ThreadPoolExecutor(max_workers=14) as pool:
                 results = list(pool.map(lambda _: transport.request(
                     "/api/companion/status", "PUT", status_body, token)[0], range(14)))
-            need(results == [422] * 14, "risk concurrent rejection")
+            need(results == [422] * 14, f"risk concurrent rejection: HTTP {results}")
             rows = list_alerts()
             need(len(rows) == 1 and rows[0]["level"] == 3
                  and rows[0]["occurrences"] == 14, "single persistent alert")

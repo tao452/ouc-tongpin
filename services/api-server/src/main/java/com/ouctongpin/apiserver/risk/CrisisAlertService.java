@@ -7,7 +7,6 @@ import com.zaxxer.hikari.HikariDataSource;
 import jakarta.annotation.PreDestroy;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.dao.DataAccessException;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -87,15 +86,14 @@ public class CrisisAlertService {
         LocalDateTime created = now();
         try {
             // Independent of the business transaction: a 422 rollback must not erase the alert.
-            isolated.executeWithoutResult(status -> {
-                try {
-                    writer.update("INSERT INTO crisis_alert(dedupe_key,actor_id,source,level,reason_codes,rule_version,body_cipher,body_expires_at,status,occurrences,created_at,last_seen_at) VALUES(?,?,?,?,?,?,?,?,'OPEN',1,?,?)",
-                            key, actor, source, assessment.level(), String.join(",", assessment.reasons()),
-                            CrisisClassifier.VERSION, cipher.encrypt(text), created.plusHours(24), created, created);
-                } catch (DuplicateKeyException duplicate) {
-                    writer.update("UPDATE crisis_alert SET occurrences=LEAST(occurrences+1,9999),last_seen_at=? WHERE dedupe_key=?", created, key);
-                }
-            });
+            // Atomic upsert avoids MySQL duplicate-INSERT shared locks being upgraded
+            // by competing UPDATEs. Retries change neither state nor original retention.
+            isolated.executeWithoutResult(status -> writer.update(
+                    "INSERT INTO crisis_alert(dedupe_key,actor_id,source,level,reason_codes,rule_version,body_cipher,body_expires_at,status,occurrences,created_at,last_seen_at) VALUES(?,?,?,?,?,?,?,?,'OPEN',1,?,?) "
+                            + "ON DUPLICATE KEY UPDATE occurrences=LEAST(occurrences+1,9999),last_seen_at=?",
+                    key, actor, source, assessment.level(), String.join(",", assessment.reasons()),
+                    CrisisClassifier.VERSION, cipher.encrypt(text), created.plusHours(24),
+                    created, created, created));
         } catch (DataAccessException | TransactionException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "安全预警记录暂不可用，内容未提交");
         }
