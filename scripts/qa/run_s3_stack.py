@@ -26,9 +26,13 @@ from s3_support import PRIVATE, private_json, request  # noqa: E402
 BASELINE = "f843ec4"
 
 
+class CheckFailure(AssertionError):
+    """Only fixed local labels and HTTP path/status metadata, never response bodies."""
+
+
 def need(condition, label):
     if not condition:
-        raise AssertionError(label)
+        raise CheckFailure(label)
 
 
 def baseline_image(release):
@@ -155,7 +159,7 @@ def run(args):
             send(f"/api/match/applications/{application['id']}/accept", {}, who=peer_token)
             conversation = transport.ok("/api/companion/conversations", token=token)[0]["id"]
             prefix = f"/api/companion/conversations/{conversation}"
-            send(prefix + "/messages", {"clientId": "s3-risk", "text": risky}, status=422)
+            send(prefix + "/messages", {"clientId": "s3-risk-message", "text": risky}, status=422)
             send(prefix + "/attendance", {})
             send(prefix + "/attendance", {}, who=peer_token)
             send(prefix + "/reviews", {"rating": 5, "text": risky}, status=422)
@@ -290,7 +294,8 @@ def run(args):
         frame = frames[-2] if len(frames) > 1 and frames[-1].name == "need" else frames[-1]
         report["cases"].append({"name": "Run completeness", "status": "FAIL",
                                 "error_type": type(exc).__name__,
-                                "function": frame.name, "line": frame.lineno})
+                                "function": frame.name, "line": frame.lineno,
+                                "check": str(exc) if isinstance(exc, CheckFailure) else None})
     finally:
         try:
             if users:
