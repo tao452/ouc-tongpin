@@ -25,7 +25,7 @@
     <p v-if="busy" class="crisis-notice" role="status">正在读取预警工单…</p>
     <div class="table-scroll">
       <table>
-        <thead><tr><th>编号 / 等级</th><th>来源 / 同学</th><th>状态 / 次数</th><th>最近触发</th><th>操作</th></tr></thead>
+        <thead><tr><th>编号 / 等级</th><th>来源 / 同学</th><th>状态 / 次数</th><th>最近触发（北京时间）</th><th>操作</th></tr></thead>
         <tbody>
           <tr v-for="row in rows" :key="row.id">
             <td><strong>#{{ row.id }}</strong> <span :class="['crisis-level', 'level-' + row.level]">C{{ row.level }}</span></td>
@@ -82,7 +82,9 @@ const note = ref(""), action = ref("CLAIM");
 const states = { OPEN: "待领取", IN_REVIEW: "复核中", RESOLVED: "已结案", DISMISSED: "已排除" };
 const sources = { PROFILE: "个人简介", NEED: "搭子需求", APPLICATION: "申请附言", STATUS: "临时状态", MESSAGE: "聊天消息", REVIEW: "履约评价", REPORT: "举报说明" };
 const actions = { VIEW: "查看原文", CLAIM: "领取", RESOLVE: "结案", DISMISS: "排除" };
-const time = (value) => value ? String(value).replace("T", " ") : "—";
+const time = (value) => value ? new Date(value).toLocaleString("zh-CN", {
+  timeZone: "Asia/Shanghai", hour12: false,
+}) : "—";
 async function api(path = "", data) {
   const response = await fetch("/api/admin/crisis" + path, {
     method: data ? "POST" : "GET",

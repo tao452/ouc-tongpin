@@ -262,7 +262,9 @@ def run(args):
         else:
             raise AssertionError("unhealthy candidate accepted")
         need(release.read()["percent"] == 50, "failed preflight must preserve recorded traffic")
-        state = release.rollback(release.read())
+        release.command(sys.executable, str(ROOT / "scripts/deploy/rollout.py"),
+                        "rollback", "--token-file", str(token_file))
+        state = release.read()
         time.sleep(1)
         for cohort_token in cohort_file.read_text().splitlines()[:40]:
             _, slot = request(args.base_url, "/api/companion/me", cohort_token)
