@@ -190,3 +190,68 @@
   margin-top: 10rpx;
   line-height: 1.5;
 }
+
+/* 推荐理由展开入口 */
+.reason-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 14rpx;
+  background: #f0f5f2;
+  color: #477d68;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+/* 推荐理由详情区域 */
+.reason-detail {
+  margin-top: 12rpx;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  background: #f7f9f7;
+  border: 1rpx solid #e5ece7;
+}
+
+/* 详情标题 */
+.reason-title {
+  margin-bottom: 16rpx;
+  color: #365c4b;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+/* 匹配维度 */
+.reason-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #e9eeea;
+  color: #626d66;
+  font-size: 23rpx;
+}
+
+/* 匹配标签 */
+.reason-tag {
+  display: inline-block;
+  margin: 4rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 20rpx;
+  background: #e4f0e8;
+  color: #477d68;
+  font-size: 22rpx;
+}
+
+/* 雷点冲突提示 */
+.reason-warning {
+  margin-top: 14rpx;
+  padding: 14rpx;
+  border-radius: 10rpx;
+  background: #fff1e9;
+  color: #bd633f;
+  font-size: 23rpx;
+}

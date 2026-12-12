@@ -1,22 +1,378 @@
+
 <view class="page home">
-  <view class="brand-row"><view><text class="eyebrow">SAME CAMPUS · SAME FREQUENCY</text><view class="brand-title">今天，遇见同频的人</view></view><text class="brand-symbol">✦</text></view>
+
+  <!-- 页面标题 -->
+  <view class="brand-row">
+    <view>
+      <text class="eyebrow">SAME CAMPUS · SAME FREQUENCY</text>
+      <view class="brand-title">今天，遇见同频的人</view>
+    </view>
+    <text class="brand-symbol">✦</text>
+  </view>
+
+  <!-- 一键匹配区域 -->
   <view class="match-hero">
-    <view class="hero-top"><view><text class="hero-kicker">OUC 同频</text><view class="hero-title">一键匹配</view><view class="hero-sub">从一个共同爱好，<view>开始一段校园同行。</view></view></view><view class="hero-art"><view class="orbit"></view><view class="orbit orbit-two"></view><text class="hero-person">👩🏻‍🎓</text><text class="hero-person second">👨🏻‍🎓</text><text class="hero-spark">✧</text></view></view>
-    <view class="scene-row"><view wx:for="{{scenes}}" wx:key="*this" class="scene {{selected === item ? 'scene-active' : ''}}" data-scene="{{item}}" bindtap="onSceneTap"><text class="scene-icon">{{icons[index]}}</text><text>{{item}}</text></view></view>
-    <button class="primary" loading="{{matching}}" disabled="{{matching}}" bindtap="onMatchTap">{{matching ? '正在匹配…' : (matched ? '重新匹配' : '开始匹配')}} <text class="button-arrow">→</text></button>
+    <view class="hero-top">
+      <view>
+        <text class="hero-kicker">OUC 同频</text>
+        <view class="hero-title">一键匹配</view>
+        <view class="hero-sub">
+          从一个共同爱好，
+          <view>开始一段校园同行。</view>
+        </view>
+      </view>
+
+      <view class="hero-art">
+        <view class="orbit"></view>
+        <view class="orbit orbit-two"></view>
+        <text class="hero-person">👩🏻‍🎓</text>
+        <text class="hero-person second">👨🏻‍🎓</text>
+        <text class="hero-spark">✧</text>
+      </view>
+    </view>
+
+    <!-- 活动类型选择 -->
+    <view class="scene-row">
+      <view
+        wx:for="{{scenes}}"
+        wx:key="*this"
+        class="scene {{selected === item ? 'scene-active' : ''}}"
+        data-scene="{{item}}"
+        bindtap="onSceneTap"
+      >
+        <text class="scene-icon">{{icons[index]}}</text>
+        <text>{{item}}</text>
+      </view>
+    </view>
+
+    <!-- 开始匹配 -->
+    <button
+      class="primary"
+      loading="{{matching}}"
+      disabled="{{matching}}"
+      bindtap="onMatchTap"
+    >
+      {{matching ? '正在匹配…' : (matched ? '重新匹配' : '开始匹配')}}
+      <text class="button-arrow">→</text>
+    </button>
   </view>
-  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
-  <view wx:if="{{matched}}" class="section" id="match-results">
-    <view class="section-head"><text class="section-title">最新匹配到的同学</text><text class="small muted">{{recommendations.length}} 位同频搭子</text></view>
-    <view class="match-context">当前偏好：{{selected}} · 根据画像与活动偏好排序</view>
-    <view wx:if="{{!recommendations.length}}" class="empty card">暂时没有合适的同学<view class="small">先完善画像，或换个活动偏好试试</view></view>
-    <view class="match-row card" wx:for="{{recommendations}}" wx:key="userId" data-id="{{item.userId}}" bindtap="onProfileTap"><view class="avatar tone-{{index % 3}}">{{item.nickname ? item.nickname[0] : '同'}}</view><view class="grow"><view class="strong">{{item.nickname}}</view><text class="small muted">{{item.bio || '一起找到校园里的小美好'}}</text><view wx:if="{{item.reason}}" class="match-reason">{{item.reason}}</view></view><view class="score-badge">契合度 {{item.score}}%</view></view>
+
+  <!-- 错误提示 -->
+  <view wx:if="{{error}}" class="error-banner">
+    {{error}}
   </view>
-  <view class="section"><view class="section-head"><text class="section-title">每日推荐搭子</text><text class="text-link" bindtap="onRotateDailyTap">换一换 ↻</text></view>
-    <view class="daily-grid"><view class="daily-card card" wx:for="{{daily}}" wx:key="userId"><view class="row"><view class="avatar tone-{{index}}">{{item.nickname ? item.nickname[0] : '同'}}</view><view><view class="strong">{{item.nickname}}</view><text class="pill">契合 {{item.score}}%</text></view></view><view class="daily-bio muted small">{{item.bio || '等一个一起出发的你'}}</view><view class="row"><button class="outline compact" data-id="{{item.userId}}" bindtap="onProfileTap">看画像</button><button class="primary compact" data-id="{{item.userId}}" bindtap="onApplyTap">申请</button></view></view></view>
-    <view wx:if="{{!daily.length}}" class="empty card">推荐正在等你完善画像</view>
+
+  <!-- 最新匹配结果 -->
+  <view
+    wx:if="{{matched}}"
+    class="section"
+    id="match-results"
+  >
+    <view class="section-head">
+      <text class="section-title">最新匹配到的同学</text>
+      <text class="small muted">
+        {{recommendations.length}} 位同频搭子
+      </text>
+    </view>
+
+    <view class="match-context">
+      当前偏好：{{selected}} · 根据画像与活动偏好排序
+    </view>
+
+    <!-- 空结果提示 -->
+    <view
+      wx:if="{{!recommendations.length}}"
+      class="empty card"
+    >
+      暂时没有合适的同学
+      <view class="small">
+        先完善画像，或换个活动偏好试试
+      </view>
+    </view>
+
+    <!-- 推荐卡片列表 -->
+    <view
+      class="match-row card"
+      wx:for="{{recommendations}}"
+      wx:key="userId"
+      data-id="{{item.userId}}"
+      bindtap="onProfileTap"
+    >
+
+      <!-- 头像 -->
+      <view class="avatar tone-{{index % 3}}">
+        {{item.nickname ? item.nickname[0] : '同'}}
+      </view>
+
+      <view class="grow">
+
+        <!-- 昵称 -->
+        <view class="strong">
+          {{item.nickname}}
+        </view>
+
+        <!-- 个人简介 -->
+        <text class="small muted">
+          {{item.bio || '一起找到校园里的小美好'}}
+        </text>
+
+        <!-- 后端推荐理由 -->
+        <view
+          wx:if="{{item.reason}}"
+          class="match-reason"
+        >
+          {{item.reason}}
+        </view>
+
+        <!-- 展开与收起入口 -->
+        <view
+          class="reason-toggle"
+          catchtap="toggleReason"
+          data-id="{{item.userId}}"
+        >
+          <text>✦ 我们哪里同频</text>
+          <text>
+            {{expandedReasonId === item.userId ? '收起 −' : '展开 +'}}
+          </text>
+        </view>
+
+        <!-- 推荐理由详情 -->
+        <view
+          wx:if="{{expandedReasonId === item.userId}}"
+          class="reason-detail"
+          catchtap="noop"
+        >
+
+          <view class="reason-title">
+            契合度来源
+          </view>
+
+          <!-- 共同兴趣 -->
+          <view class="reason-item">
+            <text>共同兴趣</text>
+            <text wx:if="{{item.sharedInterests !== undefined && item.sharedInterests !== null}}">
+              {{item.sharedInterests}} 项
+            </text>
+            <text wx:else>暂无数据</text>
+          </view>
+
+          <!-- 共同活动偏好 -->
+          <view class="reason-item">
+            <text>共同活动偏好</text>
+            <text wx:if="{{item.sharedSkills !== undefined && item.sharedSkills !== null}}">
+              {{item.sharedSkills}} 项
+            </text>
+            <text wx:else>暂无数据</text>
+          </view>
+
+          <!-- 想找类型 -->
+          <view class="reason-item">
+            <text>想找类型匹配</text>
+            <text wx:if="{{item.wantHits !== undefined && item.wantHits !== null}}">
+              {{item.wantHits}} 项
+            </text>
+            <text wx:else>暂无数据</text>
+          </view>
+
+          <!-- 活动偏好标签 -->
+          <view class="reason-item">
+            <text>活动偏好标签</text>
+
+            <view
+              wx:if="{{item.sceneMatchTags && item.sceneMatchTags.length}}"
+            >
+              <text
+                wx:for="{{item.sceneMatchTags}}"
+                wx:for-item="tag"
+                wx:key="*this"
+                class="reason-tag"
+              >{{tag}}</text>
+            </view>
+
+            <text wx:else>
+              暂无共同标签
+            </text>
+          </view>
+
+          <!-- 距离 -->
+          <view class="reason-item">
+            <text>距离</text>
+
+            <text
+              wx:if="{{item.distanceKm !== null && item.distanceKm !== undefined}}"
+            >
+              {{item.distanceKm}} km
+            </text>
+
+            <text wx:else>
+              暂无法获取距离
+            </text>
+          </view>
+
+          <!-- 雷点冲突 -->
+          <view
+            wx:if="{{item.tabooHits > 0}}"
+            class="reason-warning"
+          >
+            注意：存在 {{item.tabooHits}} 项雷点冲突
+          </view>
+
+          <view
+            wx:if="{{item.tabooHits === 0}}"
+            class="reason-item"
+          >
+            未发现雷点冲突
+          </view>
+
+          <view
+            wx:if="{{item.tabooHits === undefined || item.tabooHits === null}}"
+            class="reason-item"
+          >
+            雷点信息暂无数据
+          </view>
+
+        </view>
+      </view>
+
+      <!-- 契合度 -->
+      <view class="score-badge">
+        契合度 {{item.score}}%
+      </view>
+
+    </view>
   </view>
-  <view wx:if="{{statuses.length}}" class="section"><view class="section-head"><text class="section-title">此刻，同学们在想</text><text class="small muted">24h 临时状态</text></view><scroll-view scroll-x class="status-scroll"><view class="status-preview" wx:for="{{statuses}}" wx:key="userId" data-id="{{item.userId}}" bindtap="onProfileTap"><view class="strong">✦ {{item.mood}}</view><view class="small muted">{{item.nickname}} · {{item.text || '等一个同频回应'}}</view><text class="text-link small">回应状态 →</text></view></scroll-view></view>
-  <view class="search-callout" bindtap="onSearchTap"><view><view class="strong">心里已经有想做的事？</view><text class="small muted">去找搭子，发现同学发布的活动</text></view><text class="callout-arrow">↗</text></view>
-  <view class="footer">同校相遇 · 同频同行</view>
+
+  <!-- 每日推荐搭子 -->
+  <view class="section">
+
+    <view class="section-head">
+      <text class="section-title">每日推荐搭子</text>
+      <text
+        class="text-link"
+        bindtap="onRotateDailyTap"
+      >
+        换一换 ↻
+      </text>
+    </view>
+
+    <view class="daily-grid">
+      <view
+        class="daily-card card"
+        wx:for="{{daily}}"
+        wx:key="userId"
+      >
+
+        <view class="row">
+          <view class="avatar tone-{{index}}">
+            {{item.nickname ? item.nickname[0] : '同'}}
+          </view>
+
+          <view>
+            <view class="strong">
+              {{item.nickname}}
+            </view>
+            <text class="pill">
+              契合 {{item.score}}%
+            </text>
+          </view>
+        </view>
+
+        <view class="daily-bio muted small">
+          {{item.bio || '等一个一起出发的你'}}
+        </view>
+
+        <view class="row">
+          <button
+            class="outline compact"
+            data-id="{{item.userId}}"
+            bindtap="onProfileTap"
+          >
+            看画像
+          </button>
+
+          <button
+            class="primary compact"
+            data-id="{{item.userId}}"
+            bindtap="onApplyTap"
+          >
+            申请
+          </button>
+        </view>
+
+      </view>
+    </view>
+
+    <!-- 每日推荐空状态 -->
+    <view
+      wx:if="{{!daily.length}}"
+      class="empty card"
+    >
+      推荐正在等你完善画像
+    </view>
+
+  </view>
+
+  <!-- 同学临时状态 -->
+  <view
+    wx:if="{{statuses.length}}"
+    class="section"
+  >
+
+    <view class="section-head">
+      <text class="section-title">此刻，同学们在想</text>
+      <text class="small muted">24h 临时状态</text>
+    </view>
+
+    <scroll-view
+      scroll-x
+      class="status-scroll"
+    >
+
+      <view
+        class="status-preview"
+        wx:for="{{statuses}}"
+        wx:key="userId"
+        data-id="{{item.userId}}"
+        bindtap="onProfileTap"
+      >
+
+        <view class="strong">
+          ✦ {{item.mood}}
+        </view>
+
+        <view class="small muted">
+          {{item.nickname}} · {{item.text || '等一个同频回应'}}
+        </view>
+
+        <text class="text-link small">
+          回应状态 →
+        </text>
+
+      </view>
+
+    </scroll-view>
+  </view>
+
+  <!-- 找搭子入口 -->
+  <view
+    class="search-callout"
+    bindtap="onSearchTap"
+  >
+    <view>
+      <view class="strong">
+        心里已经有想做的事？
+      </view>
+      <text class="small muted">
+        去找搭子，发现同学发布的活动
+      </text>
+    </view>
+
+    <text class="callout-arrow">↗</text>
+  </view>
+
+  <!-- 页面底部 -->
+  <view class="footer">
+    同校相遇 · 同频同行
+  </view>
+
 </view>

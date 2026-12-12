@@ -120,6 +120,61 @@ test('匹配期间切换活动，旧结果不能覆盖当前偏好的结果', as
   assert.equal(home.data.selected, '学习');
   assert.equal(home.data.recommendations[0].userId, 3);
 });
+
+test('首页推荐对象画像字段全部缺失时仍能展开并显示明确提示', async () => {
+  const { page: home } = page(
+    'index/index.js',
+    async () => [
+      {
+        userId: 99,
+        nickname: '空画像测试用户',
+        score: 0,
+        reason: '画像信息暂不完整',
+        sharedInterests: undefined,
+        sharedSkills: undefined,
+        wantHits: undefined,
+        sceneMatchTags: [],
+        distanceKm: null,
+        tabooHits: undefined,
+      },
+    ]
+  );
+
+  await home.onMatchTap();
+
+  assert.equal(home.data.matched, true);
+  assert.equal(home.data.recommendations.length, 1);
+
+  // 验证可以展开
+  home.toggleReason({
+    currentTarget: {
+      dataset: { id: 99 },
+    },
+  });
+
+  assert.equal(home.data.expandedReasonId, 99);
+
+  // 验证可以收起
+  home.toggleReason({
+    currentTarget: {
+      dataset: { id: 99 },
+    },
+  });
+
+  assert.equal(home.data.expandedReasonId, null);
+
+  // 检查 WXML 是否包含缺失数据提示
+  const wxml = fs.readFileSync(
+    path.join(__dirname, '../pages/index/index.wxml'),
+    'utf8'
+  );
+
+  assert.ok(wxml.includes('暂无数据'));
+  assert.ok(wxml.includes('暂无共同标签'));
+  assert.ok(wxml.includes('暂无法获取距离'));
+  assert.ok(wxml.includes('雷点信息暂无数据'));
+});
+
 test('消息超时重试复用请求标识，成功后才清空输入', async () => {
   const calls = [];
   let fail = true;

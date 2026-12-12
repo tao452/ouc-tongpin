@@ -7,6 +7,7 @@ Page({
     matching: false,
     matched: false,
     recommendations: [],
+    expandedReasonId: null,
     daily: [],
     statuses: [],
     error: '',
@@ -45,6 +46,17 @@ Page({
       error: '',
     });
   },
+
+  // 展开或收起推荐理由
+  toggleReason(e) {
+    const id = Number(e.currentTarget.dataset.id);
+
+    this.setData({
+      expandedReasonId:
+        this.data.expandedReasonId === id ? null : id
+    });
+  },
+
   async doMatch() {
     if (this.data.matching) return;
     const requestId = (this.matchRequestId || 0) + 1;
@@ -94,4 +106,5 @@ Page({
       this.showError(error);
     }
   },
+  noop() {},
 });
