@@ -19,6 +19,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
+from companion_week8 import run_checks as week8_checks
 from regression_stack import Stack
 from us25_privacy_runtime import scan_runtime
 
@@ -27,7 +28,7 @@ sys.path.insert(0, str(ROOT / "scripts/local"))
 import acceptance  # noqa: E402
 
 ADMIN = 900000001  # Reserved only by create-test-env.py, not production configuration.
-EXPECTED_CASES = 38
+EXPECTED_CASES = 43
 
 
 def settings():
@@ -181,6 +182,8 @@ def extra_checks(context, stack, config):
         return {"event_fields": sorted(expected), "events_checked": len(result["events"])}
     check("M6-06 信用事件只返回匿名字段白名单", anonymous_fields)
 
+    week8_checks(context, acceptance, stack)
+
     def privacy():
         public = []
         for actor in [a, b]:
@@ -204,7 +207,6 @@ def extra_checks(context, stack, config):
         assert all(value.startswith("anon_v1_") and len(value) == 51 for value in aliases)
         return {"unique_hmac_identities": 7, "raw_values_retained": False}
     check("M6-08 微信登录标识以隔离HMAC假名存储", hashed_login)
-
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
