@@ -20,6 +20,8 @@ import java.util.ArrayList;
 @Service
 public class ModerationClient {
     private final RestClient client;
+    @Autowired(required=false)
+    private com.ouctongpin.apiserver.risk.CrisisAlertService crisisAlerts;
     private static final ObjectMapper JSON = new ObjectMapper();
 
     /** Only fixed, local messages are eligible for display by the global handler. */
@@ -48,6 +50,7 @@ public class ModerationClient {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid content");
         }
         Result result;
+        if (crisisAlerts != null) crisisAlerts.observe(text);
         try {
             JsonNode body = client.post().uri("/api/moderation/check")
                     .body(Map.of("text", text)).retrieve().body(JsonNode.class);

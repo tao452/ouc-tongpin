@@ -55,7 +55,7 @@ describe("运营后台服务端授权与真实数据", () => {
     localStorage.setItem("ouc_ops_token", "synthetic-admin-token");
     const wrapper = mount(App);
     await flushPromises();
-    expect(wrapper.findAll(".nav-item")).toHaveLength(7);
+    expect(wrapper.findAll(".nav-item")).toHaveLength(8);
     expect(wrapper.text()).toContain("一起去图书馆");
     await wrapper.findAll(".nav-item")[1].trigger("click");
     await flushPromises();

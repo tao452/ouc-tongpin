@@ -75,7 +75,8 @@
           </div>
         </article>
       </section>
-      <section class="table-card">
+      <CrisisPanel v-if="current === 'CRISIS'" ref="crisisPanel" :token="token" @unauthorized="logout" />
+      <section v-else class="table-card">
         <div class="table-heading">
           <div>
             <h2>{{ tableTitle }}</h2>
@@ -277,6 +278,8 @@
 </template>
 <script setup>
 import { ref, computed, onMounted } from "vue";
+import CrisisPanel from "./CrisisPanel.vue";
+const crisisPanel = ref(null);
 const token = ref(localStorage.getItem("ouc_ops_token") || "");
 const tokenInput = ref(""),
   authenticated = ref(false),
@@ -303,6 +306,7 @@ const menus = [
   { key: "DISPUTE", name: "履约纠纷", icon: "⚖" },
   { key: "CREDIT", name: "用户信用", icon: "♧" },
   { key: "AUDIT", name: "处置日志", icon: "▥" },
+  { key: "CRISIS", name: "危机预警", icon: "⚑" },
 ];
 const stats = [
   { key: "needs", name: "开放需求", icon: "▤", color: "sky" },
@@ -424,6 +428,10 @@ function stateText(row) {
   );
 }
 async function refresh() {
+  if (current.value === "CRISIS" && authenticated.value) {
+    await crisisPanel.value?.refresh();
+    return;
+  }
   loading.value = true;
   error.value = "";
   try {
@@ -451,6 +459,7 @@ async function refresh() {
 async function select(key) {
   current.value = key;
   query.value = "";
+  if (key === "CRISIS") return;
   await refresh();
 }
 async function loginToken() {
