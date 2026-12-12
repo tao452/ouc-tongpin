@@ -81,4 +81,16 @@ describe("运营后台服务端授权与真实数据", () => {
     });
     expect(call[1].headers.Authorization).toBe("Bearer synthetic-admin-token");
   });
+  it("预警入口权限失效时清除令牌并给出重新登录提示", async () => {
+    responses();
+    localStorage.setItem("ouc_ops_token", "synthetic-admin-token");
+    const wrapper = mount(App);
+    await flushPromises();
+    responses(403);
+    await wrapper.findAll(".nav-item").at(-1).trigger("click");
+    await flushPromises();
+    expect(wrapper.text()).toContain("登录已失效或无管理员权限，请重新登录");
+    expect(localStorage.getItem("ouc_ops_token")).toBeNull();
+    expect(wrapper.findAll(".nav-item")).toHaveLength(0);
+  });
 });

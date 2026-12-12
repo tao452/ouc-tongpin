@@ -286,7 +286,8 @@ def run(args):
                                 "status": "PASS", "evidence": {"stable": "api"}})
         report["status"] = "PASS"
     except Exception as exc:  # noqa: BLE001 - evidence must never contain token/SQL/provider payloads
-        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        frames = traceback.extract_tb(exc.__traceback__)
+        frame = frames[-2] if len(frames) > 1 and frames[-1].name == "need" else frames[-1]
         report["cases"].append({"name": "Run completeness", "status": "FAIL",
                                 "error_type": type(exc).__name__,
                                 "function": frame.name, "line": frame.lineno})

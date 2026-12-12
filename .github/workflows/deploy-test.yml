@@ -10,7 +10,8 @@ permissions:
 jobs:
   deploy:
     name: Deploy and verify temporary test environment
-    runs-on: ubuntu-latest
+    # Pin the OS used by the browser/Docker acceptance evidence.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4

@@ -75,7 +75,7 @@
           </div>
         </article>
       </section>
-      <CrisisPanel v-if="current === 'CRISIS'" ref="crisisPanel" :token="token" @unauthorized="logout" />
+      <CrisisPanel v-if="current === 'CRISIS'" ref="crisisPanel" :token="token" @unauthorized="crisisUnauthorized" />
       <section v-else class="table-card">
         <div class="table-heading">
           <div>
@@ -511,6 +511,10 @@ function logout() {
   authenticated.value = false;
   rows.value = [];
   summary.value = {};
+}
+function crisisUnauthorized() {
+  logout();
+  error.value = "登录已失效或无管理员权限，请重新登录";
 }
 function openAction(row, value) {
   actionRow.value = row;
