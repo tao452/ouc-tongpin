@@ -1,0 +1,174 @@
+{
+  "source_commit": "8279aeaa78009c7fe509b1961da6ba11e86f67ac",
+  "source_case": "W8-05",
+  "environment": "disposable MySQL/Redis; synthetic accounts and AI",
+  "response_scope": "actual data projection; no authorization headers",
+  "synthetic_http_examples": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/companion/credit",
+        "json": null
+      },
+      "http": 200,
+      "data": {
+        "summary": {
+          "score": 80,
+          "attended": 0,
+          "reviewed": 0
+        },
+        "events": []
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/companion/conversations/10/attendance"
+      },
+      "http": 200,
+      "data_omitted": "conversation profile projection"
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/companion/conversations/10/attendance"
+      },
+      "http": 200,
+      "data_omitted": "conversation profile projection"
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/companion/credit",
+        "json": null
+      },
+      "http": 200,
+      "data": {
+        "summary": {
+          "score": 82,
+          "attended": 1,
+          "reviewed": 0
+        },
+        "events": [
+          {
+            "id": 22,
+            "kind": "ATTENDANCE",
+            "delta": 2,
+            "scoreAfter": 82,
+            "createdAt": "2026-12-12T16:12:27.000+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/companion/conversations/10/reviews",
+        "json": {
+          "rating": 5,
+          "text": ""
+        }
+      },
+      "http": 200,
+      "data": {
+        "score": 83,
+        "attended": 1,
+        "reviewed": 1
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/companion/credit",
+        "json": null
+      },
+      "http": 200,
+      "data": {
+        "summary": {
+          "score": 83,
+          "attended": 1,
+          "reviewed": 1
+        },
+        "events": [
+          {
+            "id": 23,
+            "kind": "REVIEW",
+            "delta": 1,
+            "scoreAfter": 83,
+            "createdAt": "2026-12-12T16:12:27.000+00:00"
+          },
+          {
+            "id": 22,
+            "kind": "ATTENDANCE",
+            "delta": 2,
+            "scoreAfter": 82,
+            "createdAt": "2026-12-12T16:12:27.000+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/companion/credit",
+        "json": null
+      },
+      "http": 200,
+      "data": {
+        "summary": {
+          "score": 80,
+          "attended": 0,
+          "reviewed": 0
+        },
+        "events": []
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/companion/actions",
+        "json": {
+          "type": "DISPUTE",
+          "id": 3,
+          "action": "NO_SHOW",
+          "reason": "W8合成核查证据"
+        }
+      },
+      "http": 200
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/companion/credit",
+        "json": null
+      },
+      "http": 200,
+      "data": {
+        "summary": {
+          "score": 75,
+          "attended": 0,
+          "reviewed": 0
+        },
+        "events": [
+          {
+            "id": 24,
+            "kind": "NO_SHOW",
+            "delta": -5,
+            "scoreAfter": 75,
+            "createdAt": "2026-12-12T16:12:27.000+00:00"
+          }
+        ]
+      }
+    }
+  ],
+  "earned_scores": [
+    80,
+    82,
+    83
+  ],
+  "no_show_scores": [
+    80,
+    75
+  ],
+  "independent_human_review": false
+}

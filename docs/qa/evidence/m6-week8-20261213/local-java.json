@@ -1,0 +1,110 @@
+{
+  "java_test_totals": {
+    "tests": 219,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "catalogue_results": [
+    {
+      "case_id": "S1-071",
+      "status": "PASS",
+      "priority": "P0",
+      "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+      "observations": [
+        {
+          "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+          "junit_sha256": "66eebebb1dc2a9c052624c1f702240ddd1ce93510c0c1275b82c50050a66923c",
+          "test_method": "S1_071_purposeIsolation"
+        }
+      ],
+      "reason": null
+    },
+    {
+      "case_id": "S1-074",
+      "status": "PASS",
+      "priority": "P0",
+      "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+      "observations": [
+        {
+          "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+          "junit_sha256": "66eebebb1dc2a9c052624c1f702240ddd1ce93510c0c1275b82c50050a66923c",
+          "test_method": "S1_074_consoleRedaction"
+        }
+      ],
+      "reason": null
+    },
+    {
+      "case_id": "S1-072",
+      "status": "PASS",
+      "priority": "P0",
+      "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+      "observations": [
+        {
+          "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+          "junit_sha256": "66eebebb1dc2a9c052624c1f702240ddd1ce93510c0c1275b82c50050a66923c",
+          "test_method": "S1_072_keyChange"
+        }
+      ],
+      "reason": null
+    },
+    {
+      "case_id": "S1-069",
+      "status": "PASS",
+      "priority": "P0",
+      "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+      "observations": [
+        {
+          "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+          "junit_sha256": "66eebebb1dc2a9c052624c1f702240ddd1ce93510c0c1275b82c50050a66923c",
+          "test_method": "S1_069_stableAlias"
+        }
+      ],
+      "reason": null
+    },
+    {
+      "case_id": "S1-073",
+      "status": "PASS",
+      "priority": "P0",
+      "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+      "observations": [
+        {
+          "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+          "junit_sha256": "66eebebb1dc2a9c052624c1f702240ddd1ce93510c0c1275b82c50050a66923c",
+          "test_method": "S1_073_weakKeyRejected"
+        }
+      ],
+      "reason": null
+    },
+    {
+      "case_id": "S1-075",
+      "status": "PASS",
+      "priority": "P0",
+      "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+      "observations": [
+        {
+          "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+          "junit_sha256": "66eebebb1dc2a9c052624c1f702240ddd1ce93510c0c1275b82c50050a66923c",
+          "test_method": "S1_075_exceptionRedaction"
+        }
+      ],
+      "reason": null
+    },
+    {
+      "case_id": "S1-070",
+      "status": "PASS",
+      "priority": "P0",
+      "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+      "observations": [
+        {
+          "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+          "junit_sha256": "66eebebb1dc2a9c052624c1f702240ddd1ce93510c0c1275b82c50050a66923c",
+          "test_method": "S1_070_userIsolation"
+        }
+      ],
+      "reason": null
+    }
+  ],
+  "executed_at_utc": "2026-12-12T16:09:04.083199+00:00",
+  "source_commit": "f843ec43ffbf6e6f3758014da3a78418d72a13a8"
+}

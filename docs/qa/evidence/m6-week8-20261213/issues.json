@@ -1,0 +1,162 @@
+{
+  "checked_date": "2026-12-13",
+  "source": "GitHub Issue body and tao452 comments; conversation clarification for outstanding human review",
+  "issues": [
+    {
+      "number": 21,
+      "title": "US-20 活动结束后我可以匿名互评队友的履约与配合",
+      "url": "https://github.com/tao452/ouc-tongpin/issues/21",
+      "state": "closed",
+      "updated_at": "2026-12-05T10:06:15Z",
+      "assignees": [
+        "ATmixiu",
+        "mimisoup",
+        "Gnemyu"
+      ],
+      "leader_comments": [
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/21#issuecomment-7273071944",
+          "created_at": "2026-11-30T08:34:19Z",
+          "body": "【W7/W8 分工】M2 出匿名互评弹窗稿；M3 接确认到场/互评按钮；M6 补防刷用例；S2 本轮必交付。详见 docs/team/W7-W8-issue分工与工作量.md"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/21#issuecomment-7337243440",
+          "created_at": "2026-12-02T06:38:36Z",
+          "body": "【完成确认 · 管理员兜底关单】PR #117 已实装活动后匿名互评：chat/index.wxml 有「确认到场 / 匿名互评」按钮与评分弹窗，同一对只评一次；后端 POST /api/companion/conversations/{id}/attendance 与 /reviews 真写库，双方到场后才开放互评，结果进入信用计算。PR #117 自测 196 项 Java + 31 项小程序测试通过。截图证据未补，组长兜底关单。"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/21#issuecomment-7337295176",
+          "created_at": "2026-12-02T06:41:21Z",
+          "body": "【复核回滚】上一轮按「代码已合入 + 自动化验证通过」关单，放得太宽。按本 Issue 验收标准仍缺截图/录屏与非提交者独立复核，先恢复 open；实现与验证证据保留在上一条评论，后续补齐后再关。"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/21#issuecomment-7433658552",
+          "created_at": "2026-12-05T06:49:24Z",
+          "body": "【US-20 关单说明 · 组长】\n\n代码侧已完整交付，按组长指示关闭本 Issue。对应合入：PR #117（companion 全链路：申请 → 对话 → 双方到场 → 匿名互评 → 信用事件）。当前 develop 上：\n\n- 小程序对话页有「★ 匿名互评」弹窗：1–5 星评分 + 可选 200 字评语，仅双方都确认到场后可提交，同一方向对同一搭子只能评一次（重复 409）；\n- 后端 `POST /api/companion/conversations/{id}/reviews` 校验会话成员、到场状态、评分类型与内容审核，评价记录只落 reviewer→target 一个方向，不向对方暴露评价人身份；\n- 评价驱动被评方信用分变化（4–5 星 +1、3 星 0、1–2 星 −1，每日正向封顶 5 分），事件键幂等；\n- M6 验收用例覆盖：未登录 401、未到场 409、单方到场不计分、非法评分类型/边界 400、十并发只写一条并只加一分、换 JWT/文案仍不能重评、无关用户 403、数据库核对互评与信用事件各一条。\n\n仍需补齐的验收证据（不随本次关单视为已完成，W8 封版前由主责 M2/M3 与复核人 M3 补在本 Issue）：\n1. 对话页匿名互评入口 → 评分提交 → 对方信用分变化的可演示截图或 30 秒录屏，归档到本 Issue；\n2. 真实后端联调的请求与响应示例（POST /reviews、GET /credit 的 score/reviewed/events）贴在本 Issue 评论；\n3. 空态（无可评会话）、超长评语（>200 字）、无权限（非会话成员）三种边界的提示截图；\n4. 第 4 条业务口径特有的验收点（主责在 S3 计划会补，建议：互评内容对评价人匿名、对方只见分数变化不见评语来源）；\n5. M3 按上述步骤独立复现勾选（不得由提交者自己勾选）。\n\n若 W8 联调发现上述问题未通过，请重开本 Issue，不要带病封版。"
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "title": "US-21 按履约、评价、失约事件计算并更新信用分",
+      "url": "https://github.com/tao452/ouc-tongpin/issues/22",
+      "state": "closed",
+      "updated_at": "2026-12-05T07:07:47Z",
+      "assignees": [
+        "Raylee06",
+        "ATmixiu"
+      ],
+      "leader_comments": [
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/22#issuecomment-7273071353",
+          "created_at": "2026-11-30T08:34:17Z",
+          "body": "【W7/W8 分工】M5 做信用分计算与 user_credit 轻表；M6 补防刷与同一对只评一次用例；S2 本轮必交付。详见 docs/team/W7-W8-issue分工与工作量.md"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/22#issuecomment-7337226571",
+          "created_at": "2026-12-02T06:37:42Z",
+          "body": "【完成确认 · 管理员兜底关单】PR #117 已实装信用计算：user_credit / credit_event 轻表、同一对只评一次、防重复计数、范围 0~100 且每日正向增加上限 5 分，/api/companion/credit 可查。界面与防刷用例随 PR 验证通过。组长兜底关单。"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/22#issuecomment-7337296132",
+          "created_at": "2026-12-02T06:41:24Z",
+          "body": "【复核回滚】上一轮按「代码已合入 + 自动化验证通过」关单，放得太宽。按本 Issue 验收标准仍缺截图/录屏与非提交者独立复核，先恢复 open；实现与验证证据保留在上一条评论，后续补齐后再关。"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/22#issuecomment-7433897763",
+          "created_at": "2026-12-05T07:07:45Z",
+          "body": "【US-21 关单说明 · 组长】\n\n代码侧已完整交付，按组长指示关闭本 Issue。对应合入：PR #117（companion 全链路：申请 → 对话 → 双方到场 → 互评 → 信用事件）。当前 develop 上信用分计算集中在 `CompanionService.changeCredit()`：\n\n- 新用户起始 80 分，范围钳制 0–100；三种事件：双方到场各 +2（`attendance:<会话ID>`）、被评方按 4–5 星 +1 / 3 星 0 / 1–2 星 −1（`review:<评价ID>`）、管理员核实履约纠纷后失约方 −5（`no-show:<会话ID>`）；\n- 防刷：`credit_event(user_id,event_key)` 唯一 + 先查后写（重复到场、换 JWT 重评、同会话多份纠纷单都只记一次）；评分必须 1–5 整数且双方到场；每日正向加分封顶 5 分（Asia/Shanghai，负分不受限）；`lockUser` 行锁 + 事务保证并发安全；\n- 展示：小程序「我的 → 同频信用」页展示分数 / 到场次数 / 收到互评数 / 最近 100 条事件流水，画像页与消息列表展示分数，管理端「用户信用」菜单可查。\n\nM6 验收脚本已有多条专项用例：未登录互评 401、未到场 409、单方到场不计分、重复到场不刷分（仍是 80）、非法评分类型/边界均 400、十并发只写一条并只加一分、换 JWT/文案仍不能重评、差评扣分、核实失约扣分与处置日志幂等、数据库核对互评与信用事件各一条。\n\n仍需补齐的验收证据（不随本次关单视为已完成，W8 封版前由主责 M5/M6 与复核人 M6 补在本 Issue）：\n1. 三类事件各触发一次、分数按 80 → 82 → 83 / 75 变化的可演示截图或 30 秒录屏，归档到本 Issue；\n2. 真实后端联调的请求与响应示例（POST /attendance、POST /reviews、管理端 NO_SHOW 处置、GET /credit 的 summary/events），贴在本 Issue 评论；\n3. 每日正向加分封顶 5 分、边界分值（0/100）与无权限查询的提示截图；\n4. 第 4 条业务口径特有的验收点（主责在 S3 计划会补，建议：差评与失约扣分即时生效、正向加分按自然日封顶且跨日不补发）；\n5. M6 按上述步骤独立复现勾选（不得由提交者自己勾选）。\n\n若 W8 联调发现上述问题未通过，请重开本 Issue，不要带病封版。"
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "title": "US-24 对文本做敏感词与变体归一化过滤后再入库",
+      "url": "https://github.com/tao452/ouc-tongpin/issues/25",
+      "state": "open",
+      "updated_at": "2026-12-02T06:41:34Z",
+      "assignees": [
+        "ATmixiu"
+      ],
+      "leader_comments": [
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/25#issuecomment-7273069597",
+          "created_at": "2026-11-30T08:34:12Z",
+          "body": "【W7/W8 分工】M6 主责，补敏感词与变体归一化回归证据；代码已存在，不重复开发。详见 docs/team/W7-W8-issue分工与工作量.md"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/25#issuecomment-7337228712",
+          "created_at": "2026-12-02T06:37:49Z",
+          "body": "【完成确认 · 管理员兜底关单】敏感词与变体归一化过滤代码已存在，PR #117 升级为服务端 DeepSeek 内容审核：不可用/不确定/格式错误一律阻断写入，不回退旧词库；CI verify-ai-moderation 通过。回归截图未补，按代码完成关单。"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/25#issuecomment-7337298631",
+          "created_at": "2026-12-02T06:41:31Z",
+          "body": "【复核回滚】上一轮按「代码已合入 + 自动化验证通过」关单，放得太宽。按本 Issue 验收标准仍缺截图/录屏与非提交者独立复核，先恢复 open；实现与验证证据保留在上一条评论，后续补齐后再关。"
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "title": "US-25 我用匿名 ID 关联内容、日志脱敏、按最小必要采集数据",
+      "url": "https://github.com/tao452/ouc-tongpin/issues/26",
+      "state": "open",
+      "updated_at": "2026-12-02T06:41:38Z",
+      "assignees": [
+        "ATmixiu"
+      ],
+      "leader_comments": [
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/26#issuecomment-7273068968",
+          "created_at": "2026-11-30T08:34:10Z",
+          "body": "【W7/W8 分工】M6 主责，补匿名 ID/日志脱敏/最小必要的回归证据；代码已存在，不重复开发。详见 docs/team/W7-W8-issue分工与工作量.md"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/26#issuecomment-7337229984",
+          "created_at": "2026-12-02T06:37:53Z",
+          "body": "【完成确认 · 管理员兜底关单】匿名 ID 关联、日志脱敏、最小必要采集代码与 PII 扫描基线已随 PR #69/#82/#85 落地，PR #117 未回退；相关权限与越权用例在 CI 中通过。组长兜底关单。"
+        },
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/26#issuecomment-7337300162",
+          "created_at": "2026-12-02T06:41:36Z",
+          "body": "【复核回滚】上一轮按「代码已合入 + 自动化验证通过」关单，放得太宽。按本 Issue 验收标准仍缺截图/录屏与非提交者独立复核，先恢复 open；实现与验证证据保留在上一条评论，后续补齐后再关。"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "title": "US-09 识别极端言论并生成分级危机预警工单",
+      "url": "https://github.com/tao452/ouc-tongpin/issues/10",
+      "state": "open",
+      "updated_at": "2026-11-30T08:34:33Z",
+      "assignees": [
+        "ATmixiu"
+      ],
+      "leader_comments": [
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/10#issuecomment-7273077108",
+          "created_at": "2026-11-30T08:34:33Z",
+          "body": "【W7/W8 分工】M6 主责，S3 候选池：只保留规则草案，不进 V1.0 演示。详见 docs/team/W7-W8-issue分工与工作量.md"
+        }
+      ]
+    },
+    {
+      "number": 37,
+      "title": "US-36 完成压测、灰度发布与一键回滚",
+      "url": "https://github.com/tao452/ouc-tongpin/issues/37",
+      "state": "open",
+      "updated_at": "2026-11-30T08:34:01Z",
+      "assignees": [
+        "ATmixiu"
+      ],
+      "leader_comments": [
+        {
+          "url": "https://github.com/tao452/ouc-tongpin/issues/37#issuecomment-7273065577",
+          "created_at": "2026-11-30T08:34:01Z",
+          "body": "【W7/W8 分工】M6 主责，S3 候选池：只压测/灰度/回滚预案，不进 V1.0 演示。详见 docs/team/W7-W8-issue分工与工作量.md"
+        }
+      ]
+    }
+  ],
+  "human_review_confirmed_complete": false
+}

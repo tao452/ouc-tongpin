@@ -1,0 +1,79 @@
+{
+  "checked_date": "2026-12-13",
+  "baseline_commit": "f843ec43ffbf6e6f3758014da3a78418d72a13a8",
+  "candidate_code_commit": "8279aeaa78009c7fe509b1961da6ba11e86f67ac",
+  "application_trees_unchanged_from_baseline": {
+    "services/api-server": "fec02ef4d7f58d563dd1deb789452edeff6ef117",
+    "services/algo": "a4738bfeeaa1db0afe85d93ca245c19dadfaf12a",
+    "apps/miniprogram": "3314b48d4ec722ce7603c6217bbfa74610d2d577",
+    "apps/admin-web": "9e6c95b0cb1c3515dd1c181421a8537ff9452ef8"
+  },
+  "environment": "Windows; Python 3.13.5; Node 22.23.4; Java 17; isolated checkout",
+  "checks": {
+    "java": {
+      "command": "mvn -B -q -f services/api-server/pom.xml clean verify",
+      "tests": 219,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log_sha256": "5a4b619e062699fed6c607660ec920e7ee0ad12ca0ba50add05f055f3b2081ae"
+    },
+    "python": {
+      "command": "pytest -q --junitxml=../../qa-private/m6-week8-20261213/python-junit.xml",
+      "cwd": "services/algo",
+      "passed": 320,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        {
+          "test": "tests.test_pii_baseline.test_cli_output_cannot_replace_corpus[symlink]",
+          "reason": "symlink is unavailable on this filesystem"
+        },
+        {
+          "test": "tests.test_pii_scan.test_output_cannot_replace_any_input[symlink]",
+          "reason": "symlink is unavailable on this filesystem"
+        }
+      ],
+      "coverage_percent": 97.25,
+      "junit_sha256": "b79a891e17932a14bf993b08e8cfc0fd17b202ce96cb8bceb64cdfc7d440192e",
+      "log_sha256": "f85ee5e22ac9967c84fefd975131a56f4ceee2b1433fa2ad7c58c022a4fb7d06"
+    },
+    "miniprogram": {
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "commands": [
+        "npm ci --no-audit --no-fund",
+        "npm test",
+        "npm run lint",
+        "npm run check:project"
+      ],
+      "pages": 14,
+      "navigation_links": 19,
+      "log_sha256": "1dc81154d5f84ccf487903b4a3198fbc860ec55d71148369f1752e01e4464612"
+    },
+    "admin_web": {
+      "passed": 4,
+      "failed": 0,
+      "commands": [
+        "npm ci --no-audit --no-fund",
+        "npm run lint",
+        "npm test -- --run",
+        "npm run build"
+      ],
+      "log_sha256": "4d97e373a25b4edcfd471330fbfa40c6f1c182222c34e68b881a1139760d2c2c",
+      "build_log_sha256": "d87c707615f625d87fc2398147596f9cdd8c8c60f5a78ae5e952c6482dec3bdc"
+    },
+    "static": {
+      "ruff": "PASS",
+      "ruff_cwd": "services/algo",
+      "actionlint": "PASS",
+      "git_diff_check": "PASS"
+    },
+    "changed_gate": {
+      "command": "pytest tests/test_companion_regression.py -q --no-cov",
+      "passed": 8
+    }
+  },
+  "independent_human_review": false
+}
