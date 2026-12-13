@@ -193,6 +193,31 @@ test('消息超时重试复用请求标识，成功后才清空输入', async ()
   assert.equal(calls[0].clientId, calls[1].clientId);
   assert.equal(chat.data.text, '');
 });
+test('互评被拒或审核服务失败时保留弹窗和草稿，允许修改后再提交', async () => {
+  const attempts = [];
+  const { page: chat } = page('chat/index.js', async (url, method, data) => {
+    attempts.push({ url, method, text: data.text });
+    if (attempts.length <= 2) throw { statusCode: attempts.length === 1 ? 422 : 503 };
+  });
+  chat.id = 7;
+  chat.refresh = async () => {};
+  chat.openReview();
+  chat.data.reviewText = '待修改的合成评价';
+  for (const status of [422, 503]) {
+    await assert.rejects(chat.submitReview(), e => e.statusCode === status);
+    assert.equal(chat.data.reviewOpen, true);
+    assert.equal(chat.data.reviewing, false);
+    assert.equal(chat.data.reviewText, '待修改的合成评价');
+  }
+  chat.data.reviewText = '如约到场';
+  await chat.submitReview();
+  assert.equal(chat.data.reviewOpen, false);
+  assert.equal(attempts.length, 3);
+  assert.deepEqual(attempts[2], {
+    url: '/api/companion/conversations/7/reviews', method: 'POST', text: '如约到场',
+  });
+});
+
 test('发送中的重复点击不会并发写入消息', async () => {
   let release;
   let calls = 0;

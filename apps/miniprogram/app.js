@@ -4,14 +4,14 @@ const config = require('./config');
 
 App({
   onLaunch() {
-    // 记录小程序运行期间的普通错误
-    wx.onError((error) => {
-      console.error('[全局错误]', error);
+    // 异常文本和拒绝原因可能包含用户输入、响应体或凭据，只记录事件类型。
+    wx.onError(() => {
+      console.error('[全局错误]');
     });
 
     // 记录没有被处理的 Promise 异常
-    wx.onUnhandledRejection((res) => {
-      console.error('[未处理的 Promise 异常]', res.reason);
+    wx.onUnhandledRejection(() => {
+      console.error('[未处理的 Promise 异常]');
     });
 
     // 保存登录 Promise，供页面等待登录结果
@@ -32,8 +32,8 @@ App({
           this.signIn(res.code).then(resolve);
         },
 
-        fail: (err) => {
-          console.error('wx.login 调用失败', err);
+        fail: () => {
+          console.error('wx.login 调用失败');
           this.loginFailed(new Error('微信登录失败，请稍后重试'));
           resolve(null);
         },
@@ -73,9 +73,9 @@ App({
         console.log('登录接口调用成功');
         return data;
       })
-      .catch((err) => {
-        console.error('登录请求失败', err);
-        this.loginFailed(err);
+      .catch(() => {
+        console.error('登录请求失败');
+        this.loginFailed(new Error('登录请求失败，请稍后重试'));
         return null;
       })
       .finally(() => {

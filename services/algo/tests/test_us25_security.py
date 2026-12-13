@@ -65,6 +65,19 @@ def test_runtime_canary_leaks_fail_with_no_value_in_error(modules, leak):
     assert leak not in str(error.value)
 
 
+def test_rejected_text_in_algorithm_logs_fails_without_echoing_the_text(modules):
+    runtime, _ = modules
+
+    class LeakingAlgorithm(RuntimeFixture):
+        def execute(self, *args):
+            return "rejected: CI_PROVIDER_BLOCK" if "algo" in args else "no sensitive data"
+
+    actors = [SimpleNamespace(user_id=n, token=f"PRIVATE-TOKEN-{n}") for n in (1, 2)]
+    with pytest.raises(AssertionError) as error:
+        runtime.scan_runtime(LeakingAlgorithm(), actors, '{"items":[]}', ["CI_PROVIDER_"])
+    assert "CI_PROVIDER" not in str(error.value)
+
+
 def test_reader_password_uses_stdin_and_private_file_not_argv(modules, monkeypatch):
     runtime, _ = modules
     statements, calls = [], []

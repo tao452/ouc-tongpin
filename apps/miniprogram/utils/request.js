@@ -33,7 +33,8 @@ function request(options = {}) {
     showLoading();
   }
 
-  const token = getToken();
+  // 登录只需要本次 code，切换体验账号时不发送前一位同学的凭据。
+  const token = options.url === '/api/auth/login' ? '' : getToken();
 
   return new Promise((resolve, reject) => {
     let attempts = 0;
@@ -62,14 +63,13 @@ function request(options = {}) {
           }
         },
 
-        fail(err) {
+        fail() {
           if (attempts < retryCount) {
             attempts++;
             sendRequest();
           } else {
             reject({
               message: '网络连接失败，请检查网络后重试',
-              error: err,
             });
           }
         },
@@ -83,7 +83,10 @@ function request(options = {}) {
     sendRequest();
   })
     .catch((err) => {
-      console.error('[请求错误]', err);
+      // 保留排查需要的 HTTP 状态，不记录请求参数、响应体或平台异常。
+      const status = err && err.statusCode;
+      console.error('[请求错误]', Number.isInteger(status) && status >= 400 && status <= 599
+        ? status : 'NETWORK');
 
       wx.showToast({
         title: err.message || '请求失败，请稍后重试',
