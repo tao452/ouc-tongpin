@@ -46,6 +46,26 @@ describe("危机预警人工复核", () => {
     expect(wrapper.emitted("unauthorized")).toHaveLength(1);
     expect(wrapper.text()).toContain("无权访问");
   });
+  it("详情读取被拒时即使响应不是 JSON 也会通知退出", async () => {
+    mock(); const wrapper = panel(); await flushPromises();
+    fetch.mockResolvedValueOnce(new Response("", { status: 403 }));
+    await wrapper.get("tbody button").trigger("click"); await flushPromises();
+    expect(wrapper.emitted("unauthorized")).toHaveLength(1);
+    expect(wrapper.find(".crisis-detail").exists()).toBe(false);
+  });
+  it("非领取人提交结论被拒时保留管理员会话", async () => {
+    mock();
+    fetch.mockResolvedValueOnce({ status: 200, ok: true,
+      json: async () => ({ data: [{ ...row, status: "IN_REVIEW" }] }) });
+    const wrapper = panel(); await flushPromises();
+    await wrapper.get("tbody button").trigger("click"); await flushPromises();
+    await wrapper.get("textarea").setValue("独立核对");
+    fetch.mockResolvedValueOnce({ status: 403, ok: false,
+      json: async () => ({ message: "仅领取人可提交复核结论" }) });
+    await wrapper.get("form").trigger("submit"); await flushPromises();
+    expect(wrapper.emitted("unauthorized")).toBeUndefined();
+    expect(wrapper.text()).toContain("仅领取人可提交复核结论");
+  });
   it("筛选参数被正确编码，超长说明不能提交", async () => {
     mock(); const wrapper = panel(); await flushPromises();
     await wrapper.findAll("select")[1].setValue("3"); await flushPromises();

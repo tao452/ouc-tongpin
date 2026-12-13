@@ -91,10 +91,14 @@ async function api(path = "", data) {
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + props.token },
     body: data ? JSON.stringify(data) : undefined,
   });
+  // 读接口只校验管理员身份。处置接口还可能因并非领取人返回 403。
+  if (response.status === 401 || (response.status === 403 && !data)) {
+    emit("unauthorized");
+    throw new Error(response.status === 401 ? "请重新登录" : "无权访问");
+  }
   let body;
   try { body = await response.json(); } catch { throw new Error("预警服务暂未响应，请稍后重试"); }
   if (!response.ok) {
-    if (response.status === 401 || (response.status === 403 && path.startsWith("?"))) emit("unauthorized");
     throw new Error(body.message || "预警服务暂不可用");
   }
   return body.data;
