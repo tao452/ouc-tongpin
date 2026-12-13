@@ -40,12 +40,16 @@ jobs:
           docker compose --env-file .env -f infra/docker-compose.yml images --format json > qa-private/w2-images.json
       - name: Verify buddy flow, credit anti-abuse and runtime privacy
         run: python scripts/qa/run_companion_regression.py --output qa-private/companion-regression.json
+      # S3 危机预警 / 压测灰度属 V2.0 候选池（#10 / #37，组长 11/30 口径：不进 V1.0 演示）。
+      # 以下两步只在手动 workflow_dispatch 时采集证据；PR/push 触发的必经 CI 不跑，避免拖累 V1.0 交付流水线。
       - name: Install browser for visible S3 acceptance evidence
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
           sudo apt-get install -y fonts-noto-cjk
       - name: Verify crisis queue, bounded load, canary and rollback
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         run: python scripts/qa/run_s3_stack.py --browser --output qa-private/s3-stack.json
       # 以下两个回归脚本含已下线的 checkin/treehole case（接口返回 404）。
       # 脚本保留以存历史证据；非必过，避免旧 case 阻塞 V1.0 交付流水线。
