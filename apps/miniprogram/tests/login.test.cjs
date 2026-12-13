@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function loadApp(localDemo, login, requestError) {
+function loadApp(localDemo, login, requestError, result = { token: 'test-token', userId: 7 }) {
   let app;
   let removed = 0;
   const codes = [];
@@ -20,7 +20,7 @@ function loadApp(localDemo, login, requestError) {
             request: async (options) => {
               codes.push(options.data.code);
               if (requestError) throw requestError;
-              return { token: 'test-token', userId: 7 };
+              return result;
             },
           }
         : name.includes('storage')
@@ -64,6 +64,19 @@ test('微信未返回 code 时不创建模拟身份', async () => {
   const { app, codes } = loadApp(false, (options) => options.success({}));
   assert.equal(await app.login(), null);
   assert.deepEqual(codes, []);
+});
+
+test('切换账号即使收到 HTTP 200 也不能在缺少有效令牌时沿用上一身份', async () => {
+  for (const token of [undefined, '', '  ', 123]) {
+    const { app, removed } = loadApp(true, null, null, { userId: 8, token });
+    app.globalData.token = 'previous-user';
+    app.globalData.userInfo = { userId: 7 };
+    assert.equal(await app.login(), null);
+    assert.equal(removed(), 1);
+    assert.equal(app.globalData.token, '');
+    assert.equal(app.globalData.userInfo, null);
+    assert.ok(app.globalData.loginError);
+  }
 });
 
 test('本地演示模式仍使用显式选择的体验账号', async () => {

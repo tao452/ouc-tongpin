@@ -57,10 +57,11 @@ App({
       showLoading: false,
     })
       .then((data) => {
-        if (data.token) {
-          setToken(data.token);
-          this.globalData.token = data.token;
+        if (!data || typeof data.token !== 'string' || !data.token.trim()) {
+          throw new Error('登录未返回有效凭据');
         }
+        setToken(data.token);
+        this.globalData.token = data.token;
 
         this.globalData.userInfo = {
           userId: data.userId,
