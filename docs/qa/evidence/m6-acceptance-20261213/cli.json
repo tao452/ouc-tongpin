@@ -1,0 +1,75 @@
+{
+  "source": "acb5af6fb35da70b3aa315fd9e1327b995c097d2",
+  "environment": "loopback Java/H2, synthetic, no rollout on shared systems",
+  "recorded_at": "2026-12-13T10:10:42.546832+00:00",
+  "independent_human_review": false,
+  "tests": [
+    {
+      "case": "empty",
+      "args": {
+        "requests": 6,
+        "concurrency": 2
+      },
+      "exit_code": 1,
+      "result_written": false,
+      "stdout": "Load preflight failed; check parameters, token, target and private output path."
+    },
+    {
+      "case": "length_8193",
+      "args": {
+        "requests": 6,
+        "concurrency": 2
+      },
+      "exit_code": 1,
+      "result_written": false,
+      "stdout": "Load preflight failed; check parameters, token, target and private output path."
+    },
+    {
+      "case": "unauthenticated",
+      "args": {
+        "requests": 6,
+        "concurrency": 2
+      },
+      "exit_code": 1,
+      "result_written": false,
+      "stdout": "Load preflight failed; check parameters, token, target and private output path."
+    },
+    {
+      "case": "synthetic_user",
+      "args": {
+        "requests": 6,
+        "concurrency": 2
+      },
+      "exit_code": 0,
+      "result_written": true,
+      "stdout": {
+        "status": "PASS",
+        "requests": 6,
+        "concurrency": 2,
+        "routes": {
+          "/api/companion/me": {
+            "requests": 2,
+            "errors": 0,
+            "p50_ms": 157.28,
+            "p95_ms": 166.776,
+            "p99_ms": 166.776
+          },
+          "/api/companion/credit": {
+            "requests": 2,
+            "errors": 0,
+            "p50_ms": 156.005,
+            "p95_ms": 223.727,
+            "p99_ms": 223.727
+          },
+          "/api/companion/conversations": {
+            "requests": 2,
+            "errors": 0,
+            "p50_ms": 102.874,
+            "p95_ms": 157.698,
+            "p99_ms": 157.698
+          }
+        }
+      }
+    }
+  ]
+}
