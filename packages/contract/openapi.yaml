@@ -1340,6 +1340,102 @@ paths:
         '404':
           description: 工单不存在
 
+  /api/admin/crisis:
+    get:
+      tags: [admin]
+      summary: 列出危机预警（仅服务端授权管理员）
+      description: C1 核对语境、C2 优先复核、C3 紧急复核；最多 200 条，等级降序、编号降序。列表不含原文或密文。相同用户/入口/原文在同一 UTC 小时去重，不续期。规则版本 crisis-rules-v1；分级不是诊断或自动处罚。
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [OPEN, IN_REVIEW, RESOLVED, DISMISSED] }
+        - in: query
+          name: level
+          schema: { type: integer, minimum: 1, maximum: 3 }
+      responses:
+        '200':
+          description: 最小字段预警队列，空态为 data=[]
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer, const: 0 }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/CrisisAlert' }
+        '400': { description: 状态或等级不合法 }
+        '401': { description: 未登录或令牌无效 }
+        '403': { description: 非服务端授权管理员 }
+  /api/admin/crisis/{id}:
+    get:
+      tags: [admin]
+      summary: 查看预警原文与审计记录
+      description: 每次读取记录 VIEW 审计。原文 AES-GCM 加密，24 小时到期后返回 null；工单与审计保留 30 天。清理任务每分钟执行，读取时独立检查到期。原文损坏或密钥不匹配返回 503，不回显密文。
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: 原文详情与最近 100 条审计记录
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer, const: 0 }
+                  data:
+                    type: object
+                    properties:
+                      id: { type: integer, format: int64 }
+                      text: { type: [string, 'null'] }
+                      bodyExpired: { type: boolean }
+                      audit:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            adminId: { type: integer, format: int64 }
+                            action: { type: string, enum: [VIEW, CLAIM, RESOLVE, DISMISS] }
+                            note: { type: string, maxLength: 500 }
+                            createdAt: { type: string, format: date-time }
+        '401': { description: 未登录或令牌无效 }
+        '403': { description: 无管理员权限 }
+        '404': { description: 工单不存在或已清理 }
+        '503': { description: 原文暂不可读 }
+  /api/admin/crisis/{id}/actions:
+    post:
+      tags: [admin]
+      summary: 领取、结案或排除危机预警
+      description: OPEN 经 CLAIM 变为 IN_REVIEW。仅领取人可 RESOLVE/DISMISS，终态不重复处理。数据库行锁保证并发领取只有一人成功；不修改信用、内容可见性或账号状态。说明保留 30 天，禁止复制原文、学号或联系方式。
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, note]
+              properties:
+                action: { type: string, enum: [CLAIM, RESOLVE, DISMISS] }
+                note: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '200':
+          description: 成功写入状态与审计
+          content:
+            application/json:
+              example: { code: 0, message: success, data: { changed: 1 } }
+        '400': { description: 操作无效、说明为空或超过 500 字 }
+        '401': { description: 未登录或令牌无效 }
+        '403': { description: 非管理员或非领取人结案 }
+        '404': { description: 工单不存在 }
+        '409': { description: 已领取、尚未领取或已经处理 }
 components:
   securitySchemes:
     bearerAuth:
@@ -1350,6 +1446,21 @@ components:
         校验签名、有效期、issuer/audience 及账号状态。缺失或无效凭证返回 401，
         无权限返回 403；角色不从客户端提交或任意 JWT role 声明授予。
   schemas:
+    CrisisAlert:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        actorId: { type: integer, format: int64 }
+        source: { type: string, enum: [PROFILE, NEED, APPLICATION, STATUS, MESSAGE, REVIEW, REPORT] }
+        level: { type: integer, minimum: 1, maximum: 3 }
+        reasonCodes: { type: string, description: 逗号分隔的规则原因码，不含原文 }
+        ruleVersion: { type: string, example: crisis-rules-v1 }
+        status: { type: string, enum: [OPEN, IN_REVIEW, RESOLVED, DISMISSED] }
+        occurrences: { type: integer, minimum: 1, maximum: 9999 }
+        assignedTo: { type: [integer, 'null'], format: int64 }
+        createdAt: { type: string, format: date-time }
+        lastSeenAt: { type: string, format: date-time }
+        bodyExpiresAt: { type: string, format: date-time }
     SquareItem:
       type: object
       description: 广场列表项；字段来自 buddy_demand 既有列或其派生值

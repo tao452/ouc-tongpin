@@ -1,0 +1,251 @@
+{
+  "status": "PASS",
+  "source_commit": "0d6cce0d47bb220a2300ca7086473c2d09c4cdfe",
+  "at": "2026-12-12T17:19:35.404693+00:00",
+  "independent_human_review": false,
+  "environment": "disposable MySQL8/Redis7/Java17/Nginx; synthetic AI provider",
+  "cases": [
+    {
+      "name": "Crisis alert survives 14 concurrent rejected business writes",
+      "status": "PASS",
+      "evidence": {
+        "concurrency": 14,
+        "http": 422,
+        "alerts": 1,
+        "occurrences": 14
+      }
+    },
+    {
+      "name": "All seven live content entry points create alerts",
+      "status": "PASS",
+      "evidence": {
+        "sources": [
+          "APPLICATION",
+          "MESSAGE",
+          "NEED",
+          "PROFILE",
+          "REPORT",
+          "REVIEW",
+          "STATUS"
+        ],
+        "all_rejected_http": 422
+      }
+    },
+    {
+      "name": "Permissions, boundaries, audit and expiry",
+      "status": "PASS",
+      "evidence": {
+        "anonymous": 401,
+        "non_admin": 403,
+        "empty_long_note": 400,
+        "parallel_claim": [
+          200,
+          409
+        ],
+        "duplicate_close": 409,
+        "expired_text": null
+      }
+    },
+    {
+      "name": "C1 context, C2 help and C3 near-term signals",
+      "status": "PASS",
+      "evidence": {
+        "grades": [
+          1,
+          2,
+          3
+        ],
+        "manual_triage_only": true
+      }
+    },
+    {
+      "name": "Visible browser queue -> claim -> resolve",
+      "status": "PASS",
+      "evidence": {
+        "screenshots": 3,
+        "automated_browser": true,
+        "independent_human_review": false
+      }
+    },
+    {
+      "name": "Canary 5% and authenticated read load",
+      "status": "PASS",
+      "evidence": {
+        "requests": 200,
+        "concurrency": 5,
+        "slots": {
+          "api": 187,
+          "api-canary": 13
+        },
+        "routes": {
+          "/api/companion/me": {
+            "requests": 67,
+            "errors": 0,
+            "p50_ms": 23.279,
+            "p95_ms": 32.548,
+            "p99_ms": 44.276
+          },
+          "/api/companion/credit": {
+            "requests": 67,
+            "errors": 0,
+            "p50_ms": 15.55,
+            "p95_ms": 35.838,
+            "p99_ms": 40.494
+          },
+          "/api/companion/conversations": {
+            "requests": 66,
+            "errors": 0,
+            "p50_ms": 25.189,
+            "p95_ms": 41.703,
+            "p99_ms": 47.53
+          }
+        }
+      }
+    },
+    {
+      "name": "Canary 20% and authenticated read load",
+      "status": "PASS",
+      "evidence": {
+        "requests": 200,
+        "concurrency": 10,
+        "slots": {
+          "api": 152,
+          "api-canary": 48
+        },
+        "routes": {
+          "/api/companion/me": {
+            "requests": 67,
+            "errors": 0,
+            "p50_ms": 29.488,
+            "p95_ms": 45.419,
+            "p99_ms": 52.754
+          },
+          "/api/companion/credit": {
+            "requests": 67,
+            "errors": 0,
+            "p50_ms": 21.515,
+            "p95_ms": 34.851,
+            "p99_ms": 37.153
+          },
+          "/api/companion/conversations": {
+            "requests": 66,
+            "errors": 0,
+            "p50_ms": 31.792,
+            "p95_ms": 48.682,
+            "p99_ms": 65.728
+          }
+        }
+      }
+    },
+    {
+      "name": "Canary 50% and authenticated read load",
+      "status": "PASS",
+      "evidence": {
+        "requests": 200,
+        "concurrency": 20,
+        "slots": {
+          "api": 98,
+          "api-canary": 102
+        },
+        "routes": {
+          "/api/companion/me": {
+            "requests": 67,
+            "errors": 0,
+            "p50_ms": 44.179,
+            "p95_ms": 114.871,
+            "p99_ms": 123.284
+          },
+          "/api/companion/credit": {
+            "requests": 67,
+            "errors": 0,
+            "p50_ms": 38.131,
+            "p95_ms": 64.363,
+            "p99_ms": 99.549
+          },
+          "/api/companion/conversations": {
+            "requests": 66,
+            "errors": 0,
+            "p50_ms": 53.22,
+            "p95_ms": 111.392,
+            "p99_ms": 136.764
+          }
+        }
+      }
+    },
+    {
+      "name": "Canary 100% and authenticated read load",
+      "status": "PASS",
+      "evidence": {
+        "requests": 200,
+        "concurrency": 20,
+        "slots": {
+          "api-canary": 200
+        },
+        "routes": {
+          "/api/companion/me": {
+            "requests": 67,
+            "errors": 0,
+            "p50_ms": 47.891,
+            "p95_ms": 88.883,
+            "p99_ms": 97.441
+          },
+          "/api/companion/credit": {
+            "requests": 67,
+            "errors": 0,
+            "p50_ms": 32.627,
+            "p95_ms": 67.578,
+            "p99_ms": 70.644
+          },
+          "/api/companion/conversations": {
+            "requests": 66,
+            "errors": 0,
+            "p50_ms": 52.2,
+            "p95_ms": 98.057,
+            "p99_ms": 123.425
+          }
+        }
+      }
+    },
+    {
+      "name": "Unhealthy candidate refused; one-command rollback",
+      "status": "PASS",
+      "evidence": {
+        "rollback_seconds": 0.344,
+        "stable_probes": 40,
+        "credit_before_after": [
+          82,
+          82
+        ],
+        "data_destroyed": false
+      }
+    },
+    {
+      "name": "Accepted release can roll back to previous image",
+      "status": "PASS",
+      "evidence": {
+        "stable": "api"
+      }
+    }
+  ],
+  "baseline_commit": "f843ec43ffbf6e6f3758014da3a78418d72a13a8",
+  "candidate_image": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9",
+  "baseline_image": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+  "resource_snapshots": [
+    {
+      "percent": 5,
+      "sample": "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.09%\",\"Container\":\"132923d3f75476b64b199eb84ebf0eb9d13d0faccc8574c90ee4be600ee48e3c\",\"ID\":\"132923d3f754\",\"MemPerc\":\"0.31%\",\"MemUsage\":\"48.57MiB / 15.33GiB\",\"Name\":\"infra-algo-1\",\"NetIO\":\"65.7kB / 44.7kB\",\"PIDs\":\"3\"}\n{\"BlockIO\":\"0B / 98.3kB\",\"CPUPerc\":\"1.09%\",\"Container\":\"9cf1b5c7e509b3a68d2e262d6a530630195c7c079c34e244cc87df65f633b722\",\"ID\":\"9cf1b5c7e509\",\"MemPerc\":\"1.90%\",\"MemUsage\":\"298.9MiB / 15.33GiB\",\"Name\":\"infra-api-1\",\"NetIO\":\"675kB / 590kB\",\"PIDs\":\"45\"}\n{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.20%\",\"Container\":\"51997c2e72645244e9482b3198864e347b48cf28208bcb2c1412acb2dc240e00\",\"ID\":\"51997c2e7264\",\"MemPerc\":\"1.81%\",\"MemUsage\":\"283.6MiB / 15.33GiB\",\"Name\":\"infra-api-canary-1\",\"NetIO\":\"100kB / 76.1kB\",\"PIDs\":\"43\"}\n{\"BlockIO\":\"983kB / 614MB\",\"CPUPerc\":\"0.41%\",\"Container\":\"1dd2f9338addeeea616f720f0e9b3534efce486dd348d314c8e2da1a07f49cd0\",\"ID\":\"1dd2f9338add\",\"MemPerc\":\"2.66%\",\"MemUsage\":\"417.9MiB / 15.33GiB\",\"Name\":\"infra-mysql-1\",\"NetIO\":\"1.04MB / 1.29MB\",\"PIDs\":\"58\"}\n{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.29%\",\"Container\":\"934f159cf7834dd94ef82495ceb6b2a7597b651f6762395165e239108444d559\",\"ID\":\"934f159cf783\",\"MemPerc\":\"0.02%\",\"MemUsage\":\"3.688MiB / 15.33GiB\",\"Name\":\"infra-redis-1\",\"NetIO\":\"6.09kB / 1.86kB\",\"PIDs\":\"6\"}\n{\"BlockIO\":\"0B / 8.19kB\",\"CPUPerc\":\"0.00%\",\"Container\":\"b2ae1bd927adfb373b5c6cf9bd6bea2984a9f17933a0b54330ad2bb7666c8507\",\"ID\":\"b2ae1bd927ad\",\"MemPerc\":\"0.04%\",\"MemUsage\":\"5.516MiB / 15.33GiB\",\"Name\":\"infra-web-1\",\"NetIO\":\"358kB / 389kB\",\"PIDs\":\"5\"}"
+    },
+    {
+      "percent": 20,
+      "sample": "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.10%\",\"Container\":\"132923d3f75476b64b199eb84ebf0eb9d13d0faccc8574c90ee4be600ee48e3c\",\"ID\":\"132923d3f754\",\"MemPerc\":\"0.31%\",\"MemUsage\":\"48.57MiB / 15.33GiB\",\"Name\":\"infra-algo-1\",\"NetIO\":\"65.7kB / 44.7kB\",\"PIDs\":\"3\"}\n{\"BlockIO\":\"0B / 98.3kB\",\"CPUPerc\":\"0.14%\",\"Container\":\"9cf1b5c7e509b3a68d2e262d6a530630195c7c079c34e244cc87df65f633b722\",\"ID\":\"9cf1b5c7e509\",\"MemPerc\":\"1.92%\",\"MemUsage\":\"301.3MiB / 15.33GiB\",\"Name\":\"infra-api-1\",\"NetIO\":\"1.18MB / 1.05MB\",\"PIDs\":\"46\"}\n{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.15%\",\"Container\":\"51997c2e72645244e9482b3198864e347b48cf28208bcb2c1412acb2dc240e00\",\"ID\":\"51997c2e7264\",\"MemPerc\":\"1.83%\",\"MemUsage\":\"287.4MiB / 15.33GiB\",\"Name\":\"infra-api-canary-1\",\"NetIO\":\"260kB / 221kB\",\"PIDs\":\"43\"}\n{\"BlockIO\":\"983kB / 619MB\",\"CPUPerc\":\"0.42%\",\"Container\":\"1dd2f9338addeeea616f720f0e9b3534efce486dd348d314c8e2da1a07f49cd0\",\"ID\":\"1dd2f9338add\",\"MemPerc\":\"2.66%\",\"MemUsage\":\"418.2MiB / 15.33GiB\",\"Name\":\"infra-mysql-1\",\"NetIO\":\"1.44MB / 1.79MB\",\"PIDs\":\"58\"}\n{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.31%\",\"Container\":\"934f159cf7834dd94ef82495ceb6b2a7597b651f6762395165e239108444d559\",\"ID\":\"934f159cf783\",\"MemPerc\":\"0.03%\",\"MemUsage\":\"3.938MiB / 15.33GiB\",\"Name\":\"infra-redis-1\",\"NetIO\":\"6.09kB / 1.86kB\",\"PIDs\":\"6\"}\n{\"BlockIO\":\"0B / 8.19kB\",\"CPUPerc\":\"1.73%\",\"Container\":\"b2ae1bd927adfb373b5c6cf9bd6bea2984a9f17933a0b54330ad2bb7666c8507\",\"ID\":\"b2ae1bd927ad\",\"MemPerc\":\"0.04%\",\"MemUsage\":\"5.742MiB / 15.33GiB\",\"Name\":\"infra-web-1\",\"NetIO\":\"716kB / 779kB\",\"PIDs\":\"5\"}"
+    },
+    {
+      "percent": 50,
+      "sample": "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.10%\",\"Container\":\"132923d3f75476b64b199eb84ebf0eb9d13d0faccc8574c90ee4be600ee48e3c\",\"ID\":\"132923d3f754\",\"MemPerc\":\"0.31%\",\"MemUsage\":\"48.64MiB / 15.33GiB\",\"Name\":\"infra-algo-1\",\"NetIO\":\"65.7kB / 44.7kB\",\"PIDs\":\"3\"}\n{\"BlockIO\":\"0B / 98.3kB\",\"CPUPerc\":\"0.12%\",\"Container\":\"9cf1b5c7e509b3a68d2e262d6a530630195c7c079c34e244cc87df65f633b722\",\"ID\":\"9cf1b5c7e509\",\"MemPerc\":\"1.93%\",\"MemUsage\":\"302.9MiB / 15.33GiB\",\"Name\":\"infra-api-1\",\"NetIO\":\"1.51MB / 1.34MB\",\"PIDs\":\"48\"}\n{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.14%\",\"Container\":\"51997c2e72645244e9482b3198864e347b48cf28208bcb2c1412acb2dc240e00\",\"ID\":\"51997c2e7264\",\"MemPerc\":\"1.90%\",\"MemUsage\":\"297.9MiB / 15.33GiB\",\"Name\":\"infra-api-canary-1\",\"NetIO\":\"601kB / 527kB\",\"PIDs\":\"53\"}\n{\"BlockIO\":\"983kB / 620MB\",\"CPUPerc\":\"0.39%\",\"Container\":\"1dd2f9338addeeea616f720f0e9b3534efce486dd348d314c8e2da1a07f49cd0\",\"ID\":\"1dd2f9338add\",\"MemPerc\":\"2.66%\",\"MemUsage\":\"418.4MiB / 15.33GiB\",\"Name\":\"infra-mysql-1\",\"NetIO\":\"1.84MB / 2.29MB\",\"PIDs\":\"58\"}\n{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.30%\",\"Container\":\"934f159cf7834dd94ef82495ceb6b2a7597b651f6762395165e239108444d559\",\"ID\":\"934f159cf783\",\"MemPerc\":\"0.02%\",\"MemUsage\":\"3.688MiB / 15.33GiB\",\"Name\":\"infra-redis-1\",\"NetIO\":\"6.09kB / 1.86kB\",\"PIDs\":\"6\"}\n{\"BlockIO\":\"0B / 8.19kB\",\"CPUPerc\":\"1.73%\",\"Container\":\"b2ae1bd927adfb373b5c6cf9bd6bea2984a9f17933a0b54330ad2bb7666c8507\",\"ID\":\"b2ae1bd927ad\",\"MemPerc\":\"0.04%\",\"MemUsage\":\"5.82MiB / 15.33GiB\",\"Name\":\"infra-web-1\",\"NetIO\":\"1.07MB / 1.17MB\",\"PIDs\":\"5\"}"
+    },
+    {
+      "percent": 100,
+      "sample": "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.10%\",\"Container\":\"132923d3f75476b64b199eb84ebf0eb9d13d0faccc8574c90ee4be600ee48e3c\",\"ID\":\"132923d3f754\",\"MemPerc\":\"0.31%\",\"MemUsage\":\"48.57MiB / 15.33GiB\",\"Name\":\"infra-algo-1\",\"NetIO\":\"65.7kB / 44.7kB\",\"PIDs\":\"3\"}\n{\"BlockIO\":\"0B / 98.3kB\",\"CPUPerc\":\"0.10%\",\"Container\":\"9cf1b5c7e509b3a68d2e262d6a530630195c7c079c34e244cc87df65f633b722\",\"ID\":\"9cf1b5c7e509\",\"MemPerc\":\"1.93%\",\"MemUsage\":\"302.7MiB / 15.33GiB\",\"Name\":\"infra-api-1\",\"NetIO\":\"1.51MB / 1.34MB\",\"PIDs\":\"47\"}\n{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"1.41%\",\"Container\":\"51997c2e72645244e9482b3198864e347b48cf28208bcb2c1412acb2dc240e00\",\"ID\":\"51997c2e7264\",\"MemPerc\":\"1.95%\",\"MemUsage\":\"306MiB / 15.33GiB\",\"Name\":\"infra-api-canary-1\",\"NetIO\":\"1.26MB / 1.12MB\",\"PIDs\":\"57\"}\n{\"BlockIO\":\"983kB / 620MB\",\"CPUPerc\":\"0.49%\",\"Container\":\"1dd2f9338addeeea616f720f0e9b3534efce486dd348d314c8e2da1a07f49cd0\",\"ID\":\"1dd2f9338add\",\"MemPerc\":\"2.66%\",\"MemUsage\":\"418.3MiB / 15.33GiB\",\"Name\":\"infra-mysql-1\",\"NetIO\":\"2.24MB / 2.78MB\",\"PIDs\":\"58\"}\n{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.29%\",\"Container\":\"934f159cf7834dd94ef82495ceb6b2a7597b651f6762395165e239108444d559\",\"ID\":\"934f159cf783\",\"MemPerc\":\"0.02%\",\"MemUsage\":\"3.688MiB / 15.33GiB\",\"Name\":\"infra-redis-1\",\"NetIO\":\"6.09kB / 1.86kB\",\"PIDs\":\"6\"}\n{\"BlockIO\":\"0B / 8.19kB\",\"CPUPerc\":\"0.00%\",\"Container\":\"b2ae1bd927adfb373b5c6cf9bd6bea2984a9f17933a0b54330ad2bb7666c8507\",\"ID\":\"b2ae1bd927ad\",\"MemPerc\":\"0.04%\",\"MemUsage\":\"5.746MiB / 15.33GiB\",\"Name\":\"infra-web-1\",\"NetIO\":\"1.43MB / 1.56MB\",\"PIDs\":\"5\"}"
+    }
+  ]
+}

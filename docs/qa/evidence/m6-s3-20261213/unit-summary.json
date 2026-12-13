@@ -1,0 +1,138 @@
+{
+  "ci_run": 49002746850,
+  "head_commit": "3151a9b41e2a0f0a81038b1e8cab237272fceab0",
+  "artifacts": [
+    {
+      "id": 16628831566,
+      "name": "regression-java-evidence",
+      "digest": "sha256:c9c444fef2ee4fb5b49920d5d59a7181481e90d707c767f73fa531b8929b5997"
+    },
+    {
+      "id": 16628727565,
+      "name": "w2-algo-test-evidence",
+      "digest": "sha256:e0125e118bcb98c3d2fab5148630354d5d4240edf4842d247fc1c240fc03c20c"
+    }
+  ],
+  "java": {
+    "java_test_totals": {
+      "tests": 253,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "catalogue_results": [
+      {
+        "case_id": "S1-071",
+        "status": "PASS",
+        "priority": "P0",
+        "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+        "observations": [
+          {
+            "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+            "junit_sha256": "72bdd99b87989d0bff0a08dfec3c784f4b9d8c622c2ce9253cca3f2f6a2b48ee",
+            "test_method": "S1_071_purposeIsolation"
+          }
+        ],
+        "reason": null
+      },
+      {
+        "case_id": "S1-074",
+        "status": "PASS",
+        "priority": "P0",
+        "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+        "observations": [
+          {
+            "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+            "junit_sha256": "72bdd99b87989d0bff0a08dfec3c784f4b9d8c622c2ce9253cca3f2f6a2b48ee",
+            "test_method": "S1_074_consoleRedaction"
+          }
+        ],
+        "reason": null
+      },
+      {
+        "case_id": "S1-072",
+        "status": "PASS",
+        "priority": "P0",
+        "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+        "observations": [
+          {
+            "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+            "junit_sha256": "72bdd99b87989d0bff0a08dfec3c784f4b9d8c622c2ce9253cca3f2f6a2b48ee",
+            "test_method": "S1_072_keyChange"
+          }
+        ],
+        "reason": null
+      },
+      {
+        "case_id": "S1-069",
+        "status": "PASS",
+        "priority": "P0",
+        "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+        "observations": [
+          {
+            "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+            "junit_sha256": "72bdd99b87989d0bff0a08dfec3c784f4b9d8c622c2ce9253cca3f2f6a2b48ee",
+            "test_method": "S1_069_stableAlias"
+          }
+        ],
+        "reason": null
+      },
+      {
+        "case_id": "S1-073",
+        "status": "PASS",
+        "priority": "P0",
+        "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+        "observations": [
+          {
+            "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+            "junit_sha256": "72bdd99b87989d0bff0a08dfec3c784f4b9d8c622c2ce9253cca3f2f6a2b48ee",
+            "test_method": "S1_073_weakKeyRejected"
+          }
+        ],
+        "reason": null
+      },
+      {
+        "case_id": "S1-075",
+        "status": "PASS",
+        "priority": "P0",
+        "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+        "observations": [
+          {
+            "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+            "junit_sha256": "72bdd99b87989d0bff0a08dfec3c784f4b9d8c622c2ce9253cca3f2f6a2b48ee",
+            "test_method": "S1_075_exceptionRedaction"
+          }
+        ],
+        "reason": null
+      },
+      {
+        "case_id": "S1-070",
+        "status": "PASS",
+        "priority": "P0",
+        "execution_scope": "Actual Java JUnit; synthetic HMAC/logging fixtures only",
+        "observations": [
+          {
+            "junit_report": "TEST-com.ouctongpin.apiserver.privacy.CataloguePrivacyExecutionTest.xml",
+            "junit_sha256": "72bdd99b87989d0bff0a08dfec3c784f4b9d8c622c2ce9253cca3f2f6a2b48ee",
+            "test_method": "S1_070_userIsolation"
+          }
+        ],
+        "reason": null
+      }
+    ],
+    "executed_at_utc": "2026-12-12T17:17:28.100245+00:00",
+    "source_commit": "0d6cce0d47bb220a2300ca7086473c2d09c4cdfe"
+  },
+  "python": {
+    "tests": 352,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "python_app_coverage": {
+    "lines-covered": "302",
+    "lines-valid": "310",
+    "branches-covered": "87",
+    "branches-valid": "90"
+  }
+}

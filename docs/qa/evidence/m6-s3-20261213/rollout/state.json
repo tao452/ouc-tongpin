@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "stable": "api",
+  "candidate": null,
+  "previous": null,
+  "percent": 0,
+  "images": {
+    "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+    "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+  },
+  "history": [
+    {
+      "action": "init",
+      "at": "2026-12-12T17:20:18.415909+00:00",
+      "stable": "api",
+      "candidate": null,
+      "percent": 0,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df"
+      }
+    },
+    {
+      "action": "stage",
+      "at": "2026-12-12T17:20:24.329789+00:00",
+      "stable": "api",
+      "candidate": "api-canary",
+      "percent": 0,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    },
+    {
+      "action": "traffic",
+      "at": "2026-12-12T17:20:24.937775+00:00",
+      "stable": "api",
+      "candidate": "api-canary",
+      "percent": 5,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    },
+    {
+      "action": "traffic",
+      "at": "2026-12-12T17:20:29.983277+00:00",
+      "stable": "api",
+      "candidate": "api-canary",
+      "percent": 20,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    },
+    {
+      "action": "traffic",
+      "at": "2026-12-12T17:20:34.706999+00:00",
+      "stable": "api",
+      "candidate": "api-canary",
+      "percent": 50,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    },
+    {
+      "action": "traffic",
+      "at": "2026-12-12T17:20:39.381870+00:00",
+      "stable": "api",
+      "candidate": "api-canary",
+      "percent": 100,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    },
+    {
+      "action": "traffic",
+      "at": "2026-12-12T17:20:44.010387+00:00",
+      "stable": "api",
+      "candidate": "api-canary",
+      "percent": 50,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    },
+    {
+      "action": "rollback",
+      "at": "2026-12-12T17:20:44.804487+00:00",
+      "stable": "api",
+      "candidate": "api-canary",
+      "percent": 0,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    },
+    {
+      "action": "traffic",
+      "at": "2026-12-12T17:20:52.395667+00:00",
+      "stable": "api",
+      "candidate": "api-canary",
+      "percent": 100,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    },
+    {
+      "action": "accept",
+      "at": "2026-12-12T17:20:52.749078+00:00",
+      "stable": "api-canary",
+      "candidate": null,
+      "percent": 0,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    },
+    {
+      "action": "rollback",
+      "at": "2026-12-12T17:20:53.091461+00:00",
+      "stable": "api",
+      "candidate": null,
+      "percent": 0,
+      "images": {
+        "api": "sha256:599eee4a9e32b8eae13cd2f5f6dea028060eddb2160367d6bfe0cd9339ab63df",
+        "api-canary": "sha256:5084c1ad511382f580961e557d858b4852af33cc94548ed6460d7689677bb2b9"
+      }
+    }
+  ],
+  "updated_at": "2026-12-12T17:20:53.091461+00:00",
+  "last_rollback_seconds": 0.342
+}

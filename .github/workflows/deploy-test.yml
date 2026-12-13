@@ -10,10 +10,13 @@ permissions:
 jobs:
   deploy:
     name: Deploy and verify temporary test environment
-    runs-on: ubuntu-latest
+    # Pin the OS used by the browser/Docker acceptance evidence.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Generate isolated credentials
         run: python scripts/ci/create-test-env.py
       - name: Build and deploy five services
@@ -37,6 +40,17 @@ jobs:
           docker compose --env-file .env -f infra/docker-compose.yml images --format json > qa-private/w2-images.json
       - name: Verify buddy flow, credit anti-abuse and runtime privacy
         run: python scripts/qa/run_companion_regression.py --output qa-private/companion-regression.json
+      # S3 危机预警 / 压测灰度属 V2.0 候选池（#10 / #37，组长 11/30 口径：不进 V1.0 演示）。
+      # 以下两步只在手动 workflow_dispatch 时采集证据；PR/push 触发的必经 CI 不跑，避免拖累 V1.0 交付流水线。
+      - name: Install browser for visible S3 acceptance evidence
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Verify crisis queue, bounded load, canary and rollback
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: python scripts/qa/run_s3_stack.py --browser --output qa-private/s3-stack.json
       # 以下两个回归脚本含已下线的 checkin/treehole case（接口返回 404）。
       # 脚本保留以存历史证据；非必过，避免旧 case 阻塞 V1.0 交付流水线。
       - name: Execute existing API and high-priority catalogue regression
@@ -73,10 +87,19 @@ jobs:
             qa-private/w3-load.json
             qa-private/us25-security.json
             qa-private/mysql-initialization.json
+            qa-private/s3-stack.json
+            qa-private/s3-load-*.json
+            qa-private/s3-browser/*.png
+            qa-private/rollout/state.json
           if-no-files-found: warn
       - name: Show service state on failure
         if: failure()
         run: docker compose --env-file .env -f infra/docker-compose.yml ps -a
       - name: Remove temporary environment
         if: always()
-        run: docker compose --env-file .env -f infra/docker-compose.yml down -v
+        run: |
+          if [ -f qa-private/rollout/compose.json ]; then
+            docker compose --env-file .env -f infra/docker-compose.yml -f qa-private/rollout/compose.json down -v --remove-orphans
+          else
+            docker compose --env-file .env -f infra/docker-compose.yml down -v --remove-orphans
+          fi

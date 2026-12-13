@@ -1,0 +1,1241 @@
+{
+  "status": "PASS",
+  "at": "2026-12-12T17:20:40.895812+00:00",
+  "scope": "bounded authenticated reads; excludes writes and real AI latency",
+  "requests": 200,
+  "concurrency": 20,
+  "duration_seconds": 0.5128656089999595,
+  "requests_per_second": 389.9657073711406,
+  "p95_budget_ms": 2000,
+  "routes": {
+    "/api/companion/me": {
+      "requests": 67,
+      "errors": 0,
+      "p50_ms": 47.891,
+      "p95_ms": 88.883,
+      "p99_ms": 97.441
+    },
+    "/api/companion/credit": {
+      "requests": 67,
+      "errors": 0,
+      "p50_ms": 32.627,
+      "p95_ms": 67.578,
+      "p99_ms": 70.644
+    },
+    "/api/companion/conversations": {
+      "requests": 66,
+      "errors": 0,
+      "p50_ms": 52.2,
+      "p95_ms": 98.057,
+      "p99_ms": 123.425
+    }
+  },
+  "statuses": {
+    "PASS": 200
+  },
+  "slots": {
+    "api-canary": 200
+  },
+  "samples": [
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 15.777
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 45.519
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 49.626
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 54.82
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 34.87
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 41.86
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 45.746
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 29.414
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 63.291
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 65.295
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 38.039
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 45.03
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 44.647
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 35.746
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 27.983
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 19.252
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 70.644
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 119.611
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 63.433
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 25.685
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 68.522
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 39.433
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.39
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 56.789
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 54.648
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 48.225
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 45.662
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 45.609
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.804
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 51.755
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 35.525
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 23.624
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 34.678
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 37.764
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 22.557
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 58.08
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.788
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.298
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.631
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 61.085
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.773
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 85.919
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 70.712
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.205
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 62.882
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 56.568
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 58.393
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 59.966
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 71.24
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 39.05
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 66.06
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 92.607
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 18.221
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 109.693
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 47.891
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 49.131
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 94.05
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 53.333
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 15.907
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 123.425
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 60.865
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 16.791
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 52.441
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.92
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 43.716
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 44.724
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 52.404
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 23.362
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 76.587
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 97.441
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 21.93
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 70.164
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.027
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 32.627
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.998
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 47.409
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 26.827
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 49.997
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 65.3
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 18.13
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 37.607
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 54.667
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 24.813
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 32.11
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 47.981
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 31.803
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 60.434
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 67.067
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 36.46
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 74.171
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 50.128
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 16.489
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 61.644
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.962
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 34.222
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 93.851
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 91.591
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 21.496
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 41.101
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 48.685
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 29.077
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 52.885
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 58.456
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 43.189
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 43.986
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 46.029
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 38.829
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 98.057
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 32.048
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 41.153
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 61.189
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 83.062
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.272
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 39.805
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 32.386
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 30.056
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 50.291
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 76.744
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 26.916
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 52.2
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 68.463
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 47.884
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 60.808
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 49.395
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 34.619
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 75.036
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 43.588
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 31.969
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.541
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 30.635
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 22.387
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 72.699
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 51.92
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 22.324
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 40.418
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 83.299
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 18.628
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 54.787
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 88.883
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 43.515
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 58.351
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 24.15
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 53.694
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 52.934
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 43.599
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 55.747
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 38.497
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.257
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 24.425
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 57.532
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 46.999
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 15.878
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 71.893
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.19
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 27.769
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 38.935
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 25.687
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 22.431
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 43.043
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 31.661
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 17.585
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 29.822
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 25.204
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.659
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 50.367
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 83.479
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 69.166
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 39.016
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 80.042
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 69.59
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 74.418
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 83.293
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 67.578
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 77.559
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 52.747
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 37.358
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 20.294
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 40.424
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 41.025
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 59.67
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 58.624
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 26.128
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 44.56
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 33.685
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.021
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 41.016
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.628
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 29.06
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.068
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 39.443
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 13.371
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 42.954
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 26.327
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 23.23
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 36.044
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 32.209
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 24.828
+    },
+    {
+      "route": "/api/companion/conversations",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 29.956
+    },
+    {
+      "route": "/api/companion/me",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 26.906
+    },
+    {
+      "route": "/api/companion/credit",
+      "status": "PASS",
+      "slot": "api-canary",
+      "ms": 24.744
+    }
+  ]
+}
