@@ -1,3 +1,63 @@
 .form-label:first-child {
   margin-top: 0;
 }
+
+/* 页面副标题 */
+.subtitle {
+  margin: 12rpx 0 24rpx;
+  color: #8a9690;
+  font-size: 25rpx;
+}
+
+/* 状态说明 */
+.info-banner {
+  margin-bottom: 24rpx;
+  padding: 20rpx;
+  border-radius: 14rpx;
+  background: #eef6f0;
+  color: #477d68;
+  font-size: 24rpx;
+}
+
+/* 状态词布局 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 16rpx 0 28rpx;
+}
+
+/* 状态词 */
+.chip {
+  margin: 0 14rpx 14rpx 0;
+  padding: 14rpx 24rpx;
+  border-radius: 32rpx;
+  background: #f3f5f3;
+  color: #68746d;
+  font-size: 25rpx;
+}
+
+/* 选中状态 */
+.chip.selected {
+  background: #e1f0e5;
+  color: #397653;
+  border: 1rpx solid #83b995;
+}
+
+/* 文案输入框 */
+.textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 180rpx;
+  padding: 20rpx;
+  border-radius: 14rpx;
+  background: #f7f9f7;
+  font-size: 26rpx;
+}
+
+/* 字数统计 */
+.count {
+  margin-top: 10rpx;
+  color: #9aa49e;
+  font-size: 22rpx;
+  text-align: right;
+}

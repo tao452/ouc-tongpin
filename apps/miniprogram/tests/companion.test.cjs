@@ -34,6 +34,12 @@ function page(name, api) {
       screen: (d) => {
         definition = d;
       },
+      profileView: (profile) => ({
+        ...profile,
+        initial: (profile.nickname || '同')[0],
+        fields: [],
+      }),
+      reportObject: () => {},
       timestamp: (x) => String(x),
     }),
     wx,
@@ -54,6 +60,52 @@ function page(name, api) {
   };
   return { page: definition, wx };
 }
+
+test('个人画像状态申请和普通申请使用正确的来源与上下文', async () => {
+  const calls = [];
+  const { page: person } = page('person/index.js', async (url, method, data) => {
+    calls.push({ url, method, data });
+    return {};
+  });
+
+  person.id = 7;
+
+  await person.apply({
+    currentTarget: { dataset: { source: 'STATUS' } },
+  });
+
+  assert.equal(calls[0].url, '/api/match/applications');
+  assert.equal(calls[0].method, 'POST');
+  assert.equal(calls[0].data.source, 'STATUS');
+  assert.equal(calls[0].data.targetUserId, 7);
+  assert.equal(calls[0].data.context, '回应你的状态，想和你一起做搭子');
+  assert.equal(person.data.saving, false);
+
+  await person.apply({
+    currentTarget: { dataset: { source: 'PROFILE' } },
+  });
+
+  assert.equal(calls[1].data.source, 'PROFILE');
+  assert.equal(calls[1].data.context, '你好，想和你一起做搭子');
+  assert.equal(person.data.saving, false);
+});
+
+test('个人画像申请失败显示错误并恢复按钮状态', async () => {
+  const { page: person } = page('person/index.js', async () => {
+    throw new Error('申请接口暂不可用');
+  });
+
+  person.id = 7;
+
+  await person.apply({
+    currentTarget: { dataset: { source: 'STATUS' } },
+  });
+
+  assert.equal(person.data.error, '申请接口暂不可用');
+  assert.equal(person.data.saving, false);
+});
+
+
 test('首页原生点击处理按所选偏好匹配并展示结果，重复点击只发送一次', async () => {
   let resolve;
   const calls = [];
