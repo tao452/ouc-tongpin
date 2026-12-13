@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "source_commit": "8279aeaa78009c7fe509b1961da6ba11e86f67ac",
+  "created_at_utc": "2026-12-12T16:12:04.605239+00:00",
+  "runtime": {
+    "java": "17",
+    "python": "3.11",
+    "node": "22"
+  },
+  "files": [
+    {
+      "name": "deployment-source.tar.gz",
+      "bytes": 4504260,
+      "sha256": "df568aabf8fe3f0e21021744ea542e40e7c00fd50782c4d77ea160a1462746bb"
+    },
+    {
+      "name": "api-server.jar",
+      "bytes": 42027366,
+      "sha256": "db7490af7ed87b52dea1aa01a788c37e3301d3ec8872e8d22212327ab6c7d114"
+    },
+    {
+      "name": "admin-web.tar.gz",
+      "bytes": 34566,
+      "sha256": "78015393b85549942be86134cc08bbc96aaa539582eeccadbf0f5e7a65290f21"
+    }
+  ]
+}

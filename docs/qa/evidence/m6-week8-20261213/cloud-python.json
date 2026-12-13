@@ -1,0 +1,23 @@
+{
+  "source_commit": "8279aeaa78009c7fe509b1961da6ba11e86f67ac",
+  "run_id": 48995856834,
+  "environment": "GitHub Ubuntu; Python 3.11",
+  "tests": 322,
+  "passed": 322,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "junit_sha256": "9467b0777b75256dedc01b7b526c950060b2d781835c81fbc7fd39e388b9fafd",
+  "coverage_sha256": "0f55fa8ab53929076800e100576d5d4463546ee9768dd719e187baaf697ca57b",
+  "coverage": {
+    "version": "7.18.0",
+    "timestamp": "1797091846884",
+    "lines-valid": "310",
+    "lines-covered": "302",
+    "line-rate": "0.9742",
+    "branches-valid": "90",
+    "branches-covered": "87",
+    "branch-rate": "0.9667",
+    "complexity": "0"
+  }
+}
