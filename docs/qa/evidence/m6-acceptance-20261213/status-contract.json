@@ -1,0 +1,185 @@
+{
+  "source": "develop@8c8842a1ae6a4df33242bb3bf0352e0e018e070f",
+  "recorded_at": "2026-12-13T09:56:55.150373+00:00",
+  "environment": "loopback Spring Boot 3.2.1 + H2 MySQL mode + FastAPI + synthetic CI provider + fakeredis; synthetic accounts only",
+  "independent_human_review": false,
+  "examples": [
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 200,
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "groupName": "INTENT",
+          "mood": "找自习搭",
+          "text": "图书馆自习，一起交流读书笔记。",
+          "expiresAt": "2026-12-14T09:56:54.727+00:00"
+        }
+      },
+      "request": {
+        "group": "INTENT",
+        "mood": "找自习搭",
+        "text": "图书馆自习，一起交流读书笔记。"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 422,
+      "response": {
+        "code": 422,
+        "message": "内容未通过安全检查",
+        "data": null
+      },
+      "request": {
+        "group": "MOOD",
+        "mood": "开心",
+        "text": "CI_PROVIDER_BLOCK"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 422,
+      "response": {
+        "code": 422,
+        "message": "内容未通过自动审核，请修改或补充说明后重试",
+        "data": null
+      },
+      "request": {
+        "group": "MOOD",
+        "mood": "开心",
+        "text": "CI_PROVIDER_REVIEW"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 503,
+      "response": {
+        "code": 503,
+        "message": "AI 审核暂不可用，内容未提交，请稍后重试",
+        "data": null
+      },
+      "request": {
+        "group": "MOOD",
+        "mood": "开心",
+        "text": "CI_PROVIDER_INVALID_JSON"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 503,
+      "response": {
+        "code": 503,
+        "message": "AI 审核暂不可用，内容未提交，请稍后重试",
+        "data": null
+      },
+      "request": {
+        "group": "MOOD",
+        "mood": "开心",
+        "text": "CI_PROVIDER_TRUNCATED"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 503,
+      "response": {
+        "code": 503,
+        "message": "AI 审核暂不可用，内容未提交，请稍后重试",
+        "data": null
+      },
+      "request": {
+        "group": "MOOD",
+        "mood": "开心",
+        "text": "CI_PROVIDER_UNAVAILABLE"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 400,
+      "response": {
+        "code": 400,
+        "message": "请选择有效状态词",
+        "data": null
+      },
+      "request": {
+        "group": "INTENT",
+        "mood": "",
+        "text": ""
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 400,
+      "response": {
+        "code": 400,
+        "message": "内容不能为空或超过长度限制",
+        "data": null
+      },
+      "request": {
+        "group": "INTENT",
+        "mood": "看海",
+        "text": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 403,
+      "response": {
+        "code": 403,
+        "message": "请先完成校内身份认证",
+        "data": null
+      },
+      "request": {
+        "group": "INTENT",
+        "mood": "看海",
+        "text": "合成探针"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/companion/profiles/6",
+      "http": 200,
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "userId": 6,
+          "nickname": "自习同学",
+          "avatarUrl": null,
+          "bio": "本地合成演示账号",
+          "tabooTags": [],
+          "wantTags": [
+            "自习搭子"
+          ],
+          "skillTags": [
+            "学习"
+          ],
+          "interestTags": [
+            "阅读"
+          ],
+          "status": {
+            "groupName": "INTENT",
+            "mood": "找自习搭",
+            "text": "图书馆自习，一起交流读书笔记。",
+            "expiresAt": "2026-12-14T09:56:54.727+00:00"
+          },
+          "verified": true,
+          "credit": {
+            "score": 80,
+            "attended": 0,
+            "reviewed": 0
+          }
+        }
+      }
+    }
+  ]
+}

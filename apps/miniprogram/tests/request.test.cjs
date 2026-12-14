@@ -5,12 +5,12 @@ const { resolve } = require('node:path');
 const vm = require('node:vm');
 
 function harness() {
-  const calls = { requests: [], show: 0, hide: 0, toasts: 0 };
+  const calls = { requests: [], show: 0, hide: 0, toasts: 0, logs: [], titles: [] };
   const storage = new Map();
   const wx = {
     request: options => calls.requests.push(options),
     showLoading: () => calls.show++, hideLoading: () => calls.hide++,
-    showToast: () => calls.toasts++,
+    showToast: ({ title }) => { calls.toasts++; calls.titles.push(title); },
     setStorageSync: (key, value) => storage.set(key, value),
     getStorageSync: key => storage.get(key), removeStorageSync: key => storage.delete(key),
   };
@@ -20,7 +20,7 @@ function harness() {
       module, wx, require: name => {
         assert.ok(name in dependencies, `Unexpected import: ${name}`);
         return dependencies[name];
-      }, console: { error() {} },
+      }, console: { error: (...args) => calls.logs.push(args) },
     }, { filename: file });
     return module.exports;
   }
@@ -63,6 +63,43 @@ test('无 token 时不附加 Authorization', async () => {
   calls.requests[0].success({ statusCode: 200, data: {} });
   await pending;
   assert.equal(calls.show + calls.hide, 0);
+});
+
+test('切换账号时登录不附带旧身份，业务请求使用新身份', async () => {
+  const { calls, tokens, request } = harness();
+  tokens.setToken('previous-session');
+  const login = request({ url: '/api/auth/login', method: 'POST', data: { code: 'local-buddy-b' } });
+  assert.equal('Authorization' in calls.requests[0].header, false);
+  calls.requests[0].success({ statusCode: 200, data: { token: 'next-session' } });
+  tokens.setToken((await login).token);
+  const profile = request({ url: '/api/companion/me' });
+  assert.equal(calls.requests[1].header.Authorization, 'Bearer next-session');
+  calls.requests[1].success({ statusCode: 200, data: {} });
+  await profile;
+});
+
+test('审核拒绝和不可用均提示用户且不重发，日志不包含响应和提交内容', async () => {
+  for (const [statusCode, message] of [[422, '内容未通过安全检查'], [503, '审核暂不可用']]) {
+    const { calls, request } = harness();
+    const pending = request({
+      url: '/api/companion/status', method: 'PUT', data: { text: 'private-draft' },
+    });
+    calls.requests[0].success({
+      statusCode, data: { message, details: { text: 'private-draft', openid: 'private-id' } },
+    });
+    await assert.rejects(pending, e => e.statusCode === statusCode && e.message === message);
+    assert.deepEqual(calls.titles, [message]);
+    assert.equal(calls.requests.length, 1);
+    assert.doesNotMatch(JSON.stringify(calls.logs), /private-|openid|审核|安全检查/);
+  }
+});
+
+test('网络异常日志不输出微信的原始异常、请求头或查询参数', async () => {
+  const { calls, request } = harness();
+  const pending = request({ url: '/profile?ref=private-ref', retry: 0 });
+  calls.requests[0].fail({ errMsg: 'private-detail', header: { Authorization: 'Bearer private-id' } });
+  await assert.rejects(pending, e => e.message.includes('网络连接失败'));
+  assert.doesNotMatch(JSON.stringify(calls.logs), /private-|Authorization|Bearer/);
 });
 
 test('GET 网络失败只重试一次，最终失败关闭 loading 并提示', async () => {

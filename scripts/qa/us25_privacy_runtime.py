@@ -77,7 +77,8 @@ def scan_runtime(stack, actors, public_material, secret_literals):
     private = stack.sql("SELECT CONCAT('studentNo=',COALESCE(student_no,''),"
                         "' phone=',COALESCE(phone,''),' openid=',openid) FROM auth "
                         f"WHERE user_id IN ({alice.user_id},{bob.user_id})")
-    logs = stack.execute("logs", "--no-color", "api", "web")
+    services = ("api", "web", "algo")
+    logs = stack.execute("logs", "--no-color", *services)
     expect(all(len(text.encode()) <= 4 * 1024 * 1024
                for text in (private, logs, public_material)), "Runtime material exceeds scan bound")
     public = public_material + "\n" + logs
@@ -100,7 +101,8 @@ def scan_runtime(stack, actors, public_material, secret_literals):
     expect(summaries["public_responses"]["candidate_lines"] == 0
            and summaries["application_log"]["candidate_lines"] == 0,
            "Public/log PII candidates require review")
-    return {"channels": summaries, "private_positive_control_matched": True,
+    return {"channels": summaries, "log_services": list(services),
+            "private_positive_control_matched": True,
             "private_canary_leaks": 0, "raw_material_retained": False,
             "scope": "Real isolated API/MySQL/log output with synthetic identities; "
                      "not a live-user compliance or independent-review conclusion."}

@@ -142,6 +142,11 @@ def extra_checks(context, stack, config):
                                      ("companion_ticket", "reporter_id"),
                                      ("credit_event", "user_id")]}
 
+    # A rejected replacement must also preserve a previously published status and its expiry.
+    saved_status = code(f, base + "/status", {
+        "group": "INTENT", "mood": "找自习搭", "text": "图书馆自习，一起交流读书笔记。"
+    }, method="PUT")
+    expect(saved_status["text"], "图书馆自习，一起交流读书笔记。")
     for marker, expected in [("CI_PROVIDER_BLOCK", 422), ("CI_PROVIDER_REVIEW", 422),
                              ("CI_PROVIDER_INVALID_JSON", 503),
                              ("CI_PROVIDER_TRUNCATED", 503),
@@ -149,14 +154,19 @@ def extra_checks(context, stack, config):
         def rejected(marker=marker, expected=expected):
             before = snapshot()
             bio = code(f, base + "/me", method="GET")["bio"]
-            status = code(f, base + "/me", method="GET")["status"]
             needs = sql(f"SELECT COUNT(*) FROM buddy_demand WHERE user_id={f['userId']}")
             payload = {"rating": 5, "text": marker}
             code(b, fresh_path + "/reviews", payload, expected=expected)
             code(b, fresh_path + "/messages", {"clientId": marker, "text": marker},
                  expected=expected)
-            code(f, base + "/status", {"group": "MOOD", "mood": "开心", "text": marker},
-                 method="PUT", expected=expected)
+            update = {"group": "MOOD", "mood": "开心", "text": marker}
+            error = code(f, base + "/status", update, method="PUT", expected=expected)
+            # Only allow the public error contract into the artifact, never a provider body.
+            public_message = {
+                "CI_PROVIDER_BLOCK": "内容未通过安全检查",
+                "CI_PROVIDER_REVIEW": "内容未通过自动审核，请修改或补充说明后重试",
+            }.get(marker, "AI 审核暂不可用，内容未提交，请稍后重试")
+            expect(error, {"code": expected, "message": public_message, "data": None})
             code(f, "/api/match/applications", {"source": "PROFILE", "targetUserId": b["userId"],
                                                "context": marker}, expected=expected)
             code(f, base + "/tickets", {"type": "REPORT", "objectType": "NEED",
@@ -171,15 +181,26 @@ def extra_checks(context, stack, config):
             expect(sql(f"SELECT COUNT(*) FROM buddy_demand WHERE user_id={f['userId']}"), needs)
             current = code(f, base + "/me", method="GET")
             expect(current["bio"], bio)
-            expect(current["status"], status)
-            return {"entrypoints": 7, "http": expected, "database_unchanged": True}
+            expect(current["status"], saved_status)
+            public = code(a, base + f"/profiles/{f['userId']}", method="GET")
+            expect(public["status"], saved_status)
+            return {"entrypoints": 7, "http": expected, "database_unchanged": True,
+                    "previous_status_and_expiry_preserved": True,
+                    "status_example": {"method": "PUT", "path": base + "/status",
+                                       "json": update, "response": error}}
         check("M6-AI " + marker + " 七个文本入口失败均不写库", rejected)
 
     def anonymous_fields():
-        result = code(e, base + "/credit", method="GET")
+        # Check actual review, attendance and penalty projections, not an empty event list.
+        events = [event for actor in (a, b, e)
+                  for event in code(actor, base + "/credit", method="GET")["events"]]
         expected = {"id", "kind", "delta", "scoreAfter", "createdAt"}
-        assert all(set(event) == expected for event in result["events"])
-        return {"event_fields": sorted(expected), "events_checked": len(result["events"])}
+        kinds = {event["kind"] for event in events}
+        expect(kinds, {"REVIEW", "ATTENDANCE", "NO_SHOW"})
+        for event in events:
+            expect(set(event), expected)
+        return {"event_fields": sorted(expected), "event_kinds": sorted(kinds),
+                "events_checked": len(events)}
     check("M6-06 信用事件只返回匿名字段白名单", anonymous_fields)
 
     week8_checks(context, acceptance, stack)
@@ -198,7 +219,8 @@ def extra_checks(context, stack, config):
         actors = [SimpleNamespace(user_id=x["userId"], token=x["token"]) for x in [a, b]]
         secrets = [config[key] for key in ["JWT_SECRET", "ANON_ID_SECRET", "MYSQL_PASSWORD",
                                           "REDIS_PASSWORD", "MODERATION_AI_API_KEY"]]
-        return scan_runtime(stack, actors, "\n".join(public), secrets)
+        # The synthetic marker is present only in rejected submissions, never in public data.
+        return scan_runtime(stack, actors, "\n".join(public), [*secrets, "CI_PROVIDER_"])
     check("M6-07 真实响应与应用日志PII扫描及私有字段阳性对照", privacy)
 
     def hashed_login():

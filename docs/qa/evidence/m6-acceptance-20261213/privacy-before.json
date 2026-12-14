@@ -1,0 +1,83 @@
+{
+  "source": "develop@8c8842a1ae6a4df33242bb3bf0352e0e018e070f",
+  "recorded_at": "2026-12-13T09:56:55.409428+00:00",
+  "environment": "loopback Spring Boot 3.2.1 + H2 MySQL mode + FastAPI + synthetic CI provider + fakeredis; synthetic accounts only",
+  "independent_human_review": false,
+  "examples": [
+    {
+      "method": "GET",
+      "path": "/api/companion/credit",
+      "http": 401,
+      "response": {
+        "code": 401,
+        "message": "请先登录",
+        "data": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/companion/summary",
+      "http": 403,
+      "response": {
+        "code": 403,
+        "message": "无权访问",
+        "data": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/companion/conversations/1/messages",
+      "http": 403,
+      "response": {
+        "code": 403,
+        "message": "这不是你的对话",
+        "data": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/companion/credit",
+      "http": 200,
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "summary": {
+            "score": 80,
+            "attended": 0,
+            "reviewed": 0
+          },
+          "events": []
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/companion/tickets",
+      "http": 200,
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "id": 1
+        }
+      },
+      "request": {
+        "type": "DISPUTE",
+        "objectType": "CONVERSATION",
+        "objectId": 1,
+        "reason": "合成演练：到达约定地点后未见对方。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/companion/tickets/1",
+      "http": 403,
+      "response": {
+        "code": 403,
+        "message": "无权访问",
+        "data": null
+      }
+    }
+  ]
+}

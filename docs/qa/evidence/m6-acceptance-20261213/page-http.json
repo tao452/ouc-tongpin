@@ -1,0 +1,395 @@
+{
+  "source": "acb5af6fb35da70b3aa315fd9e1327b995c097d2",
+  "recorded_at": "2026-12-13T10:09:40.450Z",
+  "environment": "Node.js 22 + app.js, utils/request.js, utils/companion.js, pages/status and pages/chat with wx.request adapted to loopback HTTP, H2 MySQL mode, synthetic accounts and AI provider",
+  "wechat_devtools": false,
+  "independent_human_review": false,
+  "results": [
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 422,
+      "banner": "内容未通过安全检查",
+      "draft_preserved": true,
+      "saving": false,
+      "navigate_back": false
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 503,
+      "banner": "AI 审核暂不可用，内容未提交，请稍后重试",
+      "draft_preserved": true,
+      "saving": false,
+      "navigate_back": false
+    },
+    {
+      "status_retry": 200,
+      "peer_sees_updated_status": true,
+      "navigate_back": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/companion/conversations/2/reviews",
+      "http": 422,
+      "banner": "内容未通过自动审核，请修改或补充说明后重试",
+      "draft_preserved": true,
+      "review_open": true,
+      "reviewing": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/companion/conversations/2/reviews",
+      "http": 503,
+      "banner": "AI 审核暂不可用，内容未提交，请稍后重试",
+      "draft_preserved": true,
+      "review_open": true,
+      "reviewing": false
+    }
+  ],
+  "auth_requests_without_previous_credentials": 8,
+  "error_logs": [
+    [
+      "[请求错误]",
+      422
+    ],
+    [
+      "[请求错误]",
+      503
+    ],
+    [
+      "[请求错误]",
+      422
+    ],
+    [
+      "[请求错误]",
+      503
+    ],
+    [
+      "[请求错误]",
+      409
+    ]
+  ],
+  "examples": [
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 422,
+      "request": {
+        "group": "INTENT",
+        "mood": "找自习搭",
+        "text": "CI_PROVIDER_BLOCK"
+      },
+      "response": {
+        "code": 422,
+        "message": "内容未通过安全检查",
+        "data": null
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 503,
+      "request": {
+        "group": "INTENT",
+        "mood": "找自习搭",
+        "text": "CI_PROVIDER_UNAVAILABLE"
+      },
+      "response": {
+        "code": 503,
+        "message": "AI 审核暂不可用，内容未提交，请稍后重试",
+        "data": null
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/companion/status",
+      "http": 200,
+      "request": {
+        "group": "INTENT",
+        "mood": "找自习搭",
+        "text": "周末一起读书。"
+      },
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "groupName": "INTENT",
+          "mood": "找自习搭",
+          "text": "周末一起读书。",
+          "expiresAt": "2026-12-14T10:09:39.819+00:00"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/companion/credit",
+      "http": 200,
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "summary": {
+            "score": 80,
+            "attended": 0,
+            "reviewed": 0
+          },
+          "events": []
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/companion/conversations/2/attendance",
+      "http": 200,
+      "request": {},
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "id": 2,
+          "counterpart": {
+            "userId": 10,
+            "nickname": "同行乙",
+            "avatarUrl": null,
+            "bio": "本地合成演示账号",
+            "tabooTags": [],
+            "wantTags": [
+              "自习搭子"
+            ],
+            "skillTags": [
+              "学习"
+            ],
+            "interestTags": [
+              "阅读"
+            ],
+            "status": null,
+            "verified": true,
+            "credit": {
+              "score": 80,
+              "attended": 0,
+              "reviewed": 0
+            }
+          },
+          "topics": [
+            "最近想参加什么活动？",
+            "这周哪天有空？",
+            "最喜欢校园里的哪个角落？",
+            "你通常在哪个食堂吃饭？",
+            "最近在看什么书？",
+            "想一起尝试什么运动？",
+            "你更喜欢清晨还是傍晚？",
+            "下次一起去看海吗？",
+            "有什么想推荐的电影？",
+            "自习时喜欢安静还是讨论？",
+            "今天有什么开心的小事？",
+            "我们约在哪里见面？"
+          ],
+          "myAttendance": true,
+          "otherAttendance": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/companion/conversations/2/attendance",
+      "http": 200,
+      "request": {},
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "id": 2,
+          "counterpart": {
+            "userId": 9,
+            "nickname": "同行甲",
+            "avatarUrl": null,
+            "bio": "本地合成演示账号",
+            "tabooTags": [],
+            "wantTags": [
+              "自习搭子"
+            ],
+            "skillTags": [
+              "学习"
+            ],
+            "interestTags": [
+              "阅读"
+            ],
+            "status": {
+              "groupName": "INTENT",
+              "mood": "找自习搭",
+              "text": "周末一起读书。",
+              "expiresAt": "2026-12-14T10:09:39.819+00:00"
+            },
+            "verified": true,
+            "credit": {
+              "score": 82,
+              "attended": 1,
+              "reviewed": 0
+            }
+          },
+          "topics": [
+            "最近想参加什么活动？",
+            "这周哪天有空？",
+            "最喜欢校园里的哪个角落？",
+            "你通常在哪个食堂吃饭？",
+            "最近在看什么书？",
+            "想一起尝试什么运动？",
+            "你更喜欢清晨还是傍晚？",
+            "下次一起去看海吗？",
+            "有什么想推荐的电影？",
+            "自习时喜欢安静还是讨论？",
+            "今天有什么开心的小事？",
+            "我们约在哪里见面？"
+          ],
+          "myAttendance": true,
+          "otherAttendance": true,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/companion/credit",
+      "http": 200,
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "summary": {
+            "score": 82,
+            "attended": 1,
+            "reviewed": 0
+          },
+          "events": [
+            {
+              "id": 3,
+              "kind": "ATTENDANCE",
+              "delta": 2,
+              "scoreAfter": 82,
+              "createdAt": "2026-12-13T10:09:40.038+00:00"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/companion/conversations/2/reviews",
+      "http": 422,
+      "request": {
+        "rating": 5,
+        "text": "CI_PROVIDER_REVIEW"
+      },
+      "response": {
+        "code": 422,
+        "message": "内容未通过自动审核，请修改或补充说明后重试",
+        "data": null
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/companion/conversations/2/reviews",
+      "http": 503,
+      "request": {
+        "rating": 5,
+        "text": "CI_PROVIDER_UNAVAILABLE"
+      },
+      "response": {
+        "code": 503,
+        "message": "AI 审核暂不可用，内容未提交，请稍后重试",
+        "data": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/companion/credit",
+      "http": 200,
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "summary": {
+            "score": 82,
+            "attended": 1,
+            "reviewed": 0
+          },
+          "events": [
+            {
+              "id": 3,
+              "kind": "ATTENDANCE",
+              "delta": 2,
+              "scoreAfter": 82,
+              "createdAt": "2026-12-13T10:09:40.038+00:00"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/companion/conversations/2/reviews",
+      "http": 200,
+      "request": {
+        "rating": 5,
+        "text": "如约到达，认真交流。"
+      },
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "score": 83,
+          "attended": 1,
+          "reviewed": 1
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/companion/conversations/2/reviews",
+      "http": 409,
+      "request": {
+        "rating": 5,
+        "text": ""
+      },
+      "response": {
+        "code": 409,
+        "message": "你已评价过这位搭子，每个方向只能评价一次",
+        "data": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/companion/credit",
+      "http": 200,
+      "response": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "summary": {
+            "score": 83,
+            "attended": 1,
+            "reviewed": 1
+          },
+          "events": [
+            {
+              "id": 4,
+              "kind": "REVIEW",
+              "delta": 1,
+              "scoreAfter": 83,
+              "createdAt": "2026-12-13T10:09:40.347+00:00"
+            },
+            {
+              "id": 3,
+              "kind": "ATTENDANCE",
+              "delta": 2,
+              "scoreAfter": 82,
+              "createdAt": "2026-12-13T10:09:40.038+00:00"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

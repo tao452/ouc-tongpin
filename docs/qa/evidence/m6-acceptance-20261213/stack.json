@@ -1,0 +1,524 @@
+{
+  "develop": {
+    "run": "https://github.com/tao452/ouc-tongpin/actions/runs/49094761323/attempts/2",
+    "artifact_id": 16667952490,
+    "digest": "sha256:9f12ddd9dc70fde08eb6fdf40e7b17c261ab471ea6b8fd1580468a3f7be6c878",
+    "source_commit": "8c8842a1ae6a4df33242bb3bf0352e0e018e070f",
+    "independent_human_review": false,
+    "model_accuracy_evaluated": false,
+    "companion_totals": {
+      "passed": 43,
+      "failed": 0
+    },
+    "s3_passed": 11
+  },
+  "candidate": {
+    "run": "https://github.com/tao452/ouc-tongpin/actions/runs/49096491674/attempts/1",
+    "artifact_id": 16668773242,
+    "digest": "sha256:2d1aabe156c555b1b65b3b5bdf5d26c4ab5d3c56eeae2ce4d3837ae60c6af43d",
+    "source_commit": "acb5af6fb35da70b3aa315fd9e1327b995c097d2",
+    "independent_human_review": false,
+    "model_accuracy_evaluated": false,
+    "companion_totals": {
+      "passed": 43,
+      "failed": 0
+    },
+    "s3_passed": 11,
+    "companion_subset": [
+      {
+        "case": "M6-AI CI_PROVIDER_BLOCK 七个文本入口失败均不写库",
+        "result": "PASS",
+        "evidence": {
+          "entrypoints": 7,
+          "http": 422,
+          "database_unchanged": true,
+          "previous_status_and_expiry_preserved": true,
+          "status_example": {
+            "method": "PUT",
+            "path": "/api/companion/status",
+            "json": {
+              "group": "MOOD",
+              "mood": "开心",
+              "text": "CI_PROVIDER_BLOCK"
+            },
+            "response": {
+              "code": 422,
+              "message": "内容未通过安全检查",
+              "data": null
+            }
+          }
+        },
+        "seconds": 1.069
+      },
+      {
+        "case": "M6-AI CI_PROVIDER_REVIEW 七个文本入口失败均不写库",
+        "result": "PASS",
+        "evidence": {
+          "entrypoints": 7,
+          "http": 422,
+          "database_unchanged": true,
+          "previous_status_and_expiry_preserved": true,
+          "status_example": {
+            "method": "PUT",
+            "path": "/api/companion/status",
+            "json": {
+              "group": "MOOD",
+              "mood": "开心",
+              "text": "CI_PROVIDER_REVIEW"
+            },
+            "response": {
+              "code": 422,
+              "message": "内容未通过自动审核，请修改或补充说明后重试",
+              "data": null
+            }
+          }
+        },
+        "seconds": 1.033
+      },
+      {
+        "case": "M6-AI CI_PROVIDER_INVALID_JSON 七个文本入口失败均不写库",
+        "result": "PASS",
+        "evidence": {
+          "entrypoints": 7,
+          "http": 503,
+          "database_unchanged": true,
+          "previous_status_and_expiry_preserved": true,
+          "status_example": {
+            "method": "PUT",
+            "path": "/api/companion/status",
+            "json": {
+              "group": "MOOD",
+              "mood": "开心",
+              "text": "CI_PROVIDER_INVALID_JSON"
+            },
+            "response": {
+              "code": 503,
+              "message": "AI 审核暂不可用，内容未提交，请稍后重试",
+              "data": null
+            }
+          }
+        },
+        "seconds": 1.026
+      },
+      {
+        "case": "M6-AI CI_PROVIDER_TRUNCATED 七个文本入口失败均不写库",
+        "result": "PASS",
+        "evidence": {
+          "entrypoints": 7,
+          "http": 503,
+          "database_unchanged": true,
+          "previous_status_and_expiry_preserved": true,
+          "status_example": {
+            "method": "PUT",
+            "path": "/api/companion/status",
+            "json": {
+              "group": "MOOD",
+              "mood": "开心",
+              "text": "CI_PROVIDER_TRUNCATED"
+            },
+            "response": {
+              "code": 503,
+              "message": "AI 审核暂不可用，内容未提交，请稍后重试",
+              "data": null
+            }
+          }
+        },
+        "seconds": 1.033
+      },
+      {
+        "case": "M6-AI CI_PROVIDER_UNAVAILABLE 七个文本入口失败均不写库",
+        "result": "PASS",
+        "evidence": {
+          "entrypoints": 7,
+          "http": 503,
+          "database_unchanged": true,
+          "previous_status_and_expiry_preserved": true,
+          "status_example": {
+            "method": "PUT",
+            "path": "/api/companion/status",
+            "json": {
+              "group": "MOOD",
+              "mood": "开心",
+              "text": "CI_PROVIDER_UNAVAILABLE"
+            },
+            "response": {
+              "code": 503,
+              "message": "AI 审核暂不可用，内容未提交，请稍后重试",
+              "data": null
+            }
+          }
+        },
+        "seconds": 1.047
+      },
+      {
+        "case": "M6-06 信用事件只返回匿名字段白名单",
+        "result": "PASS",
+        "evidence": {
+          "event_fields": [
+            "createdAt",
+            "delta",
+            "id",
+            "kind",
+            "scoreAfter"
+          ],
+          "event_kinds": [
+            "ATTENDANCE",
+            "NO_SHOW",
+            "REVIEW"
+          ],
+          "events_checked": 14
+        },
+        "seconds": 0.012
+      },
+      {
+        "case": "M6-07 真实响应与应用日志PII扫描及私有字段阳性对照",
+        "result": "PASS",
+        "evidence": {
+          "channels": {
+            "private_auth": {
+              "lines_scanned": 2,
+              "candidate_lines": 2
+            },
+            "public_responses": {
+              "lines_scanned": 12,
+              "candidate_lines": 0
+            },
+            "application_log": {
+              "lines_scanned": 92,
+              "candidate_lines": 0
+            }
+          },
+          "log_services": [
+            "api",
+            "web",
+            "algo"
+          ],
+          "private_positive_control_matched": true,
+          "private_canary_leaks": 0,
+          "raw_material_retained": false,
+          "scope": "Real isolated API/MySQL/log output with synthetic identities; not a live-user compliance or independent-review conclusion."
+        },
+        "seconds": 0.447
+      },
+      {
+        "case": "M6-08 微信登录标识以隔离HMAC假名存储",
+        "result": "PASS",
+        "evidence": {
+          "unique_hmac_identities": 7,
+          "raw_values_retained": false
+        },
+        "seconds": 0.083
+      }
+    ],
+    "s3": {
+      "status": "PASS",
+      "at": "2026-12-13T10:10:39.957682+00:00",
+      "environment": "disposable MySQL8/Redis7/Java17/Nginx; synthetic AI provider",
+      "cases": [
+        {
+          "name": "Crisis alert survives 14 concurrent rejected business writes",
+          "status": "PASS",
+          "evidence": {
+            "concurrency": 14,
+            "http": 422,
+            "alerts": 1,
+            "occurrences": 14
+          }
+        },
+        {
+          "name": "All seven live content entry points create alerts",
+          "status": "PASS",
+          "evidence": {
+            "sources": [
+              "APPLICATION",
+              "MESSAGE",
+              "NEED",
+              "PROFILE",
+              "REPORT",
+              "REVIEW",
+              "STATUS"
+            ],
+            "all_rejected_http": 422
+          }
+        },
+        {
+          "name": "Permissions, boundaries, audit and expiry",
+          "status": "PASS",
+          "evidence": {
+            "anonymous": 401,
+            "non_admin": 403,
+            "empty_long_note": 400,
+            "parallel_claim": [
+              200,
+              409
+            ],
+            "duplicate_close": 409,
+            "expired_text": null
+          }
+        },
+        {
+          "name": "C1 context, C2 help and C3 near-term signals",
+          "status": "PASS",
+          "evidence": {
+            "grades": [
+              1,
+              2,
+              3
+            ],
+            "manual_triage_only": true
+          }
+        },
+        {
+          "name": "Visible browser queue -> claim -> resolve",
+          "status": "PASS",
+          "evidence": {
+            "screenshots": 3,
+            "automated_browser": true,
+            "independent_human_review": false
+          }
+        },
+        {
+          "name": "Canary 5% and authenticated read load",
+          "status": "PASS",
+          "evidence": {
+            "requests": 200,
+            "concurrency": 5,
+            "slots": {
+              "api": 190,
+              "api-canary": 10
+            },
+            "routes": {
+              "/api/companion/me": {
+                "requests": 67,
+                "errors": 0,
+                "p50_ms": 23.289,
+                "p95_ms": 36.839,
+                "p99_ms": 51.642
+              },
+              "/api/companion/credit": {
+                "requests": 67,
+                "errors": 0,
+                "p50_ms": 15.178,
+                "p95_ms": 30.296,
+                "p99_ms": 30.856
+              },
+              "/api/companion/conversations": {
+                "requests": 66,
+                "errors": 0,
+                "p50_ms": 26.829,
+                "p95_ms": 46.114,
+                "p99_ms": 62.347
+              }
+            }
+          }
+        },
+        {
+          "name": "Canary 20% and authenticated read load",
+          "status": "PASS",
+          "evidence": {
+            "requests": 200,
+            "concurrency": 10,
+            "slots": {
+              "api": 153,
+              "api-canary": 47
+            },
+            "routes": {
+              "/api/companion/me": {
+                "requests": 67,
+                "errors": 0,
+                "p50_ms": 31.902,
+                "p95_ms": 50.538,
+                "p99_ms": 73.488
+              },
+              "/api/companion/credit": {
+                "requests": 67,
+                "errors": 0,
+                "p50_ms": 22.806,
+                "p95_ms": 36.931,
+                "p99_ms": 52.383
+              },
+              "/api/companion/conversations": {
+                "requests": 66,
+                "errors": 0,
+                "p50_ms": 39.073,
+                "p95_ms": 52.994,
+                "p99_ms": 66.454
+              }
+            }
+          }
+        },
+        {
+          "name": "Canary 50% and authenticated read load",
+          "status": "PASS",
+          "evidence": {
+            "requests": 200,
+            "concurrency": 20,
+            "slots": {
+              "api": 96,
+              "api-canary": 104
+            },
+            "routes": {
+              "/api/companion/me": {
+                "requests": 67,
+                "errors": 0,
+                "p50_ms": 47.241,
+                "p95_ms": 91.544,
+                "p99_ms": 96.781
+              },
+              "/api/companion/credit": {
+                "requests": 67,
+                "errors": 0,
+                "p50_ms": 35.557,
+                "p95_ms": 64.588,
+                "p99_ms": 82.56
+              },
+              "/api/companion/conversations": {
+                "requests": 66,
+                "errors": 0,
+                "p50_ms": 55.257,
+                "p95_ms": 98.205,
+                "p99_ms": 146.965
+              }
+            }
+          }
+        },
+        {
+          "name": "Canary 100% and authenticated read load",
+          "status": "PASS",
+          "evidence": {
+            "requests": 200,
+            "concurrency": 20,
+            "slots": {
+              "api-canary": 200
+            },
+            "routes": {
+              "/api/companion/me": {
+                "requests": 67,
+                "errors": 0,
+                "p50_ms": 47.377,
+                "p95_ms": 85.836,
+                "p99_ms": 102.4
+              },
+              "/api/companion/credit": {
+                "requests": 67,
+                "errors": 0,
+                "p50_ms": 32.275,
+                "p95_ms": 55.222,
+                "p99_ms": 78.471
+              },
+              "/api/companion/conversations": {
+                "requests": 66,
+                "errors": 0,
+                "p50_ms": 55.535,
+                "p95_ms": 82.475,
+                "p99_ms": 109.831
+              }
+            }
+          }
+        },
+        {
+          "name": "Unhealthy candidate refused; one-command rollback",
+          "status": "PASS",
+          "evidence": {
+            "rollback_seconds": 0.34,
+            "stable_probes": 40,
+            "credit_before_after": [
+              82,
+              82
+            ],
+            "data_destroyed": false
+          }
+        },
+        {
+          "name": "Accepted release can roll back to previous image",
+          "status": "PASS",
+          "evidence": {
+            "stable": "api"
+          }
+        }
+      ],
+      "baseline_commit": "f843ec43ffbf6e6f3758014da3a78418d72a13a8",
+      "candidate_image": "sha256:4486bf2ba40121c8b4692a887d4a332f1957867bb9981777ca3d514cd4ed910c",
+      "baseline_image": "sha256:a9eef74706c0ad92a3753127be23bb5f45ab954ac9933e051120ade7de99bfe7"
+    },
+    "rollout_history": [
+      {
+        "action": "init",
+        "at": "2026-12-13T10:11:23.734832+00:00",
+        "stable": "api",
+        "candidate": null,
+        "percent": 0
+      },
+      {
+        "action": "stage",
+        "at": "2026-12-13T10:11:29.696061+00:00",
+        "stable": "api",
+        "candidate": "api-canary",
+        "percent": 0
+      },
+      {
+        "action": "traffic",
+        "at": "2026-12-13T10:11:30.319471+00:00",
+        "stable": "api",
+        "candidate": "api-canary",
+        "percent": 5
+      },
+      {
+        "action": "traffic",
+        "at": "2026-12-13T10:11:35.394273+00:00",
+        "stable": "api",
+        "candidate": "api-canary",
+        "percent": 20
+      },
+      {
+        "action": "traffic",
+        "at": "2026-12-13T10:11:40.214742+00:00",
+        "stable": "api",
+        "candidate": "api-canary",
+        "percent": 50
+      },
+      {
+        "action": "traffic",
+        "at": "2026-12-13T10:11:44.938364+00:00",
+        "stable": "api",
+        "candidate": "api-canary",
+        "percent": 100
+      },
+      {
+        "action": "traffic",
+        "at": "2026-12-13T10:11:49.577862+00:00",
+        "stable": "api",
+        "candidate": "api-canary",
+        "percent": 50
+      },
+      {
+        "action": "rollback",
+        "at": "2026-12-13T10:11:50.361599+00:00",
+        "stable": "api",
+        "candidate": "api-canary",
+        "percent": 0
+      },
+      {
+        "action": "traffic",
+        "at": "2026-12-13T10:11:58.043950+00:00",
+        "stable": "api",
+        "candidate": "api-canary",
+        "percent": 100
+      },
+      {
+        "action": "accept",
+        "at": "2026-12-13T10:11:58.408249+00:00",
+        "stable": "api-canary",
+        "candidate": null,
+        "percent": 0
+      },
+      {
+        "action": "rollback",
+        "at": "2026-12-13T10:11:58.758849+00:00",
+        "stable": "api",
+        "candidate": null,
+        "percent": 0
+      }
+    ]
+  }
+}

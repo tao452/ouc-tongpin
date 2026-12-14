@@ -281,6 +281,8 @@ import { ref, computed, onMounted } from "vue";
 import CrisisPanel from "./CrisisPanel.vue";
 const crisisPanel = ref(null);
 const token = ref(localStorage.getItem("ouc_ops_token") || "");
+// 退出或开始新登录后，旧请求不能恢复后台、写回令牌或影响新会话。
+let session = 0;
 const tokenInput = ref(""),
   authenticated = ref(false),
   loading = ref(false),
@@ -339,6 +341,7 @@ const filtered = computed(() =>
   ),
 );
 async function api(path, method = "GET", data) {
+  const started = session;
   const response = await fetch("/api/admin/companion" + path, {
     method,
     headers: {
@@ -347,12 +350,16 @@ async function api(path, method = "GET", data) {
     },
     body: data ? JSON.stringify(data) : undefined,
   });
-  const result = await response.json();
-  if (!response.ok) {
-    if (response.status === 401 || response.status === 403)
-      authenticated.value = false;
-    throw new Error(result.message || "请求失败");
+  if (response.status === 401 || response.status === 403) {
+    const message = response.status === 401 ? "登录已失效，请重新登录" : "无权访问";
+    if (started === session) {
+      logout();
+      error.value = message;
+    }
+    throw new Error(message);
   }
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.message || "请求失败");
   return result.data;
 }
 const fieldNames = {
@@ -395,15 +402,16 @@ function humanValue(key, value) {
   );
 }
 async function openDetail(row) {
+  const started = session;
   detail.value = row;
   detailContext.value = null;
   detailError.value = "";
   if (!["REPORT", "DISPUTE"].includes(current.value)) return;
   try {
     const context = await api("/tickets/" + row.id);
-    if (detail.value?.id === row.id) detailContext.value = context;
+    if (started === session && detail.value?.id === row.id) detailContext.value = context;
   } catch (e) {
-    detailError.value = e.message;
+    if (started === session && detail.value?.id === row.id) detailError.value = e.message;
   }
 }
 function stateText(row) {
@@ -428,6 +436,7 @@ function stateText(row) {
   );
 }
 async function refresh() {
+  const started = session;
   if (current.value === "CRISIS" && authenticated.value) {
     await crisisPanel.value?.refresh();
     return;
@@ -439,21 +448,18 @@ async function refresh() {
       api("/summary"),
       api("/items?type=" + current.value),
     ]);
+    if (started !== session) return;
     summary.value = s;
     rows.value = r;
     authenticated.value = true;
     localStorage.setItem("ouc_ops_token", token.value);
-  } catch (e) {
-    // 服务端已拒绝（api() 会把 authenticated 置为 false）时不能覆盖为 true，
-    // 否则普通用户 403 也能进入后台。这里只保留错误提示，不放行、不伪造数据。
-    const unauthorized = /401|403|无权|Unauthorized/i.test(e?.message || "");
-    error.value = unauthorized
-      ? "无权访问"
-      : "运营数据接口暂未响应，请确认后端服务已启动后重试。";
+  } catch {
+    if (started !== session) return;
+    error.value = "运营数据接口暂未响应，请确认后端服务已启动后重试。";
     summary.value = {};
     rows.value = [];
   } finally {
-    loading.value = false;
+    if (started === session) loading.value = false;
   }
 }
 async function select(key) {
@@ -463,11 +469,16 @@ async function select(key) {
   await refresh();
 }
 async function loginToken() {
+  if (loading.value) return;
+  session++;
   token.value = tokenInput.value.trim();
+  tokenInput.value = "";
   await refresh();
 }
 
 async function loginLocal() {
+  if (loading.value) return;
+  const started = ++session;
   loading.value = true;
   error.value = "";
   try {
@@ -476,10 +487,11 @@ async function loginLocal() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: "local-buddy-admin" }),
     });
+    if (started !== session) return;
 
     // 服务端仍是唯一授权方：401/403 直接拒绝，不做任何前端降级放行。
     if (response.status === 401 || response.status === 403) {
-      authenticated.value = false;
+      logout();
       error.value = "无权访问";
       return;
     }
@@ -490,11 +502,13 @@ async function loginLocal() {
     }
 
     const result = await response.json();
+    if (started !== session) return;
     if (!response.ok) throw new Error(result.message || "本地登录失败");
 
     token.value = result.token;
     await refresh();
   } catch (e) {
+    if (started !== session) return;
     // 后端未就绪/网络异常只给出提示并停留在登录页，不使用假令牌进入后台。
     const unauthorized = /401|403|无权|Unauthorized/i.test(e?.message || "");
     authenticated.value = false;
@@ -502,15 +516,29 @@ async function loginLocal() {
       ? "无权访问"
       : e?.message || "运营数据接口暂未响应，请确认后端服务已启动后重试";
   } finally {
-    loading.value = false;
+    if (started === session) loading.value = false;
   }
 }
 function logout() {
+  session++;
   localStorage.removeItem("ouc_ops_token");
   token.value = "";
+  tokenInput.value = "";
   authenticated.value = false;
+  loading.value = false;
+  acting.value = false;
+  current.value = "NEED";
+  query.value = "";
+  error.value = "";
   rows.value = [];
   summary.value = {};
+  detail.value = null;
+  detailContext.value = null;
+  detailError.value = "";
+  actionRow.value = null;
+  action.value = "";
+  reason.value = "";
+  actionError.value = "";
 }
 function crisisUnauthorized() {
   logout();
@@ -524,6 +552,7 @@ function openAction(row, value) {
 }
 async function submitAction() {
   if (acting.value) return;
+  const started = session;
   acting.value = true;
   try {
     await api("/actions", "POST", {
@@ -532,12 +561,13 @@ async function submitAction() {
       action: action.value,
       reason: reason.value.trim(),
     });
+    if (started !== session) return;
     actionRow.value = null;
     await refresh();
   } catch (e) {
-    actionError.value = e.message;
+    if (started === session) actionError.value = e.message;
   } finally {
-    acting.value = false;
+    if (started === session) acting.value = false;
   }
 }
 onMounted(() => {
