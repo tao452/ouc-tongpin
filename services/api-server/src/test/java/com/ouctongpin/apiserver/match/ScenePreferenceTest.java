@@ -24,4 +24,29 @@ class ScenePreferenceTest {
         assertEquals(0, ScenePreference.apply(0, "运动", List.of()).score());
         assertEquals(70, ScenePreference.apply(100, "学习", List.of("篮球")).score());
     }
+
+    // ---------- 场景命中与画像走同一套语义归一（写法差异不漏命中） ----------
+
+    @Test void sceneHitUsesSameCanonicalAsProfileScorer() {
+        // 同义归一：打篮球/蓝球 → 篮球，看电影 → 电影，应与规范词一样命中场景。
+        assertEquals(85, ScenePreference.apply(78, "运动", List.of("打篮球")).score());
+        assertEquals(85, ScenePreference.apply(78, "运动", List.of("蓝球")).score());
+        assertEquals(85, ScenePreference.apply(78, "娱乐", List.of("看电影")).score());
+        assertEquals(1, ScenePreference.apply(78, "运动", List.of("打篮球")).matchedTags().size());
+        // 活动词表侧也归一：娱乐词表含「看电影」，归一后与「电影」同一集合，不重复计分。
+        var both = ScenePreference.apply(78, "娱乐", List.of("电影", "看电影"));
+        assertEquals(85, both.score());
+        assertEquals(2, both.matchedTags().size());
+    }
+
+    @Test void sceneHitKeepsTabooAndHierarchyBoundaries() {
+        // 「搭子」后缀仍被去掉后归一。
+        assertEquals(85, ScenePreference.apply(78, "运动", List.of("篮球搭子")).score());
+        // 概念层级不用于场景命中：球类/运动 不与篮球等同，避免扩大加分范围。
+        assertTrue(ScenePreference.apply(78, "运动", List.of("球类")).matchedTags().isEmpty());
+        // 否定词语义不误命中：不喜欢电影 ≠ 喜欢电影。
+        assertTrue(ScenePreference.apply(78, "娱乐", List.of("不喜欢电影")).matchedTags().isEmpty());
+        // 空串 / 空白归一后不算命中。
+        assertTrue(ScenePreference.apply(78, "运动", List.of("  ")).matchedTags().isEmpty());
+    }
 }
