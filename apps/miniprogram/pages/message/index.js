@@ -12,7 +12,7 @@ screen({
     // 搭子视图：只从已有字段派生，不依赖任何新接口。
     const buddies = items.map((item) => {
       const p = item.counterpart || {};
-      const tags = (p.interestTags || []).concat(p.skillTags || []).slice(0, 3);
+      const tags = (p.interestTags || []).concat(p.wantTags || []).slice(0, 3);
       return {
         id: item.id,
         userId: p.userId,

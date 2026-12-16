@@ -27,7 +27,7 @@ class ProfileUpdateReqTest {
         req.setNickname("小明");
         req.setBio("hi");
         req.setInterestTags(Arrays.asList("高数", "线代"));
-        req.setSkillTags(Collections.singletonList("Java"));
+        req.setWantTags(Collections.singletonList("自习搭子"));
         return req;
     }
 

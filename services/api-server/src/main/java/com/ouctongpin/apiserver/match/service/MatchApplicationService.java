@@ -97,6 +97,14 @@ public class MatchApplicationService {
         if (dup != null && dup > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "你已经申请过，请勿重复提交");
         }
+        // 申请分两类：PROFILE 是「对人」加好友/建搭子关系，一次就够，已成搭子拦 409；
+        // STATUS（回应新状态）与 NEEDS（回应某条招募）是「对事/再约」，每次都是独立事件，
+        // 即便双方已是搭子也允许再次申请——accept 时 ensureConversation 复用同一对话，
+        // 互评按对话去重不刷分。
+        if (companion != null && "PROFILE".equals(source)
+                && companion.isBuddy(applicant, req.getTargetUserId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "你们已经是搭子，请直接去消息里对话");
+        }
 
         MatchApplication entity = new MatchApplication();
         entity.setApplicantUserId(applicant);

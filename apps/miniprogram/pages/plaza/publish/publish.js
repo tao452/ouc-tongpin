@@ -2,7 +2,7 @@ const { api, screen } = require('../../../utils/companion');
 const { datePicker, changeDatePicker } = require('../../../utils/date-picker');
 screen({
   data: {
-    scenes: ['运动', '学习', '美食', '娱乐', '散步', '其他'],
+    scenes: ['运动', '学习', '美食', '娱乐', '其他'],
     icons: ['🏀', '📖', '🍜', '🎬', '🌿', '✦'],
     scene: '',
     date: '',

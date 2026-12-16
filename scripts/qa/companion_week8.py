@@ -47,8 +47,9 @@ def run_checks(context, acceptance, stack):
         first = conversations(f, d)
         expect(len(first), 1)
         state["conversation"] = int(first[0]["id"])
-        # Two more accepts catch a unique-key design that includes status itself.
-        for source in ["PROFILE", "STATUS"]:
+        # 已成搭子后，PROFILE（对人加好友）应被 409 拦下；STATUS（回应新状态=再约一次）
+        # 属对事申请，仍可重复并复用同一会话。两次都用 STATUS 覆盖「accept 不重复建会话」。
+        for source in ["STATUS", "STATUS"]:
             app = code(f, applications, {"source": source, "targetUserId": d["userId"]})
             code(d, f"{applications}/{app['id']}/accept", {})
         current = conversations(f, d)

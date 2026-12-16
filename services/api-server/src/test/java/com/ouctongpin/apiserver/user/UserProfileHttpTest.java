@@ -93,11 +93,11 @@ class UserProfileHttpTest {
         putProfile(token, json.writeValueAsString(Map.of(
                 "nickname", "小明", "avatarUrl", "https://example.com/a.png", "bio", "你好",
                 "interestTags", new String[]{"高数", "线代"},
-                "skillTags", new String[]{"Java"})))
+                "wantTags", new String[]{"自习搭子"})))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nickname").value("小明"))
                 .andExpect(jsonPath("$.interestTags[0]").value("高数"))
-                .andExpect(jsonPath("$.skillTags[0]").value("Java"));
+                .andExpect(jsonPath("$.wantTags[0]").value("自习搭子"));
 
         assertEquals("小明", jdbc.queryForObject("SELECT nickname FROM users WHERE id=?", String.class, userId));
         assertEquals("你好", jdbc.queryForObject("SELECT bio FROM users WHERE id=?", String.class, userId));
@@ -136,7 +136,7 @@ class UserProfileHttpTest {
                 "nickname", "ok", "interestTags", java.util.Collections.nCopies(9, "t"))))
                 .andExpect(status().isBadRequest());
         putProfile(user.get("token").asText(), json.writeValueAsString(Map.of(
-                "nickname", "ok", "skillTags", new String[]{"标签".repeat(7)})))
+                "nickname", "ok", "wantTags", new String[]{"标签".repeat(7)})))
                 .andExpect(status().isBadRequest());
 
         // Rejected requests must not change the persisted profile (login created a default nickname).

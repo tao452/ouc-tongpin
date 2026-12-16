@@ -15,7 +15,7 @@ public class UserTag {
     private Long id;
     /** Internal identity only; never accepted from the request body. */
     private Long userId;
-    /** "INTEREST" or "SKILL". */
+    /** 画像标签类型："INTEREST" / "TABOO" / "WANT"（历史 SKILL 行不再写入与读取）。 */
     private String tagType;
     private String tagName;
     private LocalDateTime createdAt;
