@@ -1,0 +1,152 @@
+
+const { api, screen } = require('../../utils/companion');
+
+screen({
+  data: {
+    conversationId: '',
+    nickname: '同校同学',
+
+    scenes: ['学习', '运动', '美食', '娱乐', '散步', '其他'],
+    selectedScene: '学习',
+
+    content: '最近有空吗？想和你再一起约个活动！',
+
+    sending: false,
+    sent: false,
+    error: '',
+  },
+
+  onLoad(options) {
+    const conversationId = String(options.conversationId || '');
+
+    let nickname = '同校同学';
+    try {
+      nickname = options.nickname
+        ? decodeURIComponent(options.nickname)
+        : nickname;
+    } catch (e) {
+      nickname = '同校同学';
+    }
+
+    if (!/^[1-9]\d*$/.test(conversationId)) {
+      this.setData({
+        error: '对话信息无效，请返回搭子簿重新进入',
+      });
+      return;
+    }
+
+    this.setData({
+      conversationId,
+      nickname,
+    });
+  },
+
+  selectScene(e) {
+    this.setData({
+      selectedScene: e.currentTarget.dataset.scene,
+    });
+  },
+
+  onContentInput(e) {
+    this.setData({
+      content: e.detail.value,
+      error: '',
+    });
+  },
+
+  cancel() {
+    wx.navigateBack();
+  },
+
+  // 真正发送再约消息
+  async sendInvitation() {
+    const {
+      conversationId,
+      selectedScene,
+      content,
+      sending,
+      sent,
+    } = this.data;
+
+    if (sending || sent) return;
+
+    if (!conversationId) {
+      wx.showToast({
+        title: '对话信息无效',
+        icon: 'none',
+      });
+      return;
+    }
+
+    const invitationContent = content.trim();
+
+    if (!invitationContent) {
+      wx.showToast({
+        title: '请填写邀请内容',
+        icon: 'none',
+      });
+      return;
+    }
+
+    const text =
+      '【再约邀请】活动：' +
+      selectedScene +
+      '\n' +
+      invitationContent;
+
+    if (text.length > 500) {
+      wx.showToast({
+        title: '邀请内容不能超过500字',
+        icon: 'none',
+      });
+      return;
+    }
+
+    this.setData({
+      sending: true,
+      error: '',
+    });
+
+    // 失败重试时复用同一个 clientId
+    if (!this.pending || this.pending.text !== text) {
+      this.pending = {
+        clientId:
+          'msg_' +
+          Date.now() +
+          '_' +
+          Math.random().toString(36).slice(2, 12),
+        text,
+      };
+    }
+
+    try {
+      await api(
+        '/api/companion/conversations/' +
+          conversationId +
+          '/messages',
+        'POST',
+        this.pending
+      );
+
+      this.pending = null;
+
+      // 只有服务端返回成功后才展示成功页面
+      this.setData({
+        sent: true,
+        error: '',
+      });
+
+    } finally {
+      this.setData({
+        sending: false,
+      });
+    }
+  },
+
+  // 返回原来的消息页
+  backToBuddies() {
+    wx.navigateBack({
+      delta: 1,
+    });
+  },
+});
