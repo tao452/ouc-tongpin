@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "source_commit": "4a98582ae79d4400e7c27ee512624704d913dc1e",
+  "at": "2026-12-16T08:20:38.978654+00:00",
+  "independent_human_review": false,
+  "environment": "disposable MySQL8/Redis7/Java17/Nginx; synthetic AI provider",
+  "cases": [
+    {"name": "Crisis alert survives 14 concurrent rejected business writes", "status": "PASS", "evidence": {"concurrency": 14, "http": 422, "alerts": 1, "occurrences": 14}},
+    {"name": "All seven live content entry points create alerts", "status": "PASS", "evidence": {"sources": ["APPLICATION", "MESSAGE", "NEED", "PROFILE", "REPORT", "REVIEW", "STATUS"], "all_rejected_http": 422}},
+    {"name": "Permissions, boundaries, audit and expiry", "status": "PASS", "evidence": {"anonymous": 401, "non_admin": 403, "empty_long_note": 400, "parallel_claim": [200, 409], "duplicate_close": 409, "expired_text": null}},
+    {"name": "C1 context, C2 help and C3 near-term signals", "status": "PASS", "evidence": {"grades": [1, 2, 3], "manual_triage_only": true}},
+    {"name": "Visible browser queue -> claim -> resolve", "status": "PASS", "evidence": {"screenshots": 3, "automated_browser": true, "independent_human_review": false, "engine": "Windows Edge"}},
+    {"name": "Canary 5% and authenticated read load", "status": "PASS", "evidence": {"requests": 200, "concurrency": 5, "slots": {"api": 190, "api-canary": 10}, "routes": {"/api/companion/me": {"requests": 67, "errors": 0, "p50_ms": 16.318, "p95_ms": 26.933, "p99_ms": 31.704}, "/api/companion/credit": {"requests": 67, "errors": 0, "p50_ms": 13.149, "p95_ms": 21.141, "p99_ms": 24.587}, "/api/companion/conversations": {"requests": 66, "errors": 0, "p50_ms": 18.765, "p95_ms": 31.525, "p99_ms": 41.284}}}},
+    {"name": "Canary 20% and authenticated read load", "status": "PASS", "evidence": {"requests": 200, "concurrency": 10, "slots": {"api": 163, "api-canary": 37}, "routes": {"/api/companion/me": {"requests": 67, "errors": 0, "p50_ms": 22.695, "p95_ms": 35.892, "p99_ms": 37.708}, "/api/companion/credit": {"requests": 67, "errors": 0, "p50_ms": 17.31, "p95_ms": 29.642, "p99_ms": 39.278}, "/api/companion/conversations": {"requests": 66, "errors": 0, "p50_ms": 24.631, "p95_ms": 39.04, "p99_ms": 40.457}}}},
+    {"name": "Canary 50% and authenticated read load", "status": "PASS", "evidence": {"requests": 200, "concurrency": 20, "slots": {"api": 108, "api-canary": 92}, "routes": {"/api/companion/me": {"requests": 67, "errors": 0, "p50_ms": 38.531, "p95_ms": 62.522, "p99_ms": 67.035}, "/api/companion/credit": {"requests": 67, "errors": 0, "p50_ms": 30.175, "p95_ms": 58.409, "p99_ms": 67.312}, "/api/companion/conversations": {"requests": 66, "errors": 0, "p50_ms": 37.284, "p95_ms": 65.53, "p99_ms": 69.799}}}},
+    {"name": "Canary 100% and authenticated read load", "status": "PASS", "evidence": {"requests": 200, "concurrency": 20, "slots": {"api-canary": 200}, "routes": {"/api/companion/me": {"requests": 67, "errors": 0, "p50_ms": 37.123, "p95_ms": 70.834, "p99_ms": 80.584}, "/api/companion/credit": {"requests": 67, "errors": 0, "p50_ms": 31.608, "p95_ms": 56.769, "p99_ms": 64.69}, "/api/companion/conversations": {"requests": 66, "errors": 0, "p50_ms": 38.639, "p95_ms": 73.022, "p99_ms": 76.09}}}},
+    {"name": "Unhealthy candidate refused; one-command rollback", "status": "PASS", "evidence": {"rollback_seconds": 2.652, "stable_probes": 40, "credit_before_after": [82, 82], "data_destroyed": false}},
+    {"name": "Accepted release can roll back to previous image", "status": "PASS", "evidence": {"stable": "api"}}
+  ],
+  "baseline_commit": "f843ec43ffbf6e6f3758014da3a78418d72a13a8",
+  "candidate_image": "sha256:38a6e500ae0169e1eebafdfb91010b2af7c29bb1857490f9d5395cda070d01ae",
+  "baseline_image": "sha256:6778e32176dbe20067dd3bd3fea579eb10cb1d7b805309767f3a173168c40519",
+  "original_sha256": "4dac5d68da2e04732fb8d1eaaa9cfe920ef715700eac17cca04f59dd98ec2293"
+}
