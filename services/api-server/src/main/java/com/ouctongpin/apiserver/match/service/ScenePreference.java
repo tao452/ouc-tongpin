@@ -1,6 +1,8 @@
 package com.ouctongpin.apiserver.match.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,20 +18,42 @@ public final class ScenePreference {
             "娱乐", Set.of("娱乐", "电影", "看电影", "游戏", "桌游", "音乐", "唱歌", "摄影", "剧本杀"),
             "散步", Set.of("散步", "看海", "海边", "遛弯", "校园漫步", "走走"));
 
+    /** 活动词表也归一到 canonical 空间，与用户标签在同一口径比对，写法差异不再漏命中。 */
+    private static final Map<String, Set<String>> CANONICAL_ACTIVITIES = buildCanonicalActivities();
+
+    private static Map<String, Set<String>> buildCanonicalActivities() {
+        Map<String, Set<String>> result = new HashMap<>();
+        for (Map.Entry<String, Set<String>> entry : ACTIVITIES.entrySet()) {
+            Set<String> canonical = new HashSet<>();
+            for (String tag : entry.getValue()) {
+                String c = TagSemantics.canonical(tag);
+                if (!c.isEmpty()) canonical.add(c);
+            }
+            result.put(entry.getKey(), Set.copyOf(canonical));
+        }
+        return Map.copyOf(result);
+    }
+
+    /** 标签归一：先去「搭子」后缀，再走与画像算法同一张同义表（打篮球→篮球、看电影→电影）。 */
+    private static String canonicalTag(String tag) {
+        return TagSemantics.canonical(tag.trim().replaceFirst("搭子$", ""));
+    }
+
     public record Result(int score, String scene, List<String> matchedTags) {}
 
     @SafeVarargs
     public static Result apply(int profileScore, String requestedScene, List<String>... groups) {
         String scene = requestedScene == null ? "" : requestedScene.trim();
         if (scene.isEmpty() || "不限".equals(scene)) return new Result(profileScore, "", List.of());
-        Set<String> activities = ACTIVITIES.getOrDefault(scene, Set.of(scene));
+        Set<String> activities = CANONICAL_ACTIVITIES.getOrDefault(scene,
+                Set.of(canonicalTag(scene)));
         List<String> hits = new ArrayList<>();
         for (List<String> group : groups) {
             if (group == null) continue;
             for (String tag : group) {
                 if (tag == null) continue;
-                String value = tag.trim().replaceFirst("搭子$", "");
-                if (activities.contains(value) && !hits.contains(tag)) hits.add(tag);
+                String value = canonicalTag(tag);
+                if (!value.isEmpty() && activities.contains(value) && !hits.contains(tag)) hits.add(tag);
             }
         }
         // 画像占 70%，当前活动占 30%；重复点击、标签数量不产生额外分数。
