@@ -316,6 +316,7 @@ const stats = [
   { key: "reports", name: "待处理举报", icon: "⚑", color: "coral" },
   { key: "matches", name: "成功匹配", icon: "♧", color: "mint" },
   { key: "attended", name: "双方已到场", icon: "✓", color: "mint" },
+  { key: "fulfillmentRate", name: "履约率(%)", icon: "◎", color: "mint" },
 ];
 const actionNames = {
   HIDE: "移除内容",

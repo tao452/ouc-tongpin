@@ -18,13 +18,19 @@ public class OperationsController {
     private final CompanionService companion;
     public OperationsController(JdbcTemplate db,StringRedisTemplate redis,CompanionService companion){this.db=db;this.redis=redis;this.companion=companion;}
     private int count(String sql){return db.queryForObject(sql,Integer.class);}
-    @GetMapping("/summary") public Object summary(){return Result.ok(Map.of(
+    @GetMapping("/summary") public Object summary(){
+        int matches = count("SELECT COUNT(*) FROM companion_conversation");
+        int attended = count("SELECT COUNT(*) FROM credit_event WHERE kind='ATTENDANCE'") / 2;
+        double fulfillmentRate = matches == 0 ? 0.0 : Math.round(attended * 10000.0 / matches) / 100.0;
+        return Result.ok(Map.of(
         "needs",count("SELECT COUNT(*) FROM buddy_demand WHERE deleted=0 AND status='OPEN'"),
         "applications",count("SELECT COUNT(*) FROM match_application WHERE deleted=0"),
-        "matches",count("SELECT COUNT(*) FROM companion_conversation"),
+        "matches",matches,
         "reports",count("SELECT COUNT(*) FROM companion_ticket WHERE status='OPEN' AND type='REPORT'"),
         "disputes",count("SELECT COUNT(*) FROM companion_ticket WHERE status='OPEN' AND type='DISPUTE'"),
-        "attended",count("SELECT COUNT(*) FROM credit_event WHERE kind='ATTENDANCE'")/2));}
+        "attended",attended,
+        "fulfillmentRate",fulfillmentRate));
+    }
     @GetMapping("/items") public Object items(@RequestParam String type){
         String sql=switch(type){
             case "NEED" -> "SELECT id,user_id AS userId,scene AS title,remark AS content,status,deleted,created_at AS createdAt FROM buddy_demand ORDER BY id DESC LIMIT 200";

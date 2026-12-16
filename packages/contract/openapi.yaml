@@ -1180,6 +1180,9 @@ paths:
                         type: integer
                       attended:
                         type: integer
+                      fulfillmentRate:
+                        type: number
+                        description: 履约率（%），确认到场次数 / 匹配成功数 * 100，无匹配时为 0
         '400':
           description: 字段或枚举不合法
         '401':
