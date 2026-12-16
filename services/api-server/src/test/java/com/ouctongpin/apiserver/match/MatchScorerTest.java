@@ -9,7 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** 纯算法单测：比例制契合度、标签语义匹配、雷点硬否决与距离口径，情绪/状态不参与。 */
+/** 纯算法单测：比例制契合度、标签语义匹配、雷点软扣分与距离口径，情绪/状态不参与。 */
 class MatchScorerTest {
 
     private static ScoreBreakdown score(List<String> mi, List<String> ms, List<String> mt, List<String> mw,
@@ -63,13 +63,31 @@ class MatchScorerTest {
         assertEquals(0, b.getWantHits());
     }
 
-    @Test void tabooHitIsHardVetoNotPointDeduction() {
+    @Test void tabooHitIsSoftPenaltyNotHardVeto() {
+        // 兴趣 Dice = (1+1+1+1+0)/(2+3) = 0.8 -> 80；雷点命中 1 条扣 15 -> 65，不再归零。
         ScoreBreakdown b = score(List.of("篮球", "电影"), List.of(), List.of("烟味"), List.of(),
                 List.of("篮球", "电影", "烟味"), List.of(), List.of(), List.of(), null);
-        assertEquals(0, b.getScore());
+        assertEquals(65, b.getScore());
         assertFalse(b.isCompatible());
         assertEquals(1, b.getTabooHits());
         assertTrue(b.getBlockedTags().contains("烟味"));
+    }
+
+    @Test void duplicateTagAcrossGroupsCountsOnce() {
+        // 我 兴趣[篮球] 想找[篮球,跑步]；对方 兴趣[篮球]。
+        // 去重后想找只剩[跑步]：兴趣 1.0*0.35 + 想找 0.25*0.30，除以 0.65 -> 65。
+        // 不去重时想找会重复算篮球 -> 83，故本例可守住「同一概念只计一次」。
+        ScoreBreakdown b = score(List.of("篮球"), List.of(), List.of(), List.of("篮球", "跑步"),
+                List.of("篮球"), List.of(), List.of(), List.of(), null);
+        assertEquals(65, b.getScore());
+    }
+
+    @Test void duplicateSkillAndInterestCountsOnce() {
+        // 我 兴趣[篮球] 技能[篮球]；对方 兴趣[篮球] 技能[跑步]。
+        // 去重后我技能为空：兴趣 1.0*0.35 + 技能 0（无数据）-> 64。
+        ScoreBreakdown b = score(List.of("篮球"), List.of("篮球"), List.of(), List.of(),
+                List.of("篮球"), List.of("跑步"), List.of(), List.of(), null);
+        assertEquals(64, b.getScore());
     }
 
     @Test void tabooOnlyChecksRealTraitsNotWants() {
@@ -98,9 +116,10 @@ class MatchScorerTest {
         assertEquals(100, high.getScore());
         assertTrue(high.isCompatible());
 
+        // 我雷点A、对方兴趣A：兴趣相似度0 + 距离满分 -> 基础30，扣15 -> 15，不再归零。
         ScoreBreakdown veto = score(List.of(), List.of(), List.of("A"), List.of(),
                 List.of("A"), List.of(), List.of(), List.of(), 1.0);
-        assertEquals(0, veto.getScore());
+        assertEquals(15, veto.getScore());
         assertFalse(veto.isCompatible());
     }
 

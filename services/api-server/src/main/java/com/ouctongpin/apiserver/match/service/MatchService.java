@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 首页一键匹配：按稳定画像标签算契合度，推人不推帖（US-12 欠账）。
@@ -33,6 +34,12 @@ public class MatchService {
     @Autowired private UserProfileMapper profiles;
     @Autowired private UserTagMapper tags;
     @Autowired private BuddyDemandMapper demands;
+    @Autowired(required = false) private com.ouctongpin.apiserver.companion.CompanionService companion;
+
+    /** 已有搭子关系的用户对：这类人不再出现在首页推荐池，直接去「我的搭子」对话。 */
+    private java.util.Set<Long> buddyIdsOf(Long userId) {
+        return companion == null || userId == null ? java.util.Set.of() : companion.buddyIds(userId);
+    }
 
     /** 返回按契合度降序的推荐列表；无候选 / 未填画像时返回空列表，不报错。 */
     public List<RecommendationItem> recommend(Long myId, RecommendReq req) {
@@ -43,11 +50,14 @@ public class MatchService {
         Map<Long, UserProfile> profileByUser = loadProfiles();
         Map<Long, TagBundle> bundleByUser = loadAllBundles();
         Map<Long, double[]> coordByUser = loadLatestCoordinates();
+        Set<Long> existingBuddies = buddyIdsOf(myId);
 
         List<RecommendationItem> result = new ArrayList<>();
         for (User candidate : users.selectList(new LambdaQueryWrapper<User>()
                 .ne(User::getId, myId).eq(User::getDeleted, 0)
                 .inSql(User::getId, "SELECT user_id FROM auth WHERE student_no IS NOT NULL AND student_no<>''"))) {
+            // 已是搭子的人不再推荐，去「消息 → 我的搭子」继续对话。
+            if (existingBuddies.contains(candidate.getId())) continue;
             UserProfile profile = profileByUser.get(candidate.getId());
             // 只推荐已填画像（有昵称或简介）的用户，避免空卡
             if (profile == null || (isBlank(profile.getNickname()) && isBlank(profile.getBio()))) {
@@ -73,17 +83,18 @@ public class MatchService {
             item.setWantTags(other.getWants());
             ScenePreference.Result preference = ScenePreference.apply(b.getScore(), req.getScene(),
                     other.getInterests(), other.getSkills(), other.getWants());
-            // 雷点硬否决：场景加分不能把命中雷点的人「救活」，分数与场景命中一律清零。
+            // 雷点软扣：分数照常叠加场景偏好，compatible=false 只用于提示与排序沉底。
             boolean compatible = b.isCompatible();
-            item.setScore(compatible ? preference.score() : 0);
+            item.setScore(preference.score());
             item.setProfileScore(b.getScore());
-            item.setSelectedScene(compatible ? preference.scene() : "");
-            item.setSceneMatched(compatible && !preference.matchedTags().isEmpty());
-            item.setSceneMatchTags(compatible ? preference.matchedTags() : List.of());
-            item.setReason(!compatible ? "雷点冲突：" + String.join("、", b.getBlockedTags()) + "，不建议匹配"
-                    : preference.scene().isEmpty() ? "根据双方画像匹配"
+            item.setSelectedScene(preference.scene());
+            item.setSceneMatched(!preference.matchedTags().isEmpty());
+            item.setSceneMatchTags(preference.matchedTags());
+            String scoreReason = preference.scene().isEmpty() ? "根据双方画像匹配"
                     : preference.matchedTags().isEmpty() ? "画像中暂未填写" + preference.scene() + "相关偏好"
-                    : "同样喜欢：" + String.join("、", preference.matchedTags()));
+                    : "同样喜欢：" + String.join("、", preference.matchedTags());
+            item.setReason(compatible ? scoreReason
+                    : "雷点冲突：" + String.join("、", b.getBlockedTags()) + "，已扣分请谨慎选择");
             item.setDistanceKm(b.getDistanceKm());
             item.setSharedInterests(b.getSharedInterests());
             item.setWantHits(b.getWantHits());

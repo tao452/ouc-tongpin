@@ -124,6 +124,21 @@ public class CompanionService {
         var existing=db.queryForList("SELECT id FROM companion_conversation WHERE user_low=? AND user_high=?",Long.class,low,high);
         return existing.isEmpty()?insert("INSERT INTO companion_conversation(user_low,user_high,created_at) VALUES(?,?,?)",low,high,now()):existing.get(0);
     }
+    /** 两人是否已是搭子（已有 persistent conversation）。供匹配推荐池与重复申请拦截共用。 */
+    public boolean isBuddy(long a,long b){
+        long low=Math.min(a,b),high=Math.max(a,b);
+        return db.queryForObject("SELECT COUNT(*) FROM companion_conversation WHERE user_low=? AND user_high=?",Integer.class,low,high)>0;
+    }
+    /** 我已有的搭子 id 集合，供推荐池一次查完，避免逐人查询。 */
+    public java.util.Set<Long> buddyIds(long user){
+        var rows=db.queryForList("SELECT user_low,user_high FROM companion_conversation WHERE user_low=? OR user_high=?",user,user);
+        java.util.Set<Long> ids=new java.util.HashSet<>();
+        for(var row:rows){
+            long low=number(row,"user_low"),high=number(row,"user_high");
+            ids.add(low==user?high:low);
+        }
+        return ids;
+    }
     private Map<String,Object> member(long user,long id,boolean lock) {
         var row=one("SELECT * FROM companion_conversation WHERE id=?"+(lock?" FOR UPDATE":""),id);
         require(number(row,"user_low")==user || number(row,"user_high")==user,HttpStatus.FORBIDDEN,"这不是你的对话"); return row;

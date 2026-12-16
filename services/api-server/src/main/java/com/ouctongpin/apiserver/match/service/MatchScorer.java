@@ -21,7 +21,13 @@ import java.util.Set;
  * 标签语义两层（TagSemantics）：
  *   1. canonical 同义归一：「打篮球」「蓝球」→「篮球」，写法差异不算分歧；
  *   2. concept 层级部分相似：「篮球」vs「球类」=0.5、「篮球」vs「跑步」=0.25。
- * 正向维度用两层；雷点硬否决只用第 1 层精确归一，避免「雷点篮球 vs 球类」误杀。
+ * 正向维度用两层；雷点只用第 1 层精确归一，避免「雷点篮球 vs 球类」误杀。
+ *
+ * 计分去重：同一用户在兴趣 / 技能 / 想找里填的规范词只算一次，避免把
+ * 「喜欢篮球」「想找篮球搭子」「活动偏好篮球」重复计成三份相似度。
+ *
+ * 雷点软扣分（不再一票否决）：命中雷点按条扣分，其余维度照常计分；
+ * 分数不为 0，但 compatible=false 仍用于前端「雷点冲突」提示与排序沉底。
  *
  * 真实属性 = 兴趣 ∪ 技能；想找 / 雷点都只是意愿，不代表本人就是那样。
  * 情绪 / 24h 状态不进算法；无外部依赖，便于单元测试。
@@ -34,6 +40,8 @@ public final class MatchScorer {
     private static final double W_WANT = 0.30;
     private static final double W_SKILL = 0.20;
     private static final double W_DISTANCE = 0.15;
+    /** 每条雷点冲突扣 15 分，多条累加，下限 0；不再强制归零。 */
+    private static final int TABOO_PENALTY = 15;
 
     /** 计算契合度并返回可展示的维度拆解（推荐理由 #15 的数据源）。 */
     public static ScoreBreakdown score(List<String> myInterests, List<String> mySkills,
@@ -45,48 +53,56 @@ public final class MatchScorer {
         Set<String> myTraits = canonical(all(myInterests, mySkills));
         Set<String> otherTraits = canonical(all(otherInterests, otherSkills));
 
+        // 计分去重：同一规范词只归属一个维度（兴趣优先 > 技能 > 想找），
+        // 避免「喜欢篮球 / 想找篮球搭子 / 活动偏好篮球」被重复计成三份。
+        List<String> myInterestTags = dedupInterests(myInterests);
+        List<String> otherInterestTags = dedupInterests(otherInterests);
+        List<String> mySkillTags = dedupSkills(myInterests, mySkills);
+        List<String> otherSkillTags = dedupSkills(otherInterests, otherSkills);
+        List<String> myWantTags = dedupWants(myInterests, mySkills, myWants);
+        List<String> otherWantTags = dedupWants(otherInterests, otherSkills, otherWants);
+
         // 雷点冲突只与「真实属性」比对，且只认归一后精确相等，不套概念层级。
         List<String> blockedByMe = tabooHits(myTaboos, otherTraits);
         List<String> blockedByOther = tabooHits(otherTaboos, myTraits);
+        int tabooHits = blockedByMe.size() + blockedByOther.size();
 
         ScoreBreakdown b = new ScoreBreakdown();
         // 展示字段保持「项数」语义（前端显示「N 项」），语义匹配上的才算一项。
-        b.setSharedInterests(countMatched(myInterests, otherInterests));
-        b.setSharedSkills(countMatched(mySkills, otherSkills));
-        b.setWantHits(countMatched(myWants, otherTraits) + countMatched(otherWants, myTraits));
-        b.setTabooHits(blockedByMe.size() + blockedByOther.size());
+        b.setSharedInterests(countMatched(myInterestTags, otherInterestTags));
+        b.setSharedSkills(countMatched(mySkillTags, otherSkillTags));
+        b.setWantHits(countMatched(myWantTags, otherTraits) + countMatched(otherWantTags, myTraits));
+        b.setTabooHits(tabooHits);
         b.setDistanceKm(distanceKm);
         b.setDistanceBonus(distanceBonus(distanceKm));
 
-        // 硬否决：雷点归一后命中即不推荐，契合度归零，并附命中原因。
-        if (b.getTabooHits() > 0) {
+        // 雷点软扣分：命中不再归零，但要标记风险并附命中原因。
+        if (tabooHits > 0) {
             List<String> blocked = new ArrayList<>();
             blocked.addAll(blockedByMe);
             blocked.addAll(blockedByOther);
             b.setBlockedTags(blocked);
             b.setCompatible(false);
-            b.setScore(0);
-            return b;
         }
 
         // 各维度算相似度（0..1），无数据维度不进分母。
         double weighted = 0;
         double weightUsed = 0;
 
-        double interestSim = dice(myInterests, otherInterests);
-        if (hasData(myInterests, otherInterests)) {
+        double interestSim = dice(myInterestTags, otherInterestTags);
+        if (hasData(myInterestTags, otherInterestTags)) {
             weighted += W_INTEREST * interestSim;
             weightUsed += W_INTEREST;
         }
 
-        double wantSim = wantSimilarity(myWants, otherTraits, otherWants, myTraits);
-        if (hasData(myWants) || hasData(otherWants)) {
+        double wantSim = wantSimilarity(myWantTags, otherTraits, otherWantTags, myTraits);
+        if (hasData(myWantTags) || hasData(otherWantTags)) {
             weighted += W_WANT * wantSim;
             weightUsed += W_WANT;
         }
 
-        double skillSim = dice(mySkills, otherSkills);
-        if (hasData(mySkills, otherSkills)) {
+        double skillSim = dice(mySkillTags, otherSkillTags);
+        if (hasData(mySkillTags, otherSkillTags)) {
             weighted += W_SKILL * skillSim;
             weightUsed += W_SKILL;
         }
@@ -97,8 +113,42 @@ public final class MatchScorer {
         }
 
         int score = weightUsed == 0 ? 0 : (int) Math.round(100 * weighted / weightUsed);
+        score = Math.max(0, score - Math.min(100, tabooHits * TABOO_PENALTY));
         b.setScore(Math.max(0, Math.min(100, score)));
         return b;
+    }
+
+    // ---------- 计分去重：同一规范词只在一个维度计一次 ----------
+
+    private static List<String> dedupInterests(List<String> interests) {
+        return canonicalDistinct(interests);
+    }
+
+    private static List<String> dedupSkills(List<String> interests, List<String> skills) {
+        Set<String> seen = new HashSet<>(canonical(interests));
+        return keepUnseen(skills, seen);
+    }
+
+    private static List<String> dedupWants(List<String> interests, List<String> skills, List<String> wants) {
+        Set<String> seen = new HashSet<>(canonical(interests));
+        seen.addAll(canonical(skills));
+        return keepUnseen(wants, seen);
+    }
+
+    private static List<String> canonicalDistinct(List<String> tags) {
+        return keepUnseen(tags, new HashSet<>());
+    }
+
+    /** 保序返回规范词尚未出现在 seen 中的原始标签，并把规范词登记进 seen。 */
+    private static List<String> keepUnseen(List<String> tags, Set<String> seen) {
+        List<String> out = new ArrayList<>();
+        if (tags == null) return out;
+        for (String t : tags) {
+            String c = TagSemantics.canonical(t);
+            if (c.isEmpty()) continue;
+            if (seen.add(c)) out.add(t);
+        }
+        return out;
     }
 
     /** 5km 内 +10；之后每远 5km 减 2，最低 0；无坐标得 0。 */

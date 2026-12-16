@@ -97,6 +97,12 @@ public class MatchApplicationService {
         if (dup != null && dup > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "你已经申请过，请勿重复提交");
         }
+        // 已是搭子不再重复申请，直接去「我的搭子」对话。
+        // STATUS 入口保留：对方发了新状态后，老搭子仍可回应约一次。
+        if (companion != null && !"STATUS".equals(source)
+                && companion.isBuddy(applicant, req.getTargetUserId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "你们已经是搭子，请直接去消息里对话");
+        }
 
         MatchApplication entity = new MatchApplication();
         entity.setApplicantUserId(applicant);
