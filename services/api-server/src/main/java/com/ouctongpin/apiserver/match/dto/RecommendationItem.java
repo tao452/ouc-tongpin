@@ -13,7 +13,6 @@ public class RecommendationItem {
     /** 关于我。 */
     private String bio;
     private List<String> interestTags;
-    private List<String> skillTags;
     private List<String> tabooTags;
     private List<String> wantTags;
     /** 契合度百分比 0..100。 */
@@ -27,9 +26,8 @@ public class RecommendationItem {
     /** 推荐理由维度，供 #15 展示「我们哪里同频」。 */
     private Integer sharedInterests;
     private Integer wantHits;
-    private Integer sharedSkills;
     private Integer tabooHits;
-    /** 雷点命中为 false：前端须显示「不建议匹配」，不得展示为正常推荐。 */
+    /** 雷点命中为 false：前端须提示「已扣分请谨慎选择」并排序沉底，不得当作正常推荐。 */
     private Boolean compatible = true;
     /** 命中的雷点标签。 */
     private List<String> blockedTags = List.of();

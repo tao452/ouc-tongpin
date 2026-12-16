@@ -88,7 +88,7 @@ public class CompanionService {
 
     public Map<String,Object> profile(long user) {
         var row=one("SELECT id AS userId,nickname,avatar AS avatarUrl,bio FROM users WHERE id=? AND deleted=0",user);
-        for(var entry:Map.of("INTEREST","interestTags","SKILL","skillTags","TABOO","tabooTags","WANT","wantTags").entrySet())
+        for(var entry:Map.of("INTEREST","interestTags","TABOO","tabooTags","WANT","wantTags").entrySet())
             row.put(entry.getValue(),db.queryForList("SELECT tag_name FROM user_tag WHERE user_id=? AND tag_type=? ORDER BY id",String.class,user,entry.getKey()));
         row.put("status",activeStatus(user));
         row.put("verified",db.queryForObject("SELECT COUNT(*) FROM auth WHERE user_id=? AND student_no IS NOT NULL AND student_no<>''",Integer.class,user)>0);

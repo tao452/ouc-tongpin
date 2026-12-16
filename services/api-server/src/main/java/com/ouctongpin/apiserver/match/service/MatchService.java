@@ -43,7 +43,7 @@ public class MatchService {
 
     /** 返回按契合度降序的推荐列表；无候选 / 未填画像时返回空列表，不报错。 */
     public List<RecommendationItem> recommend(Long myId, RecommendReq req) {
-        // 我的四栏
+        // 我的三栏画像
         TagBundle mine = loadBundle(myId);
 
         // 一次性加载候选画像与标签，避免逐人查询（N+1）
@@ -68,8 +68,8 @@ public class MatchService {
             Double distanceKm = haversine(req.getMyLatitude(), req.getMyLongitude(),
                     coordByUser.get(candidate.getId()));
             ScoreBreakdown b = MatchScorer.score(
-                    mine.getInterests(), mine.getSkills(), mine.getTaboos(), mine.getWants(),
-                    other.getInterests(), other.getSkills(), other.getTaboos(), other.getWants(),
+                    mine.getInterests(), mine.getTaboos(), mine.getWants(),
+                    other.getInterests(), other.getTaboos(), other.getWants(),
                     distanceKm);
 
             RecommendationItem item = new RecommendationItem();
@@ -78,11 +78,10 @@ public class MatchService {
             item.setAvatarUrl(profile.getAvatar());
             item.setBio(profile.getBio());
             item.setInterestTags(other.getInterests());
-            item.setSkillTags(other.getSkills());
             item.setTabooTags(other.getTaboos());
             item.setWantTags(other.getWants());
             ScenePreference.Result preference = ScenePreference.apply(b.getScore(), req.getScene(),
-                    other.getInterests(), other.getSkills(), other.getWants());
+                    other.getInterests(), other.getWants());
             // 雷点软扣：分数照常叠加场景偏好，compatible=false 只用于提示与排序沉底。
             boolean compatible = b.isCompatible();
             item.setScore(preference.score());
@@ -98,7 +97,6 @@ public class MatchService {
             item.setDistanceKm(b.getDistanceKm());
             item.setSharedInterests(b.getSharedInterests());
             item.setWantHits(b.getWantHits());
-            item.setSharedSkills(b.getSharedSkills());
             item.setTabooHits(b.getTabooHits());
             item.setCompatible(compatible);
             item.setBlockedTags(b.getBlockedTags());
@@ -172,20 +170,17 @@ public class MatchService {
     /** user_tag 按类型分组的内存视图。 */
     private static class TagBundle {
         private final List<String> interests = new ArrayList<>();
-        private final List<String> skills = new ArrayList<>();
         private final List<String> taboos = new ArrayList<>();
         private final List<String> wants = new ArrayList<>();
 
         void add(String type, String name) {
             if (name == null) return;
             if ("INTEREST".equals(type)) interests.add(name);
-            else if ("SKILL".equals(type)) skills.add(name);
             else if ("TABOO".equals(type)) taboos.add(name);
             else if ("WANT".equals(type)) wants.add(name);
         }
 
         List<String> getInterests() { return interests; }
-        List<String> getSkills() { return skills; }
         List<String> getTaboos() { return taboos; }
         List<String> getWants() { return wants; }
     }

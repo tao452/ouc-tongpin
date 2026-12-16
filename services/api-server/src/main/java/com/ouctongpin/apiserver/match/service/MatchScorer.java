@@ -13,9 +13,10 @@ import java.util.Set;
  * 「契合度」是百分比，所以按维度算相似度比例再加权平均：
  *   - 兴趣相似度 = 两集合的加权 Dice（归一后精确=1，概念树同类=0.5/0.25）
  *   - 想找命中率 = 想找标签 ∩ 对方真实属性，同样计语义相似度
- *   - 技能相似度 = 兴趣同款加权 Dice
  *   - 距离便利度 = distanceBonus / 10
- * 权重 兴趣 0.35 / 想找 0.30 / 技能 0.20 / 距离 0.15，合计 1。
+ * 权重 兴趣 0.45 / 想找 0.40 / 距离 0.15，合计 1。
+ * 原「技能」维度随画像「活动偏好」栏一并移除：活动归类并入「我喜欢」，
+ * 本次活动偏好由匹配时选择的分类（ScenePreference）承担，避免三栏语义重复。
  * 某维度双方都无数据时从分母剔除（不惩罚"没填"）；全部无数据得 0。
  *
  * 标签语义两层（TagSemantics）：
@@ -23,44 +24,39 @@ import java.util.Set;
  *   2. concept 层级部分相似：「篮球」vs「球类」=0.5、「篮球」vs「跑步」=0.25。
  * 正向维度用两层；雷点只用第 1 层精确归一，避免「雷点篮球 vs 球类」误杀。
  *
- * 计分去重：同一用户在兴趣 / 技能 / 想找里填的规范词只算一次，避免把
- * 「喜欢篮球」「想找篮球搭子」「活动偏好篮球」重复计成三份相似度。
+ * 计分去重：同一用户在兴趣 / 想找里填的规范词只算一次，避免把
+ * 「喜欢篮球」「想找篮球搭子」重复计成两份相似度。
  *
  * 雷点软扣分（不再一票否决）：命中雷点按条扣分，其余维度照常计分；
  * 分数不为 0，但 compatible=false 仍用于前端「雷点冲突」提示与排序沉底。
  *
- * 真实属性 = 兴趣 ∪ 技能；想找 / 雷点都只是意愿，不代表本人就是那样。
+ * 真实属性 = 兴趣；想找 / 雷点都只是意愿，不代表本人就是那样。
  * 情绪 / 24h 状态不进算法；无外部依赖，便于单元测试。
  */
 public final class MatchScorer {
 
     private MatchScorer() {}
 
-    private static final double W_INTEREST = 0.35;
-    private static final double W_WANT = 0.30;
-    private static final double W_SKILL = 0.20;
+    private static final double W_INTEREST = 0.45;
+    private static final double W_WANT = 0.40;
     private static final double W_DISTANCE = 0.15;
     /** 每条雷点冲突扣 15 分，多条累加，下限 0；不再强制归零。 */
     private static final int TABOO_PENALTY = 15;
 
     /** 计算契合度并返回可展示的维度拆解（推荐理由 #15 的数据源）。 */
-    public static ScoreBreakdown score(List<String> myInterests, List<String> mySkills,
-                                       List<String> myTaboos, List<String> myWants,
-                                       List<String> otherInterests, List<String> otherSkills,
-                                       List<String> otherTaboos, List<String> otherWants,
+    public static ScoreBreakdown score(List<String> myInterests, List<String> myTaboos, List<String> myWants,
+                                       List<String> otherInterests, List<String> otherTaboos, List<String> otherWants,
                                        Double distanceKm) {
-        // 真实属性 = 兴趣 ∪ 技能；想找 / 雷点都只是意愿，不代表本人就是那样。
-        Set<String> myTraits = canonical(all(myInterests, mySkills));
-        Set<String> otherTraits = canonical(all(otherInterests, otherSkills));
+        // 真实属性 = 兴趣；想找 / 雷点都只是意愿，不代表本人就是那样。
+        Set<String> myTraits = canonical(myInterests);
+        Set<String> otherTraits = canonical(otherInterests);
 
-        // 计分去重：同一规范词只归属一个维度（兴趣优先 > 技能 > 想找），
-        // 避免「喜欢篮球 / 想找篮球搭子 / 活动偏好篮球」被重复计成三份。
+        // 计分去重：同一规范词只归属一个维度（兴趣优先 > 想找），
+        // 避免「喜欢篮球 / 想找篮球搭子」被重复计成两份。
         List<String> myInterestTags = dedupInterests(myInterests);
         List<String> otherInterestTags = dedupInterests(otherInterests);
-        List<String> mySkillTags = dedupSkills(myInterests, mySkills);
-        List<String> otherSkillTags = dedupSkills(otherInterests, otherSkills);
-        List<String> myWantTags = dedupWants(myInterests, mySkills, myWants);
-        List<String> otherWantTags = dedupWants(otherInterests, otherSkills, otherWants);
+        List<String> myWantTags = dedupWants(myInterests, myWants);
+        List<String> otherWantTags = dedupWants(otherInterests, otherWants);
 
         // 雷点冲突只与「真实属性」比对，且只认归一后精确相等，不套概念层级。
         List<String> blockedByMe = tabooHits(myTaboos, otherTraits);
@@ -70,7 +66,6 @@ public final class MatchScorer {
         ScoreBreakdown b = new ScoreBreakdown();
         // 展示字段保持「项数」语义（前端显示「N 项」），语义匹配上的才算一项。
         b.setSharedInterests(countMatched(myInterestTags, otherInterestTags));
-        b.setSharedSkills(countMatched(mySkillTags, otherSkillTags));
         b.setWantHits(countMatched(myWantTags, otherTraits) + countMatched(otherWantTags, myTraits));
         b.setTabooHits(tabooHits);
         b.setDistanceKm(distanceKm);
@@ -101,12 +96,6 @@ public final class MatchScorer {
             weightUsed += W_WANT;
         }
 
-        double skillSim = dice(mySkillTags, otherSkillTags);
-        if (hasData(mySkillTags, otherSkillTags)) {
-            weighted += W_SKILL * skillSim;
-            weightUsed += W_SKILL;
-        }
-
         if (distanceKm != null) {
             weighted += W_DISTANCE * (distanceBonus(distanceKm) / 10.0);
             weightUsed += W_DISTANCE;
@@ -124,14 +113,8 @@ public final class MatchScorer {
         return canonicalDistinct(interests);
     }
 
-    private static List<String> dedupSkills(List<String> interests, List<String> skills) {
+    private static List<String> dedupWants(List<String> interests, List<String> wants) {
         Set<String> seen = new HashSet<>(canonical(interests));
-        return keepUnseen(skills, seen);
-    }
-
-    private static List<String> dedupWants(List<String> interests, List<String> skills, List<String> wants) {
-        Set<String> seen = new HashSet<>(canonical(interests));
-        seen.addAll(canonical(skills));
         return keepUnseen(wants, seen);
     }
 
@@ -233,24 +216,6 @@ public final class MatchScorer {
         for (String t : tags) {
             String c = TagSemantics.canonical(t);
             if (!c.isEmpty()) result.add(c);
-        }
-        return result;
-    }
-
-    private static Set<String> canonical(Set<String> tags) {
-        Set<String> result = new HashSet<>();
-        if (tags == null) return result;
-        for (String t : tags) {
-            String c = TagSemantics.canonical(t);
-            if (!c.isEmpty()) result.add(c);
-        }
-        return result;
-    }
-
-    private static Set<String> all(List<String>... groups) {
-        Set<String> result = new HashSet<>();
-        for (List<String> group : groups) {
-            if (group != null) result.addAll(group);
         }
         return result;
     }

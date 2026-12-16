@@ -156,15 +156,6 @@
             <text wx:else>暂无数据</text>
           </view>
 
-          <!-- 共同活动偏好 -->
-          <view class="reason-item">
-            <text>共同活动偏好</text>
-            <text wx:if="{{item.sharedSkills !== undefined && item.sharedSkills !== null}}">
-              {{item.sharedSkills}} 项
-            </text>
-            <text wx:else>暂无数据</text>
-          </view>
-
           <!-- 想找类型 -->
           <view class="reason-item">
             <text>想找类型匹配</text>

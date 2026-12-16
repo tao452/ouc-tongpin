@@ -183,7 +183,6 @@ test('首页推荐对象画像字段全部缺失时仍能展开并显示明确�
         score: 0,
         reason: '画像信息暂不完整',
         sharedInterests: undefined,
-        sharedSkills: undefined,
         wantHits: undefined,
         sceneMatchTags: [],
         distanceKm: null,

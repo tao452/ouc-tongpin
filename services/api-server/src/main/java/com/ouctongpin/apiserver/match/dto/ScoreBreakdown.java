@@ -11,7 +11,6 @@ public class ScoreBreakdown {
     private int score;
     private int sharedInterests;
     private int wantHits;
-    private int sharedSkills;
     /** 雷点冲突数：每条扣 15 分，compatible 置 false 用于提示与排序沉底。 */
     private int tabooHits;
     private Double distanceKm;
