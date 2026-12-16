@@ -8,9 +8,6 @@ screen({
     items: [],
     keyword: '',
 
-    scenes: ['全部', '运动', '学习', '美食', '娱乐', '散步', '其他'],
-    scene: '全部',
-
     longitude: null,
     latitude: null,
 
@@ -64,9 +61,8 @@ screen({
         timeWindow: this.data.timeWindow
       };
 
-      if (this.data.scene !== '全部') {
-        params.scene = this.data.scene;
-      }
+      // 活动类型不再用独立 tab，直接由搜索框 keyword 匹配 scene/remark/地点
+      // （后端 /needs/square 已 like 这三个字段）。
 
       // 距离筛选统一由后端按坐标计算：未传坐标时后端 distance 为 null，
       // 前端若再按 null 过滤会把所有需求清空，因此两种模式都要带坐标。
@@ -151,17 +147,6 @@ screen({
     this.searchTimer = setTimeout(() => {
       this.load(true);
     }, 300);
-  },
-
-  // 活动类型筛选
-  select(e) {
-    clearTimeout(this.searchTimer);
-
-    this.setData({
-      scene: e.currentTarget.dataset.scene
-    }, () => {
-      this.load(true);
-    });
   },
 
   // 活动时间筛选

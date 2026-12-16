@@ -49,4 +49,13 @@ class ScenePreferenceTest {
         // 空串 / 空白归一后不算命中。
         assertTrue(ScenePreference.apply(78, "运动", List.of("  ")).matchedTags().isEmpty());
     }
+
+    @Test void walkingWordsMergedIntoSportsNoLongerAScene() {
+        // 散步是轻度运动：看海/遛弯等词现在归入「运动」，不再单列分类。
+        assertEquals(85, ScenePreference.apply(78, "运动", List.of("散步")).score());
+        assertEquals(85, ScenePreference.apply(78, "运动", List.of("看海")).score());
+        assertEquals(85, ScenePreference.apply(78, "运动", List.of("遛弯")).score());
+        // 「散步」不再是可选场景：传旧分类名时退化为按字面匹配，画像标签里没有该词则不命中。
+        assertTrue(ScenePreference.apply(78, "散步", List.of("篮球")).matchedTags().isEmpty());
+    }
 }

@@ -1,8 +1,8 @@
-const { api } = require('../../utils/companion');
+const { api, requireVerify } = require('../../utils/companion');
 Page({
   data: {
-    scenes: ['不限', '运动', '学习', '美食', '娱乐', '散步'],
-    icons: ['✦', '🏀', '📖', '🍜', '🎬', '🌿'],
+    scenes: ['不限', '运动', '学习', '美食', '娱乐'],
+    icons: ['✦', '🏀', '📖', '🍜', '🎬'],
     selected: '不限',
     matching: false,
     matched: false,
@@ -103,7 +103,7 @@ Page({
       });
       wx.showToast({ title: '申请已发送', icon: 'success' });
     } catch (error) {
-      this.showError(error);
+      if (!requireVerify(error)) this.showError(error);
     }
   },
   noop() {},
