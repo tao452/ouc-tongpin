@@ -12,7 +12,6 @@ const EMPTY_PROFILE = {
   avatarUrl: '',
   bio: '',
   interestTags: [],
-  skillTags: [],
   tabooTags: [],
   wantTags: [],
 }
@@ -49,7 +48,6 @@ function normalizeProfile(raw) {
     avatarUrl: toText(source.avatarUrl),
     bio: toText(source.bio).slice(0, LIMITS.bio),
     interestTags: normalizeTags(source.interestTags),
-    skillTags: normalizeTags(source.skillTags),
     tabooTags: normalizeTags(source.tabooTags),
     wantTags: normalizeTags(source.wantTags),
   }
@@ -74,7 +72,6 @@ function validateProfile(raw) {
 
   const groups = [
     ['兴趣标签', source.interestTags],
-    ['技能标签', source.skillTags],
     ['雷点标签', source.tabooTags],
     ['想找类型', source.wantTags],
   ]
@@ -115,7 +112,6 @@ function buildPayload(raw) {
     avatarUrl: profile.avatarUrl,
     bio: profile.bio,
     interestTags: profile.interestTags,
-    skillTags: profile.skillTags,
     tabooTags: profile.tabooTags,
     wantTags: profile.wantTags,
   }

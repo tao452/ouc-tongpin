@@ -6,8 +6,9 @@ screen({
     conversationId: '',
     nickname: '同校同学',
 
-    scenes: ['学习', '运动', '美食', '娱乐', '散步', '其他'],
-    selectedScene: '学习',
+    // 活动类型与广场/首页一致（#141 已将散步合并进运动）
+    scenes: ['运动', '学习', '美食', '娱乐', '其他'],
+    selectedScene: '运动',
 
     content: '最近有空吗？想和你再一起约个活动！',
 

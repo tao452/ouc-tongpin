@@ -23,8 +23,7 @@ import java.util.List;
 public class UserProfileService {
 
     static final String INTEREST = "INTEREST";
-    static final String SKILL = "SKILL";
-    /** 四栏画像：我喜欢=INTEREST，我的雷点=TABOO，我想找=WANT；关于我=bio。 */
+    /** 三栏画像：我喜欢=INTEREST，我的雷点=TABOO，我想找=WANT；关于我=bio。 */
     static final String TABOO = "TABOO";
     static final String WANT = "WANT";
 
@@ -38,7 +37,6 @@ public class UserProfileService {
         String nickname = trim(req.getNickname());
         String bio = trimToNull(req.getBio());
         List<String> interests = normaliseTags(req.getInterestTags());
-        List<String> skills = normaliseTags(req.getSkillTags());
         List<String> taboos = normaliseTags(req.getTabooTags());
         List<String> wants = normaliseTags(req.getWantTags());
 
@@ -47,7 +45,6 @@ public class UserProfileService {
         // 一次提交完整画像上下文，避免每个标签触发一次 AI 请求。
         requireAllowed("昵称：" + nickname + "\n关于我：" + (bio == null ? "" : bio)
                 + "\n我喜欢：" + String.join("、", interests)
-                + "\n活动技能：" + String.join("、", skills)
                 + "\n我的雷点：" + String.join("、", taboos)
                 + "\n我想找：" + String.join("、", wants));
 
@@ -61,7 +58,6 @@ public class UserProfileService {
 
         tags.delete(new LambdaQueryWrapper<UserTag>().eq(UserTag::getUserId, userId));
         insertTags(userId, INTEREST, interests);
-        insertTags(userId, SKILL, skills);
         insertTags(userId, TABOO, taboos);
         insertTags(userId, WANT, wants);
 
@@ -70,7 +66,6 @@ public class UserProfileService {
         response.setAvatarUrl(profile.getAvatar());
         response.setBio(profile.getBio());
         response.setInterestTags(interests);
-        response.setSkillTags(skills);
         response.setTabooTags(taboos);
         response.setWantTags(wants);
         return response;

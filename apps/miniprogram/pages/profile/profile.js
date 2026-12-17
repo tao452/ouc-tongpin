@@ -7,7 +7,6 @@ screen({
     interestTags: '',
     tabooTags: '',
     wantTags: '',
-    skillTags: '',
     saving: false,
     error: '',
   },
@@ -20,7 +19,6 @@ screen({
       interestTags: (me.interestTags || []).join('、'),
       tabooTags: (me.tabooTags || []).join('、'),
       wantTags: (me.wantTags || []).join('、'),
-      skillTags: (me.skillTags || []).join('、'),
     });
   },
   input(e) {
@@ -29,7 +27,7 @@ screen({
   async save() {
     if (this.data.saving) return;
     const values = { ...this.original, nickname: this.data.nickname, bio: this.data.bio };
-    for (const field of ['interestTags', 'skillTags', 'tabooTags', 'wantTags'])
+    for (const field of ['interestTags', 'tabooTags', 'wantTags'])
       values[field] = this.data[field]
         .split(/[,，、]/)
         .map((x) => x.trim())

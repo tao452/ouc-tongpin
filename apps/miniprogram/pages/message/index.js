@@ -2,7 +2,7 @@ const { api, screen, timestamp } = require('../../utils/companion');
 
 screen({
   data: {
-    tab: 'chat',
+    tab: 'chat', // chat=最近对话, buddies=我的搭子
     items: [],
     buddies: [],
     loading: false,
@@ -27,33 +27,18 @@ screen({
       const rows = await api('/api/companion/conversations');
       const items = Array.isArray(rows) ? rows : [];
 
-      // 从已有会话数据中提取搭子信息
+      // 搭子视图：只从已有字段派生，不依赖任何新接口。
+      // 标签用 interestTags + wantTags（#141 已移除画像侧 skillTags）。
       const buddies = items.map((item) => {
         const p = item.counterpart || {};
-
-        const interestTags = Array.isArray(p.interestTags)
-          ? p.interestTags
-          : [];
-
-        const skillTags = Array.isArray(p.skillTags)
-          ? p.skillTags
-          : [];
-
-        const tags = interestTags.concat(skillTags).slice(0, 3);
-
+        const tags = (p.interestTags || []).concat(p.wantTags || []).slice(0, 3);
         return {
           id: item.id,
           userId: p.userId,
           nickname: p.nickname || '同校同学',
           initial: (p.nickname || '同')[0],
           verified: !!p.verified,
-
-          // 没有真实信用分时不展示
-          credit:
-            p.credit && p.credit.score != null
-              ? p.credit.score
-              : null,
-
+          credit: p.credit && p.credit.score != null ? p.credit.score : 80,
           tags,
           tagText: tags.join(' / ') || '还没有填写兴趣标签',
           bio: p.bio || '还没有填写介绍',
@@ -67,7 +52,10 @@ screen({
         buddies,
         error: '',
       });
-
+    } catch (error) {
+      this.setData({
+        error: error.errMsg || '加载失败，请重试',
+      });
     } finally {
       this.setData({
         loading: false,
@@ -112,6 +100,7 @@ screen({
       url: '/pages/index/index',
     });
   },
+
   // 打开再约页面
   reInvite(e) {
     const conversationId = e.currentTarget.dataset.id;

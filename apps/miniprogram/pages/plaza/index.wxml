@@ -11,29 +11,14 @@
     <view class="search-box">
       <text>⌕</text>
       <input
-        placeholder="搜索活动、关键词、地点…"
+        placeholder="搜运动/学习/美食，或地点关键词…"
         value="{{keyword}}"
         bindinput="search"
         confirm-type="search"
       />
     </view>
 
-    <!-- 活动类型筛选 -->
-    <scroll-view scroll-x class="filter-scroll">
-      <view class="filter-row">
-        <view
-          wx:for="{{scenes}}"
-          wx:key="*this"
-          class="chip {{scene===item?'selected':''}}"
-          data-scene="{{item}}"
-          bindtap="select"
-        >
-          {{item}}
-        </view>
-      </view>
-    </scroll-view>
-
-    <!-- 新增：活动时间筛选 -->
+    <!-- 活动时间筛选（活动类型已并入搜索框，输「运动」「学习」等即可筛选） -->
     <view class="filter-caption">活动时间</view>
 
     <scroll-view scroll-x class="filter-scroll">
