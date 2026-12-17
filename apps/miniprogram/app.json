@@ -13,7 +13,8 @@
     "pages/status/index",
     "pages/applications/index",
     "pages/chat/index",
-    "pages/credit/index"
+    "pages/credit/index",
+    "pages/reinvite/index"
   ],
   "requiredPrivateInfos": ["getLocation", "chooseLocation"],
   "permission": {

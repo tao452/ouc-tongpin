@@ -1,0 +1,90 @@
+
+<view class="page">
+
+    <!-- 编辑页面 -->
+    <block wx:if="{{!sent}}">
+      <view class="page-title">再约一次</view>
+      <view class="subtitle">和熟悉的搭子，再开启一次愉快的相处</view>
+
+      <view class="buddy-info card row">
+        <view class="avatar">{{nickname[0]}}</view>
+        <view class="grow">
+          <view class="strong">{{nickname}}</view>
+          <view class="small muted">邀请你的老搭子再次同行</view>
+        </view>
+        <text class="pill">已匹配</text>
+      </view>
+
+      <view class="section-title section">这次想约什么？</view>
+      <view class="scene-list">
+        <view
+          wx:for="{{scenes}}"
+          wx:key="*this"
+          class="scene-item {{selectedScene === item ? 'selected' : ''}}"
+          data-scene="{{item}}"
+          bindtap="selectScene"
+        >
+          {{item}}
+        </view>
+      </view>
+
+      <view class="section-title section">邀请内容</view>
+      <view class="content-card card">
+        <textarea
+          class="invite-input"
+          value="{{content}}"
+          maxlength="450"
+          placeholder="写下你想对搭子说的话..."
+          bindinput="onContentInput"
+        />
+        <view class="small muted count">
+          {{content.length}}/450
+        </view>
+      </view>
+
+      <view wx:if="{{error}}" class="error-banner">
+        {{error}}
+      </view>
+
+      <button
+        class="primary submit-btn"
+        loading="{{sending}}"
+        disabled="{{sending}}"
+        bindtap="sendInvitation"
+      >
+        {{sending ? '正在发送...' : '发送再约邀请'}}
+      </button>
+
+      <button
+        class="cancel-btn"
+        disabled="{{sending}}"
+        bindtap="cancel"
+      >
+        暂不邀请
+      </button>
+
+      <view class="small muted footer-tip">
+        发送后，邀请内容将出现在你们原来的聊天记录中。
+      </view>
+    </block>
+
+    <!-- 发送成功页面 -->
+    <view wx:if="{{sent}}" class="success-page">
+      <view class="success-icon">✓</view>
+
+      <view class="success-title">邀请已发送</view>
+      <view class="success-subtitle">等待对方回应吧</view>
+
+      <view class="success-buddy">
+        已向 {{nickname}} 发送再约邀请
+      </view>
+
+      <button
+        class="primary success-btn"
+        bindtap="backToBuddies"
+      >
+        返回搭子簿
+      </button>
+    </view>
+
+  </view>
