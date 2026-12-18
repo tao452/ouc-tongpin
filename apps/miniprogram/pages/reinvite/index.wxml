@@ -32,6 +32,7 @@
       <view class="content-card card">
         <textarea
           class="invite-input"
+          disabled="{{sending}}"
           value="{{content}}"
           maxlength="450"
           placeholder="写下你想对搭子说的话..."
