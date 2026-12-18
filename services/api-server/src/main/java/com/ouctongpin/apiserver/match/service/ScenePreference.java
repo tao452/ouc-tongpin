@@ -53,7 +53,8 @@ public final class ScenePreference {
             }
         }
         // 画像占 70%，当前活动占 30%；重复点击、标签数量不产生额外分数。
-        int score = (int) Math.round(profileScore * 0.7) + (hits.isEmpty() ? 0 : 30);
+        // 画像分为 0..100 的整数，按十分位四舍五入，避免 85 × 0.7 被算成 59.499…。
+        int score = (profileScore * 7 + 5) / 10 + (hits.isEmpty() ? 0 : 30);
         return new Result(Math.max(0, Math.min(100, score)), scene, List.copyOf(hits));
     }
 }
