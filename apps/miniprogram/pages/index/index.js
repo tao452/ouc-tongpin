@@ -1,4 +1,4 @@
-const { api, requireVerify } = require('../../utils/companion');
+const { api } = require('../../utils/companion');
 Page({
   data: {
     scenes: ['不限', '运动', '学习', '美食', '娱乐'],
@@ -95,6 +95,7 @@ Page({
     wx.switchTab({ url: '/pages/plaza/index' });
   },
   async onApplyTap(e) {
+    this.setData({ error: '' });
     try {
       await api('/api/match/applications', 'POST', {
         source: 'PROFILE',
@@ -103,7 +104,7 @@ Page({
       });
       wx.showToast({ title: '申请已发送', icon: 'success' });
     } catch (error) {
-      if (!requireVerify(error)) this.showError(error);
+      this.showError(error);
     }
   },
   noop() {},
