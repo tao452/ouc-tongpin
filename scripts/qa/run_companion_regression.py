@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "scripts/local"))
 import acceptance  # noqa: E402
 
 ADMIN = 900000001  # Reserved only by create-test-env.py, not production configuration.
-EXPECTED_CASES = 43
+EXPECTED_CASES = 46
 
 
 def settings():
