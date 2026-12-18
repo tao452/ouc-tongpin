@@ -1,0 +1,28 @@
+{
+  "source_commit": "573c29d19d82dc6938c5bd16edb24bad7a6edd07",
+  "environment": "WeChat DevTools simulator and Edge, synthetic identities, disposable CI stack",
+  "independent_human_review": false,
+  "production_wechat_login": false,
+  "model_accuracy_evaluated": false,
+  "passed": {"java": 261, "admin": 16, "miniprogram": 51, "python_windows": 351, "python_linux_only_symlinks": 2, "pii_baseline": 62, "dictionary": 300, "companion": 46},
+  "python_windows_coverage_percent": 97.25,
+  "dashboard": {"no_matches_rate": 0, "matches": 3, "one_sided_rate": 0, "both_attended": 1, "rate_percent": 33.33, "after_repeat_percent": 33.33},
+  "invitation": {"message_rows": 1, "non_member_read_http": 403, "dashboard_unchanged": true},
+  "wechat_steps": [
+    {"name": "login-a", "identity_match": true, "at": "2026-12-18T08:51:28.782Z"},
+    {"name": "01-match", "page": "pages/index/index", "file": "qa-01-match.png", "at": "2026-12-18T08:51:42.607Z"},
+    {"name": "ranking", "compatible_first": true, "existing_excluded": true, "scores": [30, 90], "at": "2026-12-18T08:51:42.610Z"},
+    {"name": "login-a", "identity_match": true, "at": "2026-12-18T08:51:46.289Z"},
+    {"name": "02-buddy", "file": "qa-02-buddy.png", "page": "pages/message/index", "at": "2026-12-18T08:53:06.931Z"},
+    {"name": "03-block", "page": "pages/reinvite/index", "file": "qa-03-block.png", "at": "2026-12-18T08:53:23.958Z"},
+    {"name": "03-block-draft", "draft_preserved": true, "sent": false, "at": "2026-12-18T08:53:23.960Z"},
+    {"name": "04-retry", "page": "pages/reinvite/index", "file": "qa-04-retry.png", "at": "2026-12-18T08:53:36.248Z"},
+    {"name": "04-retry-draft", "draft_preserved": true, "sent": false, "at": "2026-12-18T08:53:36.251Z"},
+    {"name": "05-sent", "page": "pages/reinvite/index", "file": "qa-05-sent.png", "at": "2026-12-18T08:53:46.518Z"},
+    {"name": "back", "original_tab": true, "at": "2026-12-18T08:53:47.665Z"},
+    {"name": "login-b", "identity_match": true, "at": "2026-12-18T08:53:54.155Z"},
+    {"name": "06-peer", "page": "pages/chat/index", "file": "qa-06-peer.png", "at": "2026-12-18T08:54:15.963Z"},
+    {"name": "peer-received", "messages": 1, "raw_sender_id": false, "expected_message": true, "at": "2026-12-18T08:54:15.965Z"},
+    {"name": "login-a", "identity_match": true, "at": "2026-12-18T08:54:22.783Z"}
+  ]
+}
