@@ -43,12 +43,15 @@ screen({
   },
 
   selectScene(e) {
+    if (this.data.sending || this.data.sent) return;
     this.setData({
       selectedScene: e.currentTarget.dataset.scene,
+      error: '',
     });
   },
 
   onContentInput(e) {
+    if (this.data.sending || this.data.sent) return;
     this.setData({
       content: e.detail.value,
       error: '',
@@ -95,7 +98,8 @@ screen({
       '\n' +
       invitationContent;
 
-    if (text.length > 500) {
+    // 服务端按 Unicode 码点校验完整消息（包含邀请前缀）。
+    if (Array.from(text).length > 500) {
       wx.showToast({
         title: '邀请内容不能超过500字',
         icon: 'none',
@@ -121,7 +125,7 @@ screen({
     }
 
     try {
-      await api(
+      const result = await api(
         '/api/companion/conversations/' +
           conversationId +
           '/messages',
@@ -129,6 +133,10 @@ screen({
         this.pending
       );
 
+      // 响应不完整时保留原标识，重试由服务端按 clientId 去重。
+      if (!result || !/^[1-9]\d*$/.test(String(result.id))) {
+        throw new Error('未确认发送结果，请重试');
+      }
       this.pending = null;
 
       // 只有服务端返回成功后才展示成功页面

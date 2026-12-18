@@ -156,6 +156,30 @@ test('首页匹配失败显示原因并释放按钮，能够再次匹配空结�
   assert.equal(home.data.recommendations.length, 0);
 });
 
+test('首页申请遇到已匹配或未认证时显示服务端提示，再次申请成功清除错误', async () => {
+  const messages = ['你们已经是搭子，请直接去消息里对话', '请先完成校内身份认证'];
+  let attempt = 0;
+  const { page: home, wx } = page('index/index.js', async (url, method, body) => {
+    assert.equal(url, '/api/match/applications');
+    assert.equal(method, 'POST');
+    assert.equal(body.source, 'PROFILE');
+    assert.equal(body.targetUserId, 9);
+    const message = messages[attempt++];
+    if (message) throw { statusCode: attempt === 1 ? 409 : 403, data: { message } };
+    return { id: 3 };
+  });
+  const toasts = [];
+  wx.showToast = ({ title }) => toasts.push(title);
+  const event = { currentTarget: { dataset: { id: '9' } } };
+  for (const message of messages) {
+    await home.onApplyTap(event);
+    assert.equal(home.data.error, message);
+  }
+  await home.onApplyTap(event);
+  assert.equal(home.data.error, '');
+  assert.deepEqual(toasts, [...messages, '申请已发送']);
+});
+
 test('匹配期间切换活动，旧结果不能覆盖当前偏好的结果', async () => {
   const pending = [];
   const { page: home } = page(

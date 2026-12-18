@@ -21,9 +21,26 @@ jobs:
         run: python scripts/ci/create-test-env.py
       - name: Build and deploy five services
         id: deployed
+        shell: bash
         run: |
-          docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.ci.yml config -q
-          docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.ci.yml up -d --build --wait --wait-timeout 240
+          set -euo pipefail
+          stack=(docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.ci.yml)
+          "${stack[@]}" config -q
+          deploy=("${stack[@]}" up -d --build --wait --wait-timeout 240)
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          if "${deploy[@]}" 2>&1 | tee "$log"; then
+            exit 0
+          else
+            status=$?
+          fi
+          # 只在 Maven Central 下载依赖被限流时重试一次，保留其他构建、测试和健康检查失败。
+          if ! grep -Eq 'Could not transfer artifact .* from/to central \(https://repo\.maven\.apache\.org/maven2/?\): status code: 429\b' "$log"; then
+            exit "$status"
+          fi
+          echo "::warning::Maven Central returned HTTP 429. Retrying the build once in 60 seconds."
+          sleep 60
+          "${deploy[@]}"
       - name: Verify HTTP routes and record catalogue evidence
         run: |
           python scripts/e2e/foundation-smoke.py

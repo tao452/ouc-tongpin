@@ -35,11 +35,6 @@ public final class ScenePreference {
         return Map.copyOf(result);
     }
 
-    /** 标签归一：先去「搭子」后缀，再走与画像算法同一张同义表（打篮球→篮球、看电影→电影）。 */
-    private static String canonicalTag(String tag) {
-        return TagSemantics.canonical(tag.trim().replaceFirst("搭子$", ""));
-    }
-
     public record Result(int score, String scene, List<String> matchedTags) {}
 
     @SafeVarargs
@@ -47,18 +42,19 @@ public final class ScenePreference {
         String scene = requestedScene == null ? "" : requestedScene.trim();
         if (scene.isEmpty() || "不限".equals(scene)) return new Result(profileScore, "", List.of());
         Set<String> activities = CANONICAL_ACTIVITIES.getOrDefault(scene,
-                Set.of(canonicalTag(scene)));
+                Set.of(TagSemantics.canonicalActivity(scene)));
         List<String> hits = new ArrayList<>();
         for (List<String> group : groups) {
             if (group == null) continue;
             for (String tag : group) {
                 if (tag == null) continue;
-                String value = canonicalTag(tag);
+                String value = TagSemantics.canonicalActivity(tag);
                 if (!value.isEmpty() && activities.contains(value) && !hits.contains(tag)) hits.add(tag);
             }
         }
         // 画像占 70%，当前活动占 30%；重复点击、标签数量不产生额外分数。
-        int score = (int) Math.round(profileScore * 0.7) + (hits.isEmpty() ? 0 : 30);
+        // 画像分为 0..100 的整数，按十分位四舍五入，避免 85 × 0.7 被算成 59.499…。
+        int score = (profileScore * 7 + 5) / 10 + (hits.isEmpty() ? 0 : 30);
         return new Result(Math.max(0, Math.min(100, score)), scene, List.copyOf(hits));
     }
 }

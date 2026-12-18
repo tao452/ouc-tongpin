@@ -1,14 +1,15 @@
-"""W8 anti-abuse checks and synthetic HTTP examples for Issues #21/#22.
+"""W8 anti-abuse, recommendations, invitations and dashboard regression.
 
 Called only after the disposable-stack guard in run_companion_regression.py.
 Every fixture is registered with acceptance.USERS for scoped cleanup.
 """
 
 from concurrent.futures import ThreadPoolExecutor
+from decimal import ROUND_HALF_UP, Decimal
 
 
 def run_checks(context, acceptance, stack):
-    a, b, _outsider, d, _e, f, _unverified = context["accounts"]
+    a, b, outsider, d, _e, f, _unverified = context["accounts"]
     code, check, expect = acceptance.code, acceptance.check, acceptance.expect
     base, applications = context["base"], "/api/match/applications"
     state = {}
@@ -160,3 +161,99 @@ def run_checks(context, acceptance, stack):
                 "no_show_scores": [80, 75], "independent_human_review": False}
 
     check("W8-05 三类信用事件真实HTTP请求响应与分数变化", http_examples)
+
+    def recommendations(actor):
+        rows = code(actor, "/api/match/recommendations", {"size": 50, "scene": "运动"})
+        return {int(row["userId"]): row for row in rows}
+
+    def match_rules():
+        for user, interests, wants, taboos in [
+            (f, ["篮球"], ["打篮球搭子"], []),
+            (b, ["蓝球"], ["篮球搭子"], ["打篮球"]),
+            (outsider, ["散步"], [], []),
+        ]:
+            code(user, "/api/user/profile", {
+                "nickname": "合成同学", "bio": "", "avatarUrl": "",
+                "interestTags": interests, "wantTags": wants, "tabooTags": taboos,
+            }, method="PUT")
+        by_user = recommendations(f)
+        conflict, walker = by_user[b["userId"]], by_user[outsider["userId"]]
+        expect((conflict["sharedInterests"], conflict["wantHits"]), (1, 0))
+        expect((conflict["compatible"], conflict["tabooHits"]), (False, 1))
+        expect((conflict["profileScore"], conflict["score"]), (85, 90))
+        expect((walker["sceneMatched"], walker["score"]), (True, 30))
+        order = list(by_user)
+        assert order.index(outsider["userId"]) < order.index(b["userId"])
+        assert b["userId"] not in recommendations(a)
+        assert a["userId"] not in recommendations(b)
+        for sender, receiver in [(a, b), (b, a)]:
+            code(sender, applications, {"source": "PROFILE", "targetUserId": receiver["userId"]},
+                 expected=409)
+        return {"profile_score": 85, "sports_score": 90, "walking_score": 30,
+                "compatible_first": True, "buddies_excluded_both_ways": True,
+                "repeat_profile_http": [409, 409]}
+
+    check("W8-06 跨栏去重、雷点软扣与排序、已匹配双方不再推荐或重复添加", match_rules)
+
+    def reinvite():
+        path = context["p"] + "/messages"
+        prefix = "【再约邀请】活动：学习\n"
+        before = code(b, path, method="GET")
+        summary_path = "/api/admin/companion/summary"
+        summary = code(context["admin"], summary_path, method="GET")
+        failures = {"BLOCK": 422, "REVIEW": 422, "INVALID_JSON": 503,
+                    "TRUNCATED": 503, "UNAVAILABLE": 503}
+        for marker, status in failures.items():
+            code(a, path, {"clientId": acceptance.RUN + "-" + marker,
+                           "text": prefix + "CI_PROVIDER_" + marker}, expected=status)
+        payload = {"clientId": acceptance.RUN + "-invite", "text": prefix + "周六图书馆见"}
+        code(outsider, path, payload, expected=403)
+        expect(code(b, path, method="GET"), before)
+        sent = code(a, path, payload)
+        expect(code(a, path, payload), sent)
+        code(a, path, {**payload, "text": prefix + "修改正文"}, expected=409)
+        after = code(b, path, method="GET")
+        expect(after[:-1], before)
+        expect((after[-1]["id"], after[-1]["content"], after[-1]["mine"]),
+               (sent["id"], payload["text"], False))
+        expect(set(after[-1]), {"id", "content", "createdAt", "mine"})
+        expect(code(context["admin"], summary_path, method="GET"), summary)
+        return {"moderation_http": failures, "outsider_http": 403, "changed_body_http": 409,
+                "messages_added": 1, "no_sender_id": True, "dashboard_unchanged": True}
+
+    check("W8-07 再约消息五类审核失败、非成员隔离、同文重试与对方可见性", reinvite)
+
+    def fulfillment():
+        def snapshot():
+            # 独立按双方签到记录计算，避免直接复用看板的信用事件统计。
+            counts = stack.sql(
+                "SELECT COUNT(*),COUNT(done.conversation_id) FROM companion_conversation c "
+                "LEFT JOIN (SELECT conversation_id FROM companion_attendance "
+                "GROUP BY conversation_id HAVING COUNT(DISTINCT user_id)=2) done "
+                "ON done.conversation_id=c.id")
+            matches, attended = map(int, counts.split())
+            rate = (Decimal(100 * attended) / matches).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP) if matches else Decimal(0)
+            summary = code(context["admin"], "/api/admin/companion/summary", method="GET")
+            expect((summary["matches"], summary["attended"], summary["fulfillmentRate"]),
+                   (matches, attended, float(rate)))
+            return {"matches": matches, "attended": attended, "rate": float(rate)}
+
+        initial = snapshot()
+        cid = context["create_pair"](f, b)
+        path = base + f"/conversations/{cid}/attendance"
+        matched = snapshot()
+        expect(matched["matches"], initial["matches"] + 1)
+        expect(matched["attended"], initial["attended"])
+        code(f, path)
+        expect(snapshot(), matched)
+        code(b, path)
+        both = snapshot()
+        expect(both["attended"], initial["attended"] + 1)
+        expect(both["matches"], matched["matches"])
+        code(f, path)
+        expect(snapshot(), both)
+        return {"initial": initial, "one_confirmation": matched, "both": both,
+                "duplicate_unchanged": True, "attendance_and_http_agree": True}
+
+    check("W8-08 看板履约率与双方到场记录一致，单方和重复确认不增加履约数", fulfillment)

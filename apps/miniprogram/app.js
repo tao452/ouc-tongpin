@@ -18,70 +18,62 @@ App({
     this.loginPromise = this.login();
   },
 
-  login() {
-    if (config.localDemo)
-      return this.signIn(wx.getStorageSync('localDemoAccount') || 'local-buddy-a');
-    return new Promise((resolve) => {
-      wx.login({
-        success: (res) => {
-          if (!res.code) {
-            this.loginFailed(new Error('微信登录未返回凭证，请重试'));
-            resolve(null);
-            return;
-          }
-          this.signIn(res.code).then(resolve);
-        },
+  loginAttempt: 0,
 
-        fail: () => {
-          console.error('wx.login 调用失败');
-          this.loginFailed(new Error('微信登录失败，请稍后重试'));
-          resolve(null);
-        },
-      });
-    });
-  },
-
-  loginFailed(error) {
+  async login() {
+    // 换号时立即停用旧身份。微信和接口都可能乱序返回，只有最近一次登录能更新会话。
+    const attempt = ++this.loginAttempt;
     removeToken();
     this.globalData.token = '';
     this.globalData.userInfo = null;
-    this.globalData.loginError = error;
-    this.globalData.loginReady = true;
-  },
+    this.globalData.loginError = null;
+    this.globalData.loginReady = false;
 
-  signIn(code) {
-    return request({
-      url: '/api/auth/login',
-      method: 'POST',
-      data: { code },
-      showLoading: false,
-    })
-      .then((data) => {
-        if (!data || typeof data.token !== 'string' || !data.token.trim()) {
-          throw new Error('登录未返回有效凭据');
+    try {
+      let code;
+      if (config.localDemo) {
+        code = wx.getStorageSync('localDemoAccount') || 'local-buddy-a';
+      } else {
+        const result = await new Promise((resolve) => {
+          wx.login({ success: resolve, fail: () => resolve(null) });
+        });
+        if (attempt !== this.loginAttempt) return null;
+        if (!result || !result.code) {
+          this.globalData.loginError = new Error(
+            result ? '微信登录未返回凭证，请重试' : '微信登录失败，请稍后重试'
+          );
+          return null;
         }
-        setToken(data.token);
-        this.globalData.token = data.token;
+        code = result.code;
+      }
 
-        this.globalData.userInfo = {
-          userId: data.userId,
-          isNewUser: data.isNewUser,
-          needStudentVerify: data.needStudentVerify,
-        };
-
-        this.globalData.loginError = null;
-
-        console.log('登录接口调用成功');
-        return data;
-      })
-      .catch(() => {
-        console.error('登录请求失败');
-        this.loginFailed(new Error('登录请求失败，请稍后重试'));
-        return null;
-      })
-      .finally(() => {
-        this.globalData.loginReady = true;
+      const data = await request({
+        url: '/api/auth/login',
+        method: 'POST',
+        data: { code },
+        showLoading: false,
       });
+      if (attempt !== this.loginAttempt) return null;
+      if (!data || typeof data.token !== 'string' || !data.token.trim()) {
+        throw new Error('登录未返回有效凭据');
+      }
+      setToken(data.token);
+      this.globalData.token = data.token;
+      this.globalData.userInfo = {
+        userId: data.userId,
+        isNewUser: data.isNewUser,
+        needStudentVerify: data.needStudentVerify,
+      };
+      return data;
+    } catch {
+      if (attempt === this.loginAttempt) {
+        console.error('登录请求失败');
+        this.globalData.loginError = new Error('登录请求失败，请稍后重试');
+      }
+      return null;
+    } finally {
+      if (attempt === this.loginAttempt) this.globalData.loginReady = true;
+    }
   },
 
   globalData: {

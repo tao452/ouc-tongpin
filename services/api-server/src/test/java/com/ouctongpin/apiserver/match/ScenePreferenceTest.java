@@ -19,6 +19,12 @@ class ScenePreferenceTest {
         assertTrue(ScenePreference.apply(80, "娱乐", List.of("不喜欢电影")).matchedTags().isEmpty());
     }
 
+    @Test void halfPointsRoundUpExactlyAfterTabooPenalty() {
+        // 100 - 15 = 85。画像占七成，59.5 应舍入到 60。
+        assertEquals(90, ScenePreference.apply(85, "运动", List.of("篮球")).score());
+        assertEquals(60, ScenePreference.apply(85, "学习", List.of("篮球")).score());
+    }
+
     @Test void scoreRemainsBoundedAndAbsentPreferencesDoNotInventMatches() {
         assertEquals(100, ScenePreference.apply(100, "运动", List.of("篮球")).score());
         assertEquals(0, ScenePreference.apply(0, "运动", List.of()).score());
