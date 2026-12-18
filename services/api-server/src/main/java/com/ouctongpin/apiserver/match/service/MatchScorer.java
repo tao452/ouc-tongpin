@@ -53,10 +53,10 @@ public final class MatchScorer {
 
         // 计分去重：同一规范词只归属一个维度（兴趣优先 > 想找），
         // 避免「喜欢篮球 / 想找篮球搭子」被重复计成两份。
-        List<String> myInterestTags = dedupInterests(myInterests);
-        List<String> otherInterestTags = dedupInterests(otherInterests);
-        List<String> myWantTags = dedupWants(myInterests, myWants);
-        List<String> otherWantTags = dedupWants(otherInterests, otherWants);
+        List<String> myInterestTags = List.copyOf(myTraits);
+        List<String> otherInterestTags = List.copyOf(otherTraits);
+        List<String> myWantTags = dedupWants(myTraits, myWants);
+        List<String> otherWantTags = dedupWants(otherTraits, otherWants);
 
         // 雷点冲突只与「真实属性」比对，且只认归一后精确相等，不套概念层级。
         List<String> blockedByMe = tabooHits(myTaboos, otherTraits);
@@ -109,29 +109,11 @@ public final class MatchScorer {
 
     // ---------- 计分去重：同一规范词只在一个维度计一次 ----------
 
-    private static List<String> dedupInterests(List<String> interests) {
-        return canonicalDistinct(interests);
-    }
-
-    private static List<String> dedupWants(List<String> interests, List<String> wants) {
-        Set<String> seen = new HashSet<>(canonical(interests));
-        return keepUnseen(wants, seen);
-    }
-
-    private static List<String> canonicalDistinct(List<String> tags) {
-        return keepUnseen(tags, new HashSet<>());
-    }
-
-    /** 保序返回规范词尚未出现在 seen 中的原始标签，并把规范词登记进 seen。 */
-    private static List<String> keepUnseen(List<String> tags, Set<String> seen) {
-        List<String> out = new ArrayList<>();
-        if (tags == null) return out;
-        for (String t : tags) {
-            String c = TagSemantics.canonical(t);
-            if (c.isEmpty()) continue;
-            if (seen.add(c)) out.add(t);
-        }
-        return out;
+    private static List<String> dedupWants(Set<String> traits, List<String> wants) {
+        if (wants == null) return List.of();
+        return wants.stream().map(TagSemantics::canonicalActivity)
+                .filter(tag -> !tag.isEmpty() && !traits.contains(tag))
+                .distinct().toList();
     }
 
     /** 5km 内 +10；之后每远 5km 减 2，最低 0；无坐标得 0。 */

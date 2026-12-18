@@ -14,8 +14,7 @@ import java.util.Map;
  * 刻意不引入分词 / 词向量 / 外部服务：纯函数、零依赖、可单测、结果可解释，
  * 便于写进 US-12 的业务口径 A/B 示例。
  *
- * 重要边界：雷点硬否决只能用 canonical 精确相等，禁止用 similarity 的部分相似度，
- * 否则「雷点=篮球、对方=球类」会被误判成踩雷而一票否决，误杀比漏判严重。
+ * 雷点扣分只比较 canonical 归一后的精确值，避免「篮球」与「球类」关联时误扣分。
  */
 public final class TagSemantics {
 
@@ -92,6 +91,11 @@ public final class TagSemantics {
         String hit = SYNONYM.get(t);
         if (hit != null) return hit;
         return t;
+    }
+
+    /** 场景和「想找」共用的活动名。仅处理活动意愿，不改变雷点与真实兴趣的比较。 */
+    static String canonicalActivity(String tag) {
+        return tag == null ? "" : canonical(tag.trim().replaceFirst("搭子$", ""));
     }
 
     /**

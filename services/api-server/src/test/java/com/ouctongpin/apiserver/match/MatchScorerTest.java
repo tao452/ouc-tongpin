@@ -83,6 +83,22 @@ class MatchScorerTest {
         assertEquals(65, b.getScore());
     }
 
+    @Test void partnerSuffixCannotTurnAnInterestIntoAnExtraScoringDimension() {
+        ScoreBreakdown b = score(List.of("篮球"), List.of(), List.of("打篮球搭子"),
+                List.of("蓝球"), List.of(), List.of("篮球搭子"), null);
+        assertEquals(100, b.getScore());
+        assertEquals(1, b.getSharedInterests());
+        assertEquals(0, b.getWantHits());
+    }
+
+    @Test void partnerSuffixMatchesRealInterestsWithoutCreatingTabooHits() {
+        ScoreBreakdown b = score(List.of("电影"), List.of("篮球"), List.of("打篮球搭子"),
+                List.of("篮球"), List.of("篮球"), List.of("看电影搭子"), null);
+        assertEquals(2, b.getWantHits());
+        assertEquals(1, b.getTabooHits());
+        assertEquals(32, b.getScore()); // 双向想找命中 47 分，只有对方兴趣触发一条雷点。
+    }
+
     @Test void activityMergedIntoInterestCountsOnce() {
         // 活动归类并入「我喜欢」：篮球与打篮球归一后是同一个词，只算一项、不额外加分。
         ScoreBreakdown b = score(List.of("篮球", "打篮球"), List.of(), List.of(),
