@@ -91,7 +91,8 @@ public class CompanionService {
         for(var entry:Map.of("INTEREST","interestTags","TABOO","tabooTags","WANT","wantTags").entrySet())
             row.put(entry.getValue(),db.queryForList("SELECT tag_name FROM user_tag WHERE user_id=? AND tag_type=? ORDER BY id",String.class,user,entry.getKey()));
         row.put("status",activeStatus(user));
-        row.put("verified",db.queryForObject("SELECT COUNT(*) FROM auth WHERE user_id=? AND student_no IS NOT NULL AND student_no<>''",Integer.class,user)>0);
+        // 两条认证路径任一成功即显示已认证：CAS 登录(verified=1) 或 旧学号认证(student_no 非空)。
+        row.put("verified",db.queryForObject("SELECT COUNT(*) FROM auth WHERE user_id=? AND (verified=1 OR (student_no IS NOT NULL AND student_no<>''))",Integer.class,user)>0);
         row.put("credit",credit(user)); return row;
     }
     public Map<String,Object> credit(long user) {

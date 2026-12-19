@@ -56,8 +56,11 @@ public class AuthService {
         res.put("token", token);
         res.put("userId", String.valueOf(userId));
         res.put("isNewUser", isNewUser);
-        res.put("needStudentVerify", auth == null || auth.getStudentNo() == null
-                || auth.getStudentNo().isBlank());
+        // 兼容两条认证路径：CAS 登录成功(verified) 或 旧学号认证(student_no) 任一满足即视为已认证。
+        boolean verified = auth != null && Boolean.TRUE.equals(auth.getVerified());
+        boolean boundStudentNo = auth != null && auth.getStudentNo() != null
+                && !auth.getStudentNo().isBlank();
+        res.put("needStudentVerify", !(verified || boundStudentNo));
         return res;
     }
 
@@ -84,6 +87,12 @@ public class AuthService {
             }
         } else {
             mine.setStudentNo(studentId);
+            authMapper.updateById(mine);
+        }
+        // 学号认证与 CAS 认证状态保持一致：两条路径任一成功即 verified=true。
+        if (!Boolean.TRUE.equals(mine.getVerified())) {
+            mine.setVerified(Boolean.TRUE);
+            mine.setVerifiedAt(java.time.LocalDateTime.now());
             authMapper.updateById(mine);
         }
 

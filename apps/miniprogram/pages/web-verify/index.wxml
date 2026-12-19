@@ -1,0 +1,18 @@
+<view class="page">
+  <block wx:if="{{ready && !error}}">
+    <web-view src="{{verifyUrl}}" binderror="onWebError"></web-view>
+    <!-- web-view 会覆盖整页，浮层按钮用于手动触发结果查询 -->
+    <view class="check-bar">
+      <button class="check-btn" bindtap="checkResult">查询认证结果</button>
+    </view>
+  </block>
+
+  <view wx:elif="{{error}}" class="state">
+    <text class="state-text">{{error}}</text>
+    <button class="check-btn" bindtap="retry">重试</button>
+  </view>
+
+  <view wx:else class="state">
+    <text class="state-text">正在获取校内登录地址…</text>
+  </view>
+</view>

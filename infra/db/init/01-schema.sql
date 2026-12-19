@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS `auth` (
   `user_id`    BIGINT       NOT NULL,
   `openid`     VARCHAR(64)  DEFAULT NULL,
   `student_no` VARCHAR(32)  DEFAULT NULL,
+  `verified`   TINYINT      NOT NULL DEFAULT 0,
+  `verified_at` DATETIME    DEFAULT NULL,
   `phone`      VARCHAR(20)  DEFAULT NULL,
   `created_at` DATETIME     DEFAULT NULL,
   PRIMARY KEY (`id`),
