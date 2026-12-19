@@ -30,8 +30,11 @@ public class AdminStatsService {
                         .eq(BuddyDemand::getStatus, "OPEN")));
         stats.setUserTotal(userMapper.selectCount(
                 new LambdaQueryWrapper<User>().eq(User::getDeleted, 0)));
+        // 两条认证路径任一成功即计入：CAS verified=1 或 旧学号认证 student_no 非空。
         stats.setVerifiedUserTotal(authMapper.selectCount(
-                new LambdaQueryWrapper<Auth>().isNotNull(Auth::getStudentNo)));
+                new LambdaQueryWrapper<Auth>()
+                        .and(w -> w.eq(Auth::getVerified, true)
+                                .or().isNotNull(Auth::getStudentNo))));
         return stats;
     }
 }

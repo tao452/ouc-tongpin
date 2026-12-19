@@ -181,7 +181,11 @@ public class MatchApplicationService {
 
     private void requireVerified(long userId) {
         Auth auth = authMapper.selectOne(new LambdaQueryWrapper<Auth>().eq(Auth::getUserId, userId));
-        if (auth == null || auth.getStudentNo() == null || auth.getStudentNo().isBlank()) {
+        boolean verified = auth != null && Boolean.TRUE.equals(auth.getVerified());
+        boolean boundStudentNo = auth != null && auth.getStudentNo() != null
+                && !auth.getStudentNo().isBlank();
+        // 两条认证路径任一成功即可：CAS 登录成功(verified) 或 旧学号认证(student_no)。
+        if (!verified && !boundStudentNo) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "请先完成学号认证");
         }
     }

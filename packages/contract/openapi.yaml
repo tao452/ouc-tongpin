@@ -114,6 +114,62 @@ paths:
         '409':
           description: 该学号已被其他账号绑定（重复绑定校验失败）
 
+  /api/auth/verify/url:
+    get:
+      tags: [auth]
+      summary: 发起校内身份认证，取得 ouc 登录地址
+      description: >
+        生成一次性 state（Redis，5 分钟有效）并绑定当前用户，返回 my.ouc.edu.cn 登录地址，
+        其 service 参数指向后端回调 /api/auth/verify/callback。前端用 web-view 打开 verifyUrl；
+        用户只要在 ouc 页面登录成功即视为认证成功，不读取信息门户内的任何资料。
+      responses:
+        '200':
+          description: 登录地址
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verifyUrl: { type: string, description: my.ouc.edu.cn 登录地址（含 service 与 state） }
+                  state: { type: string, description: 一次性状态令牌，由 service 回传 }
+                  expiresIn: { type: integer, description: state 有效期（秒） }
+        '401': { description: 未登录 }
+
+  /api/auth/verify/callback:
+    get:
+      security: []
+      tags: [auth]
+      summary: CAS 登录成功后的回调（浏览器直接跳转，无 JWT）
+      description: >
+        ouc 登录成功后携带 ticket 与 state 跳回。后端校验 state 一次性有效，
+        再向 CAS serviceValidate 校验 ticket；成功则置 auth.verified=true。
+        返回一段 HTML 提示用户返回小程序；前端另用 /api/auth/verify/status 轮询结果。
+        outcome=failed 表示外部登录未成功，不计为认证。
+      parameters:
+        - { in: query, name: state, required: false, schema: { type: string }, description: 一次性状态令牌 }
+        - { in: query, name: ticket, required: false, schema: { type: string }, description: CAS 票据 }
+        - { in: query, name: outcome, required: false, schema: { type: string, enum: [success, failed], default: success } }
+      responses:
+        '200': { description: HTML 结果页，content: { text/html: { schema: { type: string } } } }
+        '400': { description: state 缺失/过期 }
+        '401': { description: 票据校验未通过 }
+
+  /api/auth/verify/status:
+    get:
+      tags: [auth]
+      summary: 查询当前用户认证结果
+      responses:
+        '200':
+          description: 认证状态
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verified: { type: boolean, description: 是否已完成校内身份认证 }
+                  needStudentVerify: { type: boolean, description: 未认证为 true，兼容旧字段 }
+        '401': { description: 未登录 }
+
   # ---------------- 搭子需求 ----------------
   /api/match/needs:
     post:

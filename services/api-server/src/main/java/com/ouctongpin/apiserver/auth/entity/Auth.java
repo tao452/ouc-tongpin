@@ -17,6 +17,9 @@ public class Auth {
     private String openid;
     private String studentNo;
     private String phone;
+    /** 校内身份认证结果（CAS 登录成功即置 true）；与旧 student_no 路径并存。 */
+    private Boolean verified;
+    private LocalDateTime verifiedAt;
     private LocalDateTime createdAt;
 
     @Override public String toString() { return "Auth[private]"; }

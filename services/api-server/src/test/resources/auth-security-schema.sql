@@ -4,7 +4,8 @@ CREATE TABLE user_tag (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT 
  tag_type VARCHAR(16) NOT NULL, tag_name VARCHAR(24) NOT NULL, created_at TIMESTAMP,
  UNIQUE(user_id, tag_type, tag_name), FOREIGN KEY(user_id) REFERENCES users(id));
 CREATE TABLE auth (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT NULL,
- openid VARCHAR(64) UNIQUE, student_no VARCHAR(32), phone VARCHAR(20), created_at TIMESTAMP);
+ openid VARCHAR(64) UNIQUE, student_no VARCHAR(32), verified TINYINT DEFAULT 0,
+ verified_at TIMESTAMP, phone VARCHAR(20), created_at TIMESTAMP);
 CREATE TABLE checkin (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT NULL,
  emotion VARCHAR(16), intensity INT, note VARCHAR(100), checkin_date DATE, created_at TIMESTAMP,
  UNIQUE(user_id, checkin_date));

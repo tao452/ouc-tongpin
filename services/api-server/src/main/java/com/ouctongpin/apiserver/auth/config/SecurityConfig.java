@@ -36,6 +36,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(c -> c
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        // CAS 回调由 ouc 页面直接跳转进来，不带 JWT，必须放行。
+                        .requestMatchers(HttpMethod.GET, "/api/auth/verify/callback").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/verify/url",
+                                "/api/auth/verify/status").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/auth/student-verify").authenticated()
                         .requestMatchers(HttpMethod.GET, "/internal/health").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
