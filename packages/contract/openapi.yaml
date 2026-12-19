@@ -150,7 +150,12 @@ paths:
         - { in: query, name: ticket, required: false, schema: { type: string }, description: CAS 票据 }
         - { in: query, name: outcome, required: false, schema: { type: string, enum: [success, failed], default: success } }
       responses:
-        '200': { description: HTML 结果页，content: { text/html: { schema: { type: string } } } }
+        '200':
+          description: HTML 结果页
+          content:
+            text/html:
+              schema:
+                type: string
         '400': { description: state 缺失/过期 }
         '401': { description: 票据校验未通过 }
 
