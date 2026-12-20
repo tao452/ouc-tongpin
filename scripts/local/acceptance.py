@@ -221,9 +221,13 @@ def main(admin=None, extra_checks=None):
 
 
 def cleanup():
-    if not USERS:
+    cleanup_users(USERS, sql)
+
+
+def cleanup_users(user_ids, execute_sql):
+    if not user_ids:
         return
-    ids = ",".join(str(int(i)) for i in USERS)
+    ids = ",".join(str(int(i)) for i in user_ids)
     # Restrict every statement to freshly created, recorded fixture identities.
     statements = [
         f"DELETE FROM companion_audit WHERE (object_type='NEED' AND object_id IN (SELECT id FROM buddy_demand WHERE user_id IN ({ids}))) OR (object_type IN ('REPORT','DISPUTE') AND object_id IN (SELECT id FROM companion_ticket WHERE reporter_id IN ({ids})));",
@@ -241,7 +245,7 @@ def cleanup():
         f"DELETE FROM auth WHERE user_id IN ({ids});",
         f"DELETE FROM users WHERE id IN ({ids});"
     ]
-    sql("\n".join(statements))
+    execute_sql("\n".join(statements))
 
 
 if __name__ == "__main__":

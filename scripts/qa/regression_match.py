@@ -29,10 +29,12 @@ def payload(**changes):
     return body
 
 
-def register(runner, stack):
+def register(runner, stack, *, event_time=None, blocked_remark="一起去图书馆 傻逼"):
     client = runner.client
 
     def submit(**changes):
+        if event_time is not None:
+            changes.setdefault("time", event_time.isoformat())
         body = payload(**changes)
         status, response = client.request(ROUTE, body)
         return status, response, body
@@ -77,7 +79,8 @@ def register(runner, stack):
     # Supplemental evidence (not part of the 80-case catalogue).
     def utc_time():
         # The miniprogram sends new Date(...).toISOString(), i.e. trailing Z.
-        accepted(time="2026-11-15T02:00:00.000Z")
+        accepted(time=event_time.isoformat().replace("+00:00", "Z") if event_time
+                 else "2026-11-15T02:00:00.000Z")
 
     runner.run("API-NEEDS-UTC-TIME", utc_time)
 
@@ -91,8 +94,8 @@ def register(runner, stack):
 
     def moderation_block():
         before = stack.count("buddy_demand")
-        status, _, _ = submit(remark="一起去图书馆 傻逼")
-        expect(status == 422, f"HIGH hit must be blocked with 422, received {status}")
+        status, _, _ = submit(remark=blocked_remark)
+        expect(status == 422, f"Blocked content must return 422, received {status}")
         expect(stack.count("buddy_demand") == before, "Blocked content must not be persisted")
 
     runner.run("API-NEEDS-MODERATION-422", moderation_block)

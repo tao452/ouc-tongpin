@@ -3,7 +3,7 @@
 from regression_http import expect
 
 
-def register(runner, stack):
+def register(runner, stack, *, boundaries_only=False):
     client = runner.client
     route = "/api/moderation/check"
 
@@ -20,6 +20,31 @@ def register(runner, stack):
         else:
             expect(body == {"detail": "Invalid request"}, "Invalid input was echoed")
 
+    if not boundaries_only:
+        dictionary_cases(runner, check, route)
+    runner.run("S1-064", lambda: check(" ", None, expected=422))
+    runner.run("S1-065", lambda: check("好" * 2000, True))
+    runner.run("S1-066", lambda: check("好" * 2001, None, expected=422))
+
+    def malformed():
+        status, body = client.request(route, raw=b"{")
+        expect(
+            status == 422 and body == {"detail": "Invalid request"}, "Invalid JSON was not rejected"
+        )
+
+    runner.run("S1-067", malformed)
+
+    def limit():
+        status, _ = client.request(route, raw=b"x" * 16385)
+        direct = stack.direct_body_limit()
+        expect(status == direct == 413, "Direct/gateway body limits differ")
+        client.observations.append({"direct_http_status": direct, "gateway_http_status": status})
+
+    runner.run("S1-068", limit)
+
+
+def dictionary_cases(runner, check, route):
+    client = runner.client
     runner.run("S1-055", lambda: check("一起去图书馆", True))
     runner.run("S1-056", lambda: check("傻逼", False, "HIGH"))
     for number, text, level in ((57, "废物", "MEDIUM"), (58, "垃圾", "LOW")):
@@ -49,22 +74,3 @@ def register(runner, stack):
 
     runner.run("S1-062", pinyin)
     runner.run("S1-063", lambda: check("傻*\u200b逼", False, "HIGH"))
-    runner.run("S1-064", lambda: check(" ", None, expected=422))
-    runner.run("S1-065", lambda: check("好" * 2000, True))
-    runner.run("S1-066", lambda: check("好" * 2001, None, expected=422))
-
-    def malformed():
-        status, body = client.request(route, raw=b"{")
-        expect(
-            status == 422 and body == {"detail": "Invalid request"}, "Invalid JSON was not rejected"
-        )
-
-    runner.run("S1-067", malformed)
-
-    def limit():
-        status, _ = client.request(route, raw=b"x" * 16385)
-        direct = stack.direct_body_limit()
-        expect(status == direct == 413, "Direct/gateway body limits differ")
-        client.observations.append({"direct_http_status": direct, "gateway_http_status": status})
-
-    runner.run("S1-068", limit)

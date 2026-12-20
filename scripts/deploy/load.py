@@ -33,9 +33,13 @@ def validate(args):
         raise ValueError("Use 1-2000 requests, 1-20 workers, timeout <=10s and a finite p95 budget")
 
 
-def run(args):
+def run(args, *, identities=None):
     validate(args)
-    identities = tokens(args.token_file)
+    # CI can reuse its synthetic sessions in memory. Operators still supply a token file.
+    if identities is None:
+        identities = tokens(args.token_file)
+    if not identities:
+        raise ValueError("Missing authenticated session")
 
     def once(index):
         path = ROUTES[index % len(ROUTES)]
@@ -51,7 +55,7 @@ def run(args):
             exc.close()
         except (OSError, ValueError, KeyError):
             status = "transport_or_contract"
-        return {"route": path, "status": status, "slot": slot,
+        return {"request_id": index + 1, "route": path, "status": status, "slot": slot,
                 "ms": round((time.perf_counter() - started) * 1000, 3)}
 
     started = time.perf_counter()

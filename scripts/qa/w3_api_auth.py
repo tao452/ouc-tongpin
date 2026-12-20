@@ -6,7 +6,7 @@ import uuid
 from regression_http import expect
 
 
-def register(runner, stack):
+def register(runner, stack, *, on_create=None):
     client = runner.client
     route = "/api/auth/login"
 
@@ -22,6 +22,8 @@ def register(runner, stack):
         expect(isinstance(body["token"], str) and len(body["token"].split(".")) == 3,
                "Login must return a JWT-shaped token")
         expect(str(body["userId"]).isdigit(), "Login must return a numeric user identifier")
+        if on_create and body["isNewUser"] is True:
+            on_create(code, int(body["userId"]), body["token"])
         expect(body["needStudentVerify"] is True, "Synthetic unverified user needs verification")
         return body
 
