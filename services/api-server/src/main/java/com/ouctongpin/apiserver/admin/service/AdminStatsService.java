@@ -6,6 +6,7 @@ import com.ouctongpin.apiserver.auth.entity.Auth;
 import com.ouctongpin.apiserver.auth.entity.User;
 import com.ouctongpin.apiserver.auth.mapper.AuthMapper;
 import com.ouctongpin.apiserver.auth.mapper.UserMapper;
+import com.ouctongpin.apiserver.auth.service.CampusVerification;
 import com.ouctongpin.apiserver.buddy.entity.BuddyDemand;
 import com.ouctongpin.apiserver.buddy.mapper.BuddyDemandMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,11 +31,8 @@ public class AdminStatsService {
                         .eq(BuddyDemand::getStatus, "OPEN")));
         stats.setUserTotal(userMapper.selectCount(
                 new LambdaQueryWrapper<User>().eq(User::getDeleted, 0)));
-        // 两条认证路径任一成功即计入：CAS verified=1 或 旧学号认证 student_no 非空。
         stats.setVerifiedUserTotal(authMapper.selectCount(
-                new LambdaQueryWrapper<Auth>()
-                        .and(w -> w.eq(Auth::getVerified, true)
-                                .or().isNotNull(Auth::getStudentNo))));
+                new LambdaQueryWrapper<Auth>().apply(CampusVerification.SQL)));
         return stats;
     }
 }

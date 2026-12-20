@@ -16,9 +16,10 @@ def expect(condition, message):
 
 
 class Client:
-    def __init__(self, base, token=None, user_id=None):
+    def __init__(self, base, token=None, user_id=None, *, open_request=None):
         self.base = base.rstrip("/")
         self.token, self.user_id = token, user_id
+        self.open_request = open_request or urllib.request.urlopen
         self.observations = []
 
     def authenticate(self, code=None):
@@ -47,7 +48,7 @@ class Client:
                                          method=method)
         started = time.monotonic()
         try:
-            with urllib.request.urlopen(request, timeout=15) as response:
+            with self.open_request(request, timeout=15) as response:
                 status, content = response.status, response.read()
         except urllib.error.HTTPError as error:
             status, content = error.code, error.read()

@@ -5,6 +5,7 @@ import com.ouctongpin.apiserver.auth.entity.Auth;
 import com.ouctongpin.apiserver.auth.entity.User;
 import com.ouctongpin.apiserver.auth.mapper.AuthMapper;
 import com.ouctongpin.apiserver.auth.mapper.UserMapper;
+import com.ouctongpin.apiserver.auth.service.CampusVerification;
 import com.ouctongpin.apiserver.buddy.entity.BuddyDemand;
 import com.ouctongpin.apiserver.buddy.mapper.BuddyDemandMapper;
 import com.ouctongpin.apiserver.match.dto.ApplyReq;
@@ -181,11 +182,7 @@ public class MatchApplicationService {
 
     private void requireVerified(long userId) {
         Auth auth = authMapper.selectOne(new LambdaQueryWrapper<Auth>().eq(Auth::getUserId, userId));
-        boolean verified = auth != null && Boolean.TRUE.equals(auth.getVerified());
-        boolean boundStudentNo = auth != null && auth.getStudentNo() != null
-                && !auth.getStudentNo().isBlank();
-        // 两条认证路径任一成功即可：CAS 登录成功(verified) 或 旧学号认证(student_no)。
-        if (!verified && !boundStudentNo) {
+        if (!CampusVerification.isVerified(auth)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "请先完成学号认证");
         }
     }

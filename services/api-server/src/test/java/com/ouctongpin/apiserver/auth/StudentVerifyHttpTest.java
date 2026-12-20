@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ouctongpin.apiserver.auth.config.*;
 import com.ouctongpin.apiserver.auth.controller.AuthController;
+import com.ouctongpin.apiserver.auth.controller.OucVerifyController;
 import com.ouctongpin.apiserver.auth.service.*;
 import com.ouctongpin.apiserver.common.GlobalExceptionHandler;
 import com.ouctongpin.apiserver.privacy.AnonymousIdGenerator;
@@ -25,6 +26,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -41,7 +43,8 @@ class StudentVerifyHttpTest {
     @Configuration @EnableAutoConfiguration
     @MapperScan("com.ouctongpin.apiserver.**.mapper")
     @Import({SecurityConfig.class, JwtUtil.class, WeChatSessionClient.class, IdentityRegistration.class,
-            AuthService.class, AuthController.class, GlobalExceptionHandler.class})
+            AuthService.class, AuthController.class, OucVerifyController.class, OucVerifyService.class,
+            GlobalExceptionHandler.class})
     static class TestApplication {
         @Bean AnonymousIdGenerator aliases() {
             return new AnonymousIdGenerator("student-verify-alias-test-key-not-for-production-123");
@@ -69,6 +72,22 @@ class StudentVerifyHttpTest {
         return mvc.perform(post("/api/auth/student-verify")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    @Test void verificationStatusAgreesWithLoginForBothPaths() throws Exception {
+        JsonNode user = login("campus-status");
+        for (String path : new String[]{"unverified", "legacy", "cas"}) {
+            boolean verified = !path.equals("unverified");
+            jdbc.update("UPDATE auth SET student_no=?, verified=? WHERE user_id=?",
+                    path.equals("legacy") ? "SYNTHETIC" : null, path.equals("cas") ? 1 : 0,
+                    user.get("userId").asLong());
+            mvc.perform(get("/api/auth/verify/status")
+                            .header("Authorization", "Bearer " + user.get("token").asText()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.verified").value(verified))
+                    .andExpect(jsonPath("$.needStudentVerify").value(!verified));
+            assertEquals(!verified, login("campus-status").get("needStudentVerify").asBoolean());
+        }
     }
 
     @Test void anonymousRequestIsRejected() throws Exception {

@@ -140,10 +140,10 @@ public class OucVerifyService {
     /** 查询当前用户的认证状态。 */
     public Map<String, Object> status(long userId) {
         Auth auth = authMapper.selectOne(new LambdaQueryWrapper<Auth>().eq(Auth::getUserId, userId));
-        boolean verified = auth != null && Boolean.TRUE.equals(auth.getVerified());
+        boolean verified = CampusVerification.isVerified(auth);
         Map<String, Object> res = new HashMap<>();
         res.put("verified", verified);
-        res.put("needStudentVerify", !verified && isBlank(auth == null ? null : auth.getStudentNo()));
+        res.put("needStudentVerify", !verified);
         return res;
     }
 
@@ -176,9 +176,5 @@ public class OucVerifyService {
 
     private static String enc(String s) {
         return URLEncoder.encode(s == null ? "" : s, StandardCharsets.UTF_8);
-    }
-
-    private static boolean isBlank(String s) {
-        return s == null || s.isBlank();
     }
 }

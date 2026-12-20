@@ -70,6 +70,15 @@ class CompanionAcceptanceTest {
  String review(long id){return "/api/companion/conversations/"+id+"/reviews";}
  String message(long id){return "/api/companion/conversations/"+id+"/messages";}
 
+ @Test void casOnlyAccountCanUseVerifiedCompanionActions()throws Exception{
+  db.update("UPDATE auth SET verified=1,student_no=NULL WHERE user_id=1");
+  assertEquals(true,service.profile(1).get("verified"));
+  service.setStatus(1,"INTENT","找自习搭","图书馆自习");
+  long id=ready();
+  assertEquals(200,postCode(1,message(id),"{\"clientId\":\"cas-message\",\"text\":\"你好\"}"));
+  assertEquals(200,postCode(1,review(id),"{\"rating\":5,\"text\":\"\"}"));
+ }
+
  @Test void acceptedApplicationCreatesOneConversation()throws Exception{
   assertEquals(200,postCode(1,"/api/match/applications","{\"source\":\"PROFILE\",\"targetUserId\":2}"));
   assertEquals(200,postCode(2,"/api/match/applications/1/accept","{}"));

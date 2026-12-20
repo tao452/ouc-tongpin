@@ -17,15 +17,19 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener
 
 from companion_week8 import run_checks as week8_checks
+from quality_evidence import stack_hashes
 from regression_stack import Stack
 from us25_privacy_runtime import scan_runtime
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts/deploy"))
+# acceptance imports the local run.py, which must take precedence over deploy/run.py.
 sys.path.insert(0, str(ROOT / "scripts/local"))
 import acceptance  # noqa: E402
+from s3_support import NoRedirect  # noqa: E402
 
 ADMIN = 900000001  # Reserved only by create-test-env.py, not production configuration.
 EXPECTED_CASES = 46
@@ -52,6 +56,11 @@ def sign(key, user, **overrides):
     return content + "." + encode(hmac.new(key.encode(), content.encode(), hashlib.sha256).digest())
 
 
+def open_local(request, *, timeout):
+    # Never forward fixture credentials to a redirect target or a machine-wide proxy.
+    return build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=timeout)
+
+
 class Transport:
     def __init__(self, base):
         parsed = urlsplit(base)
@@ -68,7 +77,7 @@ class Transport:
         req = Request(self.base + path, method=method, headers=headers,
                       data=json.dumps(data).encode() if data is not None else None)
         try:
-            with urlopen(req, timeout=25) as response:
+            with open_local(req, timeout=25) as response:
                 value = json.load(response)
                 return response.status, value.get("data") if "code" in value else value
         except HTTPError as error:
@@ -115,9 +124,10 @@ def extra_checks(context, stack, config):
         sql(f"UPDATE users SET deleted=1 WHERE id={f['userId']}")
         try:
             code(f, base + "/credit", method="GET", expected=401)
+            code(None, "/api/auth/login", {"code": acceptance.RUN + "-5"}, expected=401)
         finally:
             sql(f"UPDATE users SET deleted=0 WHERE id={f['userId']}")
-        return {"existing_token_http": 401}
+        return {"existing_token_http": 401, "repeat_login_http": 401}
     check("M6-04 停用账号的原JWT失效", deleted)
 
     def needs_source():
@@ -268,11 +278,13 @@ def main(argv=None):
                                        "error_type": type(error).__name__})
             outcome = 1
         cases = [{k: v for k, v in row.items() if k != "error"} for row in acceptance.RESULTS]
-        if len(cases) != EXPECTED_CASES or any(row["result"] != "PASS" for row in cases):
+        if (len(cases) != EXPECTED_CASES or len({row["case"] for row in cases}) != EXPECTED_CASES
+                or any(row["result"] != "PASS" for row in cases)):
             outcome = 1
         source = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
                                 capture_output=True, text=True).stdout.strip()
         report = {"schema_version": 1, "started_at": started,
+                  "input_sha256": stack_hashes(),
                   "source_commit": source, "expected_cases": EXPECTED_CASES,
                   "completed_at": datetime.now(UTC).isoformat(),
                   "environment": "disposable MySQL8/Redis7/Java17/AI transport fixture",

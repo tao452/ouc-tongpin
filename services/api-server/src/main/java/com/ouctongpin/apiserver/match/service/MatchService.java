@@ -3,6 +3,7 @@ package com.ouctongpin.apiserver.match.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ouctongpin.apiserver.auth.entity.User;
 import com.ouctongpin.apiserver.auth.mapper.UserMapper;
+import com.ouctongpin.apiserver.auth.service.CampusVerification;
 import com.ouctongpin.apiserver.buddy.entity.BuddyDemand;
 import com.ouctongpin.apiserver.buddy.mapper.BuddyDemandMapper;
 import com.ouctongpin.apiserver.match.dto.RecommendationItem;
@@ -55,7 +56,7 @@ public class MatchService {
         List<RecommendationItem> result = new ArrayList<>();
         for (User candidate : users.selectList(new LambdaQueryWrapper<User>()
                 .ne(User::getId, myId).eq(User::getDeleted, 0)
-                .inSql(User::getId, "SELECT user_id FROM auth WHERE student_no IS NOT NULL AND student_no<>''"))) {
+                .inSql(User::getId, "SELECT user_id FROM auth WHERE " + CampusVerification.SQL))) {
             // 已是搭子的人不再推荐，去「消息 → 我的搭子」继续对话。
             if (existingBuddies.contains(candidate.getId())) continue;
             UserProfile profile = profileByUser.get(candidate.getId());

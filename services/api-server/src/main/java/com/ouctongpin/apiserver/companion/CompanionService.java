@@ -1,5 +1,6 @@
 package com.ouctongpin.apiserver.companion;
 
+import com.ouctongpin.apiserver.auth.service.CampusVerification;
 import com.ouctongpin.apiserver.moderation.ModerationClient;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -54,9 +55,12 @@ public class CompanionService {
         return Objects.requireNonNull(keys.getKey()).longValue();
     }
     private void lockUser(long user) { one("SELECT id FROM users WHERE id=? AND deleted=0 FOR UPDATE",user); }
+    private boolean isVerified(long user) {
+        return db.queryForObject("SELECT COUNT(*) FROM auth WHERE user_id=? AND "
+                + CampusVerification.SQL, Integer.class, user) > 0;
+    }
     public void verified(long user) {
-        require(db.queryForObject("SELECT COUNT(*) FROM auth WHERE user_id=? AND student_no IS NOT NULL AND student_no<>''",Integer.class,user)>0,
-            HttpStatus.FORBIDDEN,"请先完成校内身份认证");
+        require(isVerified(user), HttpStatus.FORBIDDEN, "请先完成校内身份认证");
     }
     public void moderate(String text,int max,boolean required) {
         require(text!=null && (!required || !text.isBlank()) && text.codePointCount(0,text.length())<=max,
@@ -91,8 +95,7 @@ public class CompanionService {
         for(var entry:Map.of("INTEREST","interestTags","TABOO","tabooTags","WANT","wantTags").entrySet())
             row.put(entry.getValue(),db.queryForList("SELECT tag_name FROM user_tag WHERE user_id=? AND tag_type=? ORDER BY id",String.class,user,entry.getKey()));
         row.put("status",activeStatus(user));
-        // 两条认证路径任一成功即显示已认证：CAS 登录(verified=1) 或 旧学号认证(student_no 非空)。
-        row.put("verified",db.queryForObject("SELECT COUNT(*) FROM auth WHERE user_id=? AND (verified=1 OR (student_no IS NOT NULL AND student_no<>''))",Integer.class,user)>0);
+        row.put("verified", isVerified(user));
         row.put("credit",credit(user)); return row;
     }
     public Map<String,Object> credit(long user) {

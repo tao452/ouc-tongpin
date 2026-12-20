@@ -1,28 +1,13 @@
 """Validate W3 evidence without turning fixture matches into business acceptance."""
 
-import hashlib
 import math
 import re
-import subprocess
 from collections import Counter
-from functools import cache
 
-from pii_baseline import load_corpus
+from pii_baseline import load_corpus as load_corpus
+from quality_evidence import require, source_hash, validate_java, validate_pii
 from run_w3_api_regression import INPUT_FILES, ROOT, load_manifest, validate_results
 from run_w3_load import ENDPOINT, percentile
-
-
-@cache
-def source_hash(revision, name):
-    raw = subprocess.check_output(
-        ["git", "show", f"{revision}:{name}"], cwd=ROOT, stderr=subprocess.DEVNULL
-    )
-    return hashlib.sha256(raw).hexdigest()
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def validate(reports, revision):
@@ -47,37 +32,8 @@ def validate(reports, revision):
     require(api["status_counts"] == api_counts and api["module_counts"] == modules,
             "API summary disagrees with its case results")
 
-    corpus_name = "docs/qa/data/pii-baseline.v1.json"
-    corpus, corpus_hash = load_corpus(ROOT / corpus_name)
-    require(pii["corpus_sha256"] == corpus_hash == source_hash(revision, corpus_name),
-            "PII corpus does not match the source revision")
-    pii_files = {f"scripts/qa/{name}.py" for name in
-                 ("pii_scan", "pii_baseline", "run_pii_baseline")}
-    require(pii["code_sha256"] == {name: source_hash(revision, name) for name in pii_files},
-            "PII code hashes do not match the source revision")
-    expected_rows = {row["id"]: row for row in corpus["cases"]}
-    require(len(pii["results"]) == len(expected_rows) == 62, "Incomplete PII baseline")
-    require(len({row["case_id"] for row in pii["results"]}) == 62, "Duplicate PII case")
-    for row in pii["results"]:
-        expected_row = expected_rows[row["case_id"]]
-        require(row["kind"] == expected_row["kind"]
-                and row["channel"] == expected_row["channel"]
-                and sorted(row["observed_rules"]) == sorted(expected_row["expected_rules"])
-                and row["expected_rules"] == row["observed_rules"]
-                and row["expectation_matches"] is True, "PII expectation mismatch")
-    require(pii["baseline_passed"] is True and pii["expectations_matched"] == 62
-            and pii["cases_total"] == 62 and pii["mismatched_case_ids"] == []
-            and pii["production_acceptance"] is False, "Invalid PII acceptance claim")
-
-    totals = java["java_test_totals"]
-    require(type(totals["tests"]) is int and totals["tests"] > 0
-            and all(type(totals[key]) is int and totals[key] == 0
-                    for key in ("failures", "errors", "skipped")), "Java tests incomplete")
-    privacy = java["catalogue_results"]
-    require(len(privacy) == 7 and {row["case_id"] for row in privacy}
-            == {f"S1-{n:03}" for n in range(69, 76)}, "Incomplete privacy JUnit cases")
-    require(all(row["status"] == "PASS" and row.get("observations") for row in privacy),
-            "Privacy JUnit cases failed or lack observations")
+    pii_counts = validate_pii(pii, revision, source_hash)
+    java_counts = validate_java(java)
 
     require(load["script_sha256"] == source_hash(revision, "scripts/qa/run_w3_load.py"),
             "Load script does not match the source revision")
@@ -103,11 +59,8 @@ def validate(reports, revision):
         "automated_checks_passed": True,
         "business_acceptance": False,
         "checks": {
-            "java_tests": totals["tests"], "privacy_junit_passed": len(privacy),
+            **java_counts, **pii_counts,
             "api_passed": len(rows), "api_modules": modules,
-            "pii_expectations_matched": 62,
-            "pii_documented_gaps": sum(row["kind"] == "out_of_scope"
-                                       for row in corpus["cases"]),
             "demo_requests": count, "demo_concurrency": concurrency,
             "demo_error_rate": 0, "demo_latency_ms": latency,
         },
