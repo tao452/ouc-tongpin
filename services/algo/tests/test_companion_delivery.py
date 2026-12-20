@@ -124,6 +124,15 @@ def test_reject_failed_incomplete_or_mixed_evidence(evidence, fault):
         report.validate(data, REVISION, {"java", "pii"})
 
 
+@pytest.mark.parametrize("dirty", [True, None, "false", 0])
+def test_pii_baseline_requires_clean_source(evidence, dirty):
+    report, data = evidence
+    data["pii"] = {"source_revision": REVISION, "executed_at_utc": STAMP,
+                   "working_tree_dirty": dirty}
+    with pytest.raises(ValueError, match="clean checkout"):
+        report.validate(data, REVISION, {"java"})
+
+
 def test_cli_rejects_stale_skipped_input_and_protects_existing_reports(
         evidence, tmp_path, monkeypatch, capsys):
     report, data = evidence

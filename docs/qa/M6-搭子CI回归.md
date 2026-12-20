@@ -16,6 +16,7 @@
 部署前置步骤失败时可能没有生成后续文件。此时先检查失败步骤，勿用上一次运行的文件补齐。
 路径过滤允许 Java 或算法任务跳过，汇总通过 `skipped_by_path_filter` 明示跳过项。
 选中 Java 时检查实际 JUnit 结果和 7 项隐私用例。选中算法时核对 62 条合成 PII 样本，包括已知检测盲区。
+PII 报告必须来自干净的检出目录。Git 忽略测试生成的 `services/algo/pytest-junit.xml`，Actions 仍会把它上传到测试附件。
 `automated_checks_passed` 只代表本轮自动化结果，`business_acceptance` 始终为 `false`。
 
 ## 五个旧入口的去向

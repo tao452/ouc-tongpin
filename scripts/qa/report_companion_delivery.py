@@ -96,6 +96,8 @@ def validate(reports, revision, skipped):
     if "java" in reports:
         checks.update(validate_java(reports["java"]))
     if "pii" in reports:
+        require(reports["pii"].get("working_tree_dirty") is False,
+                "PII evidence requires a clean checkout")
         checks.update(validate_pii(reports["pii"], revision))
     return {"source_revision": revision, "automated_checks_passed": True,
             "business_acceptance": False, "skipped_by_path_filter": sorted(skipped),
