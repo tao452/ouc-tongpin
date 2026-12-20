@@ -56,11 +56,7 @@ public class AuthService {
         res.put("token", token);
         res.put("userId", String.valueOf(userId));
         res.put("isNewUser", isNewUser);
-        // 兼容两条认证路径：CAS 登录成功(verified) 或 旧学号认证(student_no) 任一满足即视为已认证。
-        boolean verified = auth != null && Boolean.TRUE.equals(auth.getVerified());
-        boolean boundStudentNo = auth != null && auth.getStudentNo() != null
-                && !auth.getStudentNo().isBlank();
-        res.put("needStudentVerify", !(verified || boundStudentNo));
+        res.put("needStudentVerify", !CampusVerification.isVerified(auth));
         return res;
     }
 

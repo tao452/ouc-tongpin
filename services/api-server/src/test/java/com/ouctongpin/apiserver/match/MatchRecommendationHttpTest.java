@@ -35,6 +35,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** 首页一键匹配 HTTP 集成：真实查库、契合度排序、身份只认 token。 */
@@ -179,6 +180,17 @@ class MatchRecommendationHttpTest {
         putProfile(me, "{\"nickname\":\"我\"}");
         recommend(me, "{\"myLatitude\":120}")
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test void casOnlyProfileIsRecommendedButBlankStudentNumberIsNot() throws Exception {
+        String me = login("match-viewer");
+        putProfile(login("match-cas"), "{\"nickname\":\"CAS\"}");
+        putProfile(login("match-blank"), "{\"nickname\":\"Blank\"}");
+        jdbc.update("UPDATE auth SET student_no=NULL, verified=1 WHERE user_id=2");
+        jdbc.update("UPDATE auth SET student_no='   ', verified=0 WHERE user_id=3");
+        recommend(me, "{}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].nickname").value("CAS"));
     }
 
     @Test void unverifiedAndDeletedProfilesAreNotRecommended() throws Exception {

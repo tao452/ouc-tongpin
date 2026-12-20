@@ -109,6 +109,15 @@ class AdminStatsHttpTest {
         assertFalse(data.get("computedAt").isNull());
     }
 
+    @Test void verificationCountIncludesCasAndExcludesBlankStudentNumbers() throws Exception {
+        jdbc.update("INSERT INTO auth(user_id, student_no, verified) VALUES (2, '   ', 0)");
+        mvc.perform(get("/api/admin/stats").header("Authorization", "Bearer " + token(1)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.verifiedUserTotal").value(1));
+        jdbc.update("UPDATE auth SET student_no=NULL, verified=1 WHERE user_id=2");
+        mvc.perform(get("/api/admin/stats").header("Authorization", "Bearer " + token(1)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.verifiedUserTotal").value(2));
+    }
+
     @Test void nonAllowlistedUserIsForbidden() throws Exception {
         mvc.perform(get("/api/admin/stats").header("Authorization", "Bearer " + token(2)))
                 .andExpect(status().isForbidden());
