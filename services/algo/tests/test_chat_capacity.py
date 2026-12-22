@@ -125,3 +125,51 @@ def test_short_success_cannot_replace_failed_confirmation(capacity):
     assert any(t["passed"] for t in trials)
     assert any(t["seconds"] == 60 and not t["passed"] for t in trials)
     assert result["confirmed_users"] == 0
+
+
+def test_mixed_schedule_per_minute(capacity):
+    from collections import Counter
+
+    plan = Counter(capacity.activity("mixed", i, tick)
+                   for i in range(50) for tick in range(12))
+    assert plan == {"home": 50, "inbox": 50, "credit": 50, "chat": 300, None: 150}
+    assert all(capacity.activity("chat", i, 0) == "chat" for i in range(50))
+
+
+def test_cannot_hide_home_latency_or_skips_in_chat_average(capacity):
+    from collections import Counter
+
+    plan = Counter(chat=99, home=1)
+    results = [("ok", 10, 1, 2, "chat")] * 99
+
+    def stats(extra):
+        return capacity.summarize(results + extra, 100, 5, "ramp", 5, plan)
+
+    assert stats([])["missed"] == 1 and not stats([])["passed"]
+    slow = stats([("ok", 2001, 1, 2, "home")])
+    assert slow["p95_ms"] == 10 and not slow["passed"]
+    assert not stats([("http_500", 1, 1, 1, "home")])["passed"]
+    assert stats([("ok", 2000, 1, 2, "home")])["passed"]
+
+
+def test_mixed_read_contracts_and_bad_recommendations(capacity, actor):
+    client = Mock()
+    cards = [{"userId": i + 100, "score": 50} for i in range(20)]
+    client.recommendations.return_value = cards
+    client.get.side_effect = [[], [{"id": 50, "counterpart": {"userId": 12}}],
+                              {"summary": {"score": 80}, "events": []}]
+    for action in ("home", "inbox", "credit"):
+        capacity.visit(client, actor, False, action)
+    assert client.get.call_count == 3
+    for uid in (actor.uid, actor.peer, 101):
+        cards[0]["userId"] = uid
+        with pytest.raises(ValueError, match="recommendations"):
+            capacity.visit(client, actor, False, "home")
+
+
+def test_requires_both_confirmation_windows(capacity):
+    calls = iter([True, False])
+    result, _ = explore_with(
+        capacity, lambda n, s: n < 400 or (n == 400 and (s < 60 or next(calls))))
+    assert 0 < result["confirmed_users"] < 400
+    assert result["first_failed_users"] == 400

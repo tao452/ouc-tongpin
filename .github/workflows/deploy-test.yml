@@ -4,10 +4,11 @@ on:
   workflow_call:
   workflow_dispatch:
     inputs:
-      chat_capacity:
-        description: "Measure chat polling capacity with synthetic users on this runner (#37)"
-        type: boolean
-        default: false
+      capacity:
+        description: "Optional synthetic capacity scenario on this runner (#37)"
+        type: choice
+        options: [skip, chat, mixed]
+        default: skip
 
 permissions:
   contents: read
@@ -64,10 +65,11 @@ jobs:
       - name: Verify current login, identity, API contracts and bounded companion reads
         run: python scripts/qa/run_companion_contracts.py --output qa-private/companion-contracts.json
       # Exercise the current API before the S3 canary switches images. No shared target.
-      - name: Measure chat polling on the disposable stack
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.chat_capacity }}
+      - name: Measure active users on the disposable stack
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.capacity == 'chat' || inputs.capacity == 'mixed') }}
         env:
           CAPACITY_RUNNER: ${{ runner.environment }}
+          CAPACITY_SCENARIO: ${{ inputs.capacity }}
         timeout-minutes: 15
         run: python -u scripts/qa/chat_capacity.py
       # S3 危机预警 / 压测灰度属 V2.0 候选池（#10 / #37，组长 11/30 口径：不进 V1.0 演示）。
