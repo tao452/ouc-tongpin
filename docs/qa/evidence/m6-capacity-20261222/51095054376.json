@@ -1,0 +1,949 @@
+{
+  "at": "2026-12-22T15:26:31.120070+00:00",
+  "source_commit": "2e88d804de81fd6b5f49dd3f599ff851951b7115",
+  "run": "51095054376",
+  "attempt": "1",
+  "cpus": 4,
+  "memory_mib": 15701,
+  "scope": "Single disposable host, synthetic reads, no sends or provider",
+  "scenario": "mixed",
+  "period_s": 5,
+  "limit": 6400,
+  "max_in_flight": 128,
+  "refresh_p95_budget_ms": 2000,
+  "stages": [
+    {
+      "phase": "warmup",
+      "users": 20,
+      "seconds": 15,
+      "elapsed_s": 15.0,
+      "scheduled": 45,
+      "completed": 45,
+      "missed": 0,
+      "errors": {},
+      "requests": 79,
+      "rps": 5.27,
+      "p50_ms": 10.026,
+      "p95_ms": 64.212,
+      "p99_ms": 159.259,
+      "dispatch_p95_ms": 0.384,
+      "actions": {
+        "chat": {
+          "scheduled": 30,
+          "completed": 30,
+          "p95_ms": 13.246
+        },
+        "home": {
+          "scheduled": 4,
+          "completed": 4,
+          "p95_ms": 159.259
+        },
+        "inbox": {
+          "scheduled": 6,
+          "completed": 6,
+          "p95_ms": 7.923
+        },
+        "credit": {
+          "scheduled": 5,
+          "completed": 5,
+          "p95_ms": 5.351
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 0.3,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 0.14,
+          "memory": "5.953MiB"
+        },
+        "api": {
+          "cpu_pct": 29.7,
+          "memory": "504.7MiB"
+        },
+        "redis": {
+          "cpu_pct": 0.33,
+          "memory": "3.938MiB"
+        },
+        "mysql": {
+          "cpu_pct": 1.05,
+          "memory": "391.7MiB"
+        }
+      }
+    },
+    {
+      "phase": "ramp",
+      "users": 50,
+      "seconds": 30,
+      "elapsed_s": 30.0,
+      "scheduled": 225,
+      "completed": 225,
+      "missed": 0,
+      "errors": {},
+      "requests": 400,
+      "rps": 13.33,
+      "p50_ms": 6.585,
+      "p95_ms": 50.558,
+      "p99_ms": 58.764,
+      "dispatch_p95_ms": 0.555,
+      "actions": {
+        "chat": {
+          "scheduled": 150,
+          "completed": 150,
+          "p95_ms": 9.274
+        },
+        "home": {
+          "scheduled": 25,
+          "completed": 25,
+          "p95_ms": 61.763
+        },
+        "inbox": {
+          "scheduled": 25,
+          "completed": 25,
+          "p95_ms": 5.664
+        },
+        "credit": {
+          "scheduled": 25,
+          "completed": 25,
+          "p95_ms": 4.546
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 0.5,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 1.98,
+          "memory": "5.922MiB"
+        },
+        "api": {
+          "cpu_pct": 20.8,
+          "memory": "515.1MiB"
+        },
+        "redis": {
+          "cpu_pct": 0.3,
+          "memory": "3.691MiB"
+        },
+        "mysql": {
+          "cpu_pct": 2.48,
+          "memory": "395.3MiB"
+        }
+      }
+    },
+    {
+      "phase": "ramp",
+      "users": 100,
+      "seconds": 30,
+      "elapsed_s": 30.0,
+      "scheduled": 450,
+      "completed": 450,
+      "missed": 0,
+      "errors": {},
+      "requests": 800,
+      "rps": 26.67,
+      "p50_ms": 4.82,
+      "p95_ms": 48.517,
+      "p99_ms": 54.862,
+      "dispatch_p95_ms": 0.307,
+      "actions": {
+        "chat": {
+          "scheduled": 300,
+          "completed": 300,
+          "p95_ms": 7.353
+        },
+        "home": {
+          "scheduled": 50,
+          "completed": 50,
+          "p95_ms": 56.371
+        },
+        "inbox": {
+          "scheduled": 50,
+          "completed": 50,
+          "p95_ms": 5.389
+        },
+        "credit": {
+          "scheduled": 50,
+          "completed": 50,
+          "p95_ms": 3.579
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 0.9,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 2.22,
+          "memory": "5.906MiB"
+        },
+        "api": {
+          "cpu_pct": 17.3,
+          "memory": "516.8MiB"
+        },
+        "redis": {
+          "cpu_pct": 0.3,
+          "memory": "3.691MiB"
+        },
+        "mysql": {
+          "cpu_pct": 3.26,
+          "memory": "396.8MiB"
+        }
+      }
+    },
+    {
+      "phase": "ramp",
+      "users": 200,
+      "seconds": 30,
+      "elapsed_s": 30.0,
+      "scheduled": 900,
+      "completed": 900,
+      "missed": 0,
+      "errors": {},
+      "requests": 1600,
+      "rps": 53.33,
+      "p50_ms": 4.645,
+      "p95_ms": 48.302,
+      "p99_ms": 54.338,
+      "dispatch_p95_ms": 0.315,
+      "actions": {
+        "chat": {
+          "scheduled": 600,
+          "completed": 600,
+          "p95_ms": 6.46
+        },
+        "home": {
+          "scheduled": 100,
+          "completed": 100,
+          "p95_ms": 54.958
+        },
+        "inbox": {
+          "scheduled": 100,
+          "completed": 100,
+          "p95_ms": 4.362
+        },
+        "credit": {
+          "scheduled": 100,
+          "completed": 100,
+          "p95_ms": 2.802
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 1.6,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 2.87,
+          "memory": "5.598MiB"
+        },
+        "api": {
+          "cpu_pct": 44.85,
+          "memory": "573.6MiB"
+        },
+        "redis": {
+          "cpu_pct": 0.38,
+          "memory": "3.688MiB"
+        },
+        "mysql": {
+          "cpu_pct": 8.29,
+          "memory": "397MiB"
+        }
+      }
+    },
+    {
+      "phase": "ramp",
+      "users": 400,
+      "seconds": 30,
+      "elapsed_s": 30.033,
+      "scheduled": 1800,
+      "completed": 1800,
+      "missed": 0,
+      "errors": {},
+      "requests": 3200,
+      "rps": 106.55,
+      "p50_ms": 4.168,
+      "p95_ms": 46.342,
+      "p99_ms": 52.359,
+      "dispatch_p95_ms": 0.3,
+      "actions": {
+        "chat": {
+          "scheduled": 1200,
+          "completed": 1200,
+          "p95_ms": 5.57
+        },
+        "home": {
+          "scheduled": 200,
+          "completed": 200,
+          "p95_ms": 55.546
+        },
+        "inbox": {
+          "scheduled": 200,
+          "completed": 200,
+          "p95_ms": 4.037
+        },
+        "credit": {
+          "scheduled": 200,
+          "completed": 200,
+          "p95_ms": 2.344
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 3.0,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 3.64,
+          "memory": "6.77MiB"
+        },
+        "api": {
+          "cpu_pct": 65.93,
+          "memory": "690.6MiB"
+        },
+        "redis": {
+          "cpu_pct": 0.34,
+          "memory": "3.941MiB"
+        },
+        "mysql": {
+          "cpu_pct": 13.38,
+          "memory": "397.2MiB"
+        }
+      }
+    },
+    {
+      "phase": "ramp",
+      "users": 800,
+      "seconds": 30,
+      "elapsed_s": 30.016,
+      "scheduled": 3600,
+      "completed": 3600,
+      "missed": 0,
+      "errors": {},
+      "requests": 6400,
+      "rps": 213.22,
+      "p50_ms": 3.865,
+      "p95_ms": 46.997,
+      "p99_ms": 50.676,
+      "dispatch_p95_ms": 0.219,
+      "actions": {
+        "chat": {
+          "scheduled": 2400,
+          "completed": 2400,
+          "p95_ms": 5.715
+        },
+        "home": {
+          "scheduled": 400,
+          "completed": 400,
+          "p95_ms": 53.445
+        },
+        "inbox": {
+          "scheduled": 400,
+          "completed": 400,
+          "p95_ms": 5.265
+        },
+        "credit": {
+          "scheduled": 400,
+          "completed": 400,
+          "p95_ms": 2.127
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 5.9,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 5.51,
+          "memory": "7.691MiB"
+        },
+        "api": {
+          "cpu_pct": 82.31,
+          "memory": "882.9MiB"
+        },
+        "redis": {
+          "cpu_pct": 0.37,
+          "memory": "3.664MiB"
+        },
+        "mysql": {
+          "cpu_pct": 30.26,
+          "memory": "397.2MiB"
+        }
+      }
+    },
+    {
+      "phase": "ramp",
+      "users": 1600,
+      "seconds": 30,
+      "elapsed_s": 30.055,
+      "scheduled": 7200,
+      "completed": 7200,
+      "missed": 0,
+      "errors": {},
+      "requests": 12800,
+      "rps": 425.89,
+      "p50_ms": 6.482,
+      "p95_ms": 63.353,
+      "p99_ms": 78.188,
+      "dispatch_p95_ms": 0.946,
+      "actions": {
+        "chat": {
+          "scheduled": 4800,
+          "completed": 4800,
+          "p95_ms": 16.538
+        },
+        "home": {
+          "scheduled": 800,
+          "completed": 800,
+          "p95_ms": 87.23
+        },
+        "inbox": {
+          "scheduled": 800,
+          "completed": 800,
+          "p95_ms": 13.353
+        },
+        "credit": {
+          "scheduled": 800,
+          "completed": 800,
+          "p95_ms": 7.986
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 12.7,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 38.58,
+          "memory": "9.898MiB"
+        },
+        "api": {
+          "cpu_pct": 179.14,
+          "memory": "1.232GiB"
+        },
+        "redis": {
+          "cpu_pct": 0.4,
+          "memory": "4.109MiB"
+        },
+        "mysql": {
+          "cpu_pct": 75.13,
+          "memory": "397.1MiB"
+        }
+      }
+    },
+    {
+      "phase": "ramp",
+      "users": 3200,
+      "seconds": 30,
+      "elapsed_s": 2.12,
+      "scheduled": 14400,
+      "completed": 452,
+      "missed": 13948,
+      "errors": {},
+      "requests": 805,
+      "rps": 379.75,
+      "p50_ms": 387.351,
+      "p95_ms": 1122.775,
+      "p99_ms": 1473.99,
+      "dispatch_p95_ms": 3.135,
+      "actions": {
+        "chat": {
+          "scheduled": 9600,
+          "completed": 303,
+          "p95_ms": 1000.013
+        },
+        "home": {
+          "scheduled": 1600,
+          "completed": 50,
+          "p95_ms": 1478.653
+        },
+        "inbox": {
+          "scheduled": 1600,
+          "completed": 52,
+          "p95_ms": 645.144
+        },
+        "credit": {
+          "scheduled": 1600,
+          "completed": 47,
+          "p95_ms": 478.927
+        }
+      },
+      "passed": false,
+      "not_offered_after_stop": 13628,
+      "late": 0,
+      "busy": 320,
+      "generator_cpu_pct": 13.9,
+      "resource_sample": {}
+    },
+    {
+      "phase": "refine",
+      "users": 2400,
+      "seconds": 30,
+      "elapsed_s": 3.609,
+      "scheduled": 10800,
+      "completed": 892,
+      "missed": 9908,
+      "errors": {},
+      "requests": 1599,
+      "rps": 443.04,
+      "p50_ms": 307.629,
+      "p95_ms": 1085.281,
+      "p99_ms": 1584.66,
+      "dispatch_p95_ms": 1.374,
+      "actions": {
+        "chat": {
+          "scheduled": 7200,
+          "completed": 609,
+          "p95_ms": 849.586
+        },
+        "home": {
+          "scheduled": 1200,
+          "completed": 98,
+          "p95_ms": 1634.231
+        },
+        "inbox": {
+          "scheduled": 1200,
+          "completed": 96,
+          "p95_ms": 737.161
+        },
+        "credit": {
+          "scheduled": 1200,
+          "completed": 89,
+          "p95_ms": 467.662
+        }
+      },
+      "passed": false,
+      "not_offered_after_stop": 9668,
+      "late": 0,
+      "busy": 240,
+      "generator_cpu_pct": 14.8,
+      "resource_sample": {}
+    },
+    {
+      "phase": "refine",
+      "users": 2000,
+      "seconds": 30,
+      "elapsed_s": 6.98,
+      "scheduled": 9000,
+      "completed": 1764,
+      "missed": 7236,
+      "errors": {},
+      "requests": 3132,
+      "rps": 448.72,
+      "p50_ms": 255.975,
+      "p95_ms": 1013.677,
+      "p99_ms": 1435.703,
+      "dispatch_p95_ms": 1.473,
+      "actions": {
+        "chat": {
+          "scheduled": 6000,
+          "completed": 1170,
+          "p95_ms": 799.602
+        },
+        "home": {
+          "scheduled": 1000,
+          "completed": 198,
+          "p95_ms": 1599.144
+        },
+        "inbox": {
+          "scheduled": 1000,
+          "completed": 200,
+          "p95_ms": 555.246
+        },
+        "credit": {
+          "scheduled": 1000,
+          "completed": 196,
+          "p95_ms": 453.276
+        }
+      },
+      "passed": false,
+      "not_offered_after_stop": 7036,
+      "late": 0,
+      "busy": 200,
+      "generator_cpu_pct": 15.2,
+      "resource_sample": {}
+    },
+    {
+      "phase": "refine",
+      "users": 1800,
+      "seconds": 30,
+      "elapsed_s": 30.028,
+      "scheduled": 8100,
+      "completed": 7628,
+      "missed": 78,
+      "errors": {
+        "http_502": 394
+      },
+      "requests": 13999,
+      "rps": 466.19,
+      "p50_ms": 139.328,
+      "p95_ms": 834.206,
+      "p99_ms": 1248.202,
+      "dispatch_p95_ms": 1.445,
+      "actions": {
+        "chat": {
+          "scheduled": 5400,
+          "completed": 5077,
+          "p95_ms": 660.65
+        },
+        "home": {
+          "scheduled": 900,
+          "completed": 844,
+          "p95_ms": 1365.962
+        },
+        "inbox": {
+          "scheduled": 900,
+          "completed": 852,
+          "p95_ms": 424.817
+        },
+        "credit": {
+          "scheduled": 900,
+          "completed": 855,
+          "p95_ms": 352.62
+        }
+      },
+      "passed": false,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 78,
+      "generator_cpu_pct": 15.6,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 56.34,
+          "memory": "14.96MiB"
+        },
+        "api": {
+          "cpu_pct": 234.56,
+          "memory": "2.92GiB"
+        },
+        "redis": {
+          "cpu_pct": 0.41,
+          "memory": "3.938MiB"
+        },
+        "mysql": {
+          "cpu_pct": 82.63,
+          "memory": "397.7MiB"
+        }
+      }
+    },
+    {
+      "phase": "refine",
+      "users": 1700,
+      "seconds": 30,
+      "elapsed_s": 30.046,
+      "scheduled": 7650,
+      "completed": 7240,
+      "missed": 0,
+      "errors": {
+        "http_502": 410
+      },
+      "requests": 13302,
+      "rps": 442.72,
+      "p50_ms": 12.236,
+      "p95_ms": 83.561,
+      "p99_ms": 148.185,
+      "dispatch_p95_ms": 1.333,
+      "actions": {
+        "chat": {
+          "scheduled": 5100,
+          "completed": 4834,
+          "p95_ms": 36.428
+        },
+        "home": {
+          "scheduled": 850,
+          "completed": 792,
+          "p95_ms": 175.293
+        },
+        "inbox": {
+          "scheduled": 850,
+          "completed": 808,
+          "p95_ms": 24.781
+        },
+        "credit": {
+          "scheduled": 850,
+          "completed": 806,
+          "p95_ms": 16.454
+        }
+      },
+      "passed": false,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 14.2,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 60.53,
+          "memory": "13.66MiB"
+        },
+        "api": {
+          "cpu_pct": 155.95,
+          "memory": "3.018GiB"
+        },
+        "redis": {
+          "cpu_pct": 0.39,
+          "memory": "4.188MiB"
+        },
+        "mysql": {
+          "cpu_pct": 58.72,
+          "memory": "397.4MiB"
+        }
+      }
+    },
+    {
+      "phase": "refine",
+      "users": 1650,
+      "seconds": 30,
+      "elapsed_s": 30.036,
+      "scheduled": 7425,
+      "completed": 7425,
+      "missed": 0,
+      "errors": {},
+      "requests": 13200,
+      "rps": 439.47,
+      "p50_ms": 8.794,
+      "p95_ms": 71.141,
+      "p99_ms": 94.359,
+      "dispatch_p95_ms": 1.154,
+      "actions": {
+        "chat": {
+          "scheduled": 4950,
+          "completed": 4950,
+          "p95_ms": 22.737
+        },
+        "home": {
+          "scheduled": 825,
+          "completed": 825,
+          "p95_ms": 101.431
+        },
+        "inbox": {
+          "scheduled": 825,
+          "completed": 825,
+          "p95_ms": 16.897
+        },
+        "credit": {
+          "scheduled": 825,
+          "completed": 825,
+          "p95_ms": 9.586
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 14.1,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 8.52,
+          "memory": "13.16MiB"
+        },
+        "api": {
+          "cpu_pct": 174.86,
+          "memory": "3.022GiB"
+        },
+        "redis": {
+          "cpu_pct": 0.39,
+          "memory": "3.691MiB"
+        },
+        "mysql": {
+          "cpu_pct": 69.4,
+          "memory": "397.3MiB"
+        }
+      }
+    },
+    {
+      "phase": "confirm",
+      "users": 1650,
+      "seconds": 60,
+      "elapsed_s": 60.041,
+      "scheduled": 14850,
+      "completed": 14850,
+      "missed": 0,
+      "errors": {},
+      "requests": 26400,
+      "rps": 439.7,
+      "p50_ms": 9.391,
+      "p95_ms": 72.728,
+      "p99_ms": 105.945,
+      "dispatch_p95_ms": 1.161,
+      "actions": {
+        "chat": {
+          "scheduled": 9900,
+          "completed": 9900,
+          "p95_ms": 26.468
+        },
+        "home": {
+          "scheduled": 1650,
+          "completed": 1650,
+          "p95_ms": 123.161
+        },
+        "inbox": {
+          "scheduled": 1650,
+          "completed": 1650,
+          "p95_ms": 19.303
+        },
+        "credit": {
+          "scheduled": 1650,
+          "completed": 1650,
+          "p95_ms": 12.114
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 14.1,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 10.75,
+          "memory": "13.06MiB"
+        },
+        "api": {
+          "cpu_pct": 191.14,
+          "memory": "3.022GiB"
+        },
+        "redis": {
+          "cpu_pct": 0.41,
+          "memory": "3.828MiB"
+        },
+        "mysql": {
+          "cpu_pct": 74.0,
+          "memory": "397.2MiB"
+        }
+      }
+    },
+    {
+      "phase": "confirm",
+      "users": 1650,
+      "seconds": 60,
+      "elapsed_s": 60.052,
+      "scheduled": 14850,
+      "completed": 14850,
+      "missed": 0,
+      "errors": {},
+      "requests": 26400,
+      "rps": 439.62,
+      "p50_ms": 9.021,
+      "p95_ms": 70.532,
+      "p99_ms": 98.111,
+      "dispatch_p95_ms": 1.138,
+      "actions": {
+        "chat": {
+          "scheduled": 9900,
+          "completed": 9900,
+          "p95_ms": 22.947
+        },
+        "home": {
+          "scheduled": 1650,
+          "completed": 1650,
+          "p95_ms": 107.167
+        },
+        "inbox": {
+          "scheduled": 1650,
+          "completed": 1650,
+          "p95_ms": 17.916
+        },
+        "credit": {
+          "scheduled": 1650,
+          "completed": 1650,
+          "p95_ms": 10.454
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 14.1,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 18.5,
+          "memory": "13.25MiB"
+        },
+        "api": {
+          "cpu_pct": 193.12,
+          "memory": "3.023GiB"
+        },
+        "redis": {
+          "cpu_pct": 0.39,
+          "memory": "4.297MiB"
+        },
+        "mysql": {
+          "cpu_pct": 82.99,
+          "memory": "397.4MiB"
+        }
+      }
+    },
+    {
+      "phase": "recovery",
+      "users": 20,
+      "seconds": 10,
+      "elapsed_s": 10.0,
+      "scheduled": 30,
+      "completed": 30,
+      "missed": 0,
+      "errors": {},
+      "requests": 53,
+      "rps": 5.3,
+      "p50_ms": 6.042,
+      "p95_ms": 48.3,
+      "p99_ms": 50.709,
+      "dispatch_p95_ms": 0.431,
+      "actions": {
+        "chat": {
+          "scheduled": 20,
+          "completed": 20,
+          "p95_ms": 6.976
+        },
+        "home": {
+          "scheduled": 3,
+          "completed": 3,
+          "p95_ms": 50.709
+        },
+        "inbox": {
+          "scheduled": 4,
+          "completed": 4,
+          "p95_ms": 4.768
+        },
+        "credit": {
+          "scheduled": 3,
+          "completed": 3,
+          "p95_ms": 3.656
+        }
+      },
+      "passed": true,
+      "not_offered_after_stop": 0,
+      "late": 0,
+      "busy": 0,
+      "generator_cpu_pct": 0.3,
+      "resource_sample": {
+        "web": {
+          "cpu_pct": 1.93,
+          "memory": "12.07MiB"
+        },
+        "api": {
+          "cpu_pct": 0.91,
+          "memory": "3.023GiB"
+        },
+        "redis": {
+          "cpu_pct": 0.34,
+          "memory": "4.062MiB"
+        },
+        "mysql": {
+          "cpu_pct": 3.79,
+          "memory": "397.6MiB"
+        }
+      }
+    }
+  ],
+  "status": "COMPLETE",
+  "confirmed_users": 1650,
+  "first_failed_users": 1700,
+  "cleanup_verified": true
+}

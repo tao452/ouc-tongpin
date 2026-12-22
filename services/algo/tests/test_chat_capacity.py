@@ -234,3 +234,27 @@ def test_fixture_pairs_unique_identities_and_cleans_even_on_failure(cohort):
             assert a.token not in repr(a)
         raise RuntimeError("stop")
     assert sql.call_count == 3 and "DELETE FROM users WHERE @owned" in sql.call_args.args[0]
+
+
+def test_comparison_restores_candidate_after_stage_exception(cohort, monkeypatch):
+    from contextlib import nullcontext
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3] / "scripts/deploy"))
+    comparison = importlib.import_module("compare_gateways")
+    for key in ("GITHUB_RUN_ID", "GITHUB_SHA"):
+        monkeypatch.setenv(key, "example")
+    monkeypatch.setattr(comparison, "fixture", lambda: nullcontext([]))
+    monkeypatch.setattr(comparison, "workers", lambda: nullcontext(None))
+    monkeypatch.setattr(comparison.subprocess, "check_output", lambda *_: b"original")
+    monkeypatch.setattr(comparison.Path, "read_bytes", lambda _: b"candidate")
+    stack = Mock()
+    stack.return_value.execute.side_effect = ["candidate", "TCP: inuse 5 tw 10"]
+    monkeypatch.setattr(comparison, "Stack", stack)
+    monkeypatch.setattr(comparison, "private_json", Mock())
+    swap = Mock()
+    monkeypatch.setattr(comparison, "swap", swap)
+    monkeypatch.setattr(comparison, "stage", Mock(
+        side_effect=[{"passed": True}, RuntimeError("diagnostic interrupted")]))
+    with pytest.raises(RuntimeError, match="diagnostic interrupted"):
+        comparison.main()
+    assert swap.call_args_list == [call(b"original"), call(b"candidate")]
