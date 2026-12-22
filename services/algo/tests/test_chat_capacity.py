@@ -258,3 +258,21 @@ def test_comparison_restores_candidate_after_stage_exception(cohort, monkeypatch
     with pytest.raises(RuntimeError, match="diagnostic interrupted"):
         comparison.main()
     assert swap.call_args_list == [call(b"original"), call(b"candidate")]
+
+
+def test_capacity_is_opt_in_and_archived_before_browser_setup():
+    import yaml
+
+    root = Path(__file__).resolve().parents[3]
+    workflow = yaml.safe_load((root / ".github/workflows/deploy-test.yml").read_text("utf-8"))
+    steps = workflow["jobs"]["deploy"]["steps"]
+    job, = [s for s in steps if s.get("id") == "capacity"]
+    assert "github.event_name == 'workflow_dispatch'" in job["if"]
+    assert "inputs.capacity != 'skip'" in job["if"]
+    archive, = [s for s in steps if s.get("with", {}).get("name") == "capacity-evidence"]
+    assert "always()" in archive["if"] and "steps.capacity.outcome" in archive["if"]
+    browser, = [s for s in steps if "playwright install" in s.get("run", "")]
+    assert steps.index(job) < steps.index(archive) < steps.index(browser)
+    assert set(archive["with"]["path"].split()) == {
+        "qa-private/chat-capacity.json", "qa-private/gateway-comparison.json"
+    }
