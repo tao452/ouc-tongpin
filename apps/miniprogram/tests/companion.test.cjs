@@ -386,3 +386,53 @@ test('筛选变更后较旧查询返回不会覆盖最新结果', async () => {
   await first;
   assert.equal(search.data.items[0].id, 2);
 });
+
+test('首页换批遍历 61 人不重复，末批提示看完，主动重开后清空历史', async () => {
+  const pool = Array.from({ length: 61 }, (_, i) => ({
+    userId: i + 1, score: 95 - i, compatible: true,
+  }));
+  const { page: home } = page('index/index.js', async (_, method, body) => {
+    assert.equal(body.sceneOnly, false);
+    return pool.filter((item) => !body.excludeUserIds.includes(item.userId)).slice(0, body.size);
+  });
+  const seen = new Set();
+  for (let i = 0; i < 21; i++) {
+    await home.onMatchTap();
+    assert.equal(home.data.exhausted, i === 20);
+    assert.equal(home.data.recommendations.length, i === 20 ? 1 : 3);
+    for (const item of home.data.recommendations) {
+      assert.equal(item.score, pool[item.userId - 1].score);
+      assert.ok(!seen.has(item.userId));
+      seen.add(item.userId);
+    }
+  }
+  assert.equal(seen.size, 61);
+  await home.onMatchTap();
+  assert.equal(home.data.exhausted, false);
+  assert.equal(home.data.recommendations.length, 3);
+});
+
+test('活动严格筛选，换批失败不丢历史，切换偏好开启新一轮', async () => {
+  const requests = [];
+  const { page: home } = page('index/index.js', async (_, method, body) => {
+    requests.push(body);
+    if (requests.length === 2) throw new Error('网络忙');
+    return [1, 2, 3, 4].filter((id) => !body.excludeUserIds.includes(id))
+      .map((userId) => ({ userId, score: 80 }));
+  });
+  const select = (scene) => home.onSceneTap({ currentTarget: { dataset: { scene } } });
+  select('运动');
+  await home.onMatchTap();
+  assert.equal(requests[0].sceneOnly, true);
+  select('运动');
+  await home.onMatchTap();
+  assert.equal(home.data.error, '网络忙');
+  await home.onMatchTap();
+  assert.deepEqual(requests[1].excludeUserIds, requests[2].excludeUserIds);
+  assert.equal(home.data.recommendations.length, 1);
+  assert.equal(home.data.exhausted, true);
+  select('学习');
+  await home.onMatchTap();
+  assert.equal(requests[3].excludeUserIds.length, 0);
+  assert.equal(home.data.exhausted, false);
+});

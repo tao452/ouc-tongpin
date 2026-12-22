@@ -59,6 +59,7 @@ public class MatchService {
                 .inSql(User::getId, "SELECT user_id FROM auth WHERE " + CampusVerification.SQL))) {
             // 已是搭子的人不再推荐，去「消息 → 我的搭子」继续对话。
             if (existingBuddies.contains(candidate.getId())) continue;
+            if (req.getExcludeUserIds() != null && req.getExcludeUserIds().contains(candidate.getId())) continue;
             UserProfile profile = profileByUser.get(candidate.getId());
             // 只推荐已填画像（有昵称或简介）的用户，避免空卡
             if (profile == null || (isBlank(profile.getNickname()) && isBlank(profile.getBio()))) {
@@ -83,6 +84,7 @@ public class MatchService {
             item.setWantTags(other.getWants());
             ScenePreference.Result preference = ScenePreference.apply(b.getScore(), req.getScene(),
                     other.getInterests(), other.getWants());
+            if (req.isSceneOnly() && !preference.scene().isEmpty() && preference.matchedTags().isEmpty()) continue;
             // 雷点软扣：分数照常叠加场景偏好，compatible=false 只用于提示与排序沉底。
             boolean compatible = b.isCompatible();
             item.setScore(preference.score());

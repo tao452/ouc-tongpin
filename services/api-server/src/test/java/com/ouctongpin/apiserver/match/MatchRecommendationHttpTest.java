@@ -170,6 +170,14 @@ class MatchRecommendationHttpTest {
         assertEquals(0, sports.get(0).get("profileScore").asInt());
         assertEquals("篮球", sports.get(0).get("sceneMatchTags").get(0).asText());
         assertTrue(movies.get(0).get("sceneMatched").asBoolean());
+        JsonNode strict = json.readTree(recommend(me, "{\"scene\":\"运动\",\"sceneOnly\":true}")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("data");
+        assertEquals(1, strict.size());
+        assertEquals(sports.get(0), strict.get(0));
+        long seen = strict.get(0).get("userId").asLong();
+        JsonNode next = json.readTree(recommend(me, "{\"scene\":\"运动\",\"size\":1,\"excludeUserIds\":[" + seen + "]}")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("data");
+        assertEquals(sports.get(1), next.get(0), "先去重再截取");
         JsonNode repeated = json.readTree(recommend(me, "{\"scene\":\"娱乐\"}")
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("data");
         assertEquals(movies, repeated, "同样画像与偏好必须得到稳定分数，不能随机伪造变化");

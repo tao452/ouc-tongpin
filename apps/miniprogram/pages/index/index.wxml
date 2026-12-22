@@ -52,7 +52,7 @@
       disabled="{{matching}}"
       bindtap="onMatchTap"
     >
-      {{matching ? '正在匹配…' : (matched ? '重新匹配' : '开始匹配')}}
+      {{matching ? '正在匹配…' : (exhausted ? '重新看一轮' : (matched ? '换一批' : '开始匹配'))}}
       <text class="button-arrow">→</text>
     </button>
   </view>
@@ -76,12 +76,15 @@
     </view>
 
     <view class="match-context">
-      当前偏好：{{selected}} · 根据画像与活动偏好排序
+      当前偏好：{{selected}} · 每批最多 3 人，本轮不重复
+      <view wx:if="{{exhausted}}" class="match-reason">
+        当前偏好的同学已全部看完，可以换个偏好或重新看一轮。
+      </view>
     </view>
 
     <!-- 空结果提示 -->
     <view
-      wx:if="{{!recommendations.length}}"
+      wx:if="{{!recommendations.length && !exhausted}}"
       class="empty card"
     >
       暂时没有合适的同学
