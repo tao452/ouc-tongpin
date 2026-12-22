@@ -31,7 +31,19 @@ def nginx(stable, candidate=None, percent=0):
                  f'  {percent}% "{candidate}";\n  * "{stable}";\n' + "}\n")
     else:
         split = 'map $host $api_slot { default "' + selected + '"; }\n'
-    return split + r"""
+    # Keep independent connections per live slot. An inactive or stopped candidate
+    # must never be a prerequisite for validating the rollback configuration.
+    slots = sorted({stable, candidate}) if percent in {5, 20, 50} else [selected]
+    pools = "".join(f"""
+upstream companion_{slot} {{
+  zone companion_{slot} 64k;
+  resolver 127.0.0.11 valid=5s ipv6=off;
+  server {slot}:8080 resolve;
+  keepalive 32;
+  keepalive_timeout 10s;
+}}
+""" for slot in slots)
+    return split + pools + r"""
 server {
   listen 80;
   server_tokens off;
@@ -40,14 +52,16 @@ server {
   client_max_body_size 16k;
   access_log off;
   error_log /dev/stderr crit;
-  resolver 127.0.0.11 valid=5s ipv6=off;
   location = /api/moderation/check {
     proxy_pass http://algo:8000;
     proxy_connect_timeout 2s;
     proxy_read_timeout 25s;
   }
   location /api/ {
-    proxy_pass http://$api_slot:8080;
+    proxy_pass http://companion_$api_slot;
+    proxy_http_version 1.1;
+    proxy_set_header Host $api_slot:8080;
+    proxy_set_header Connection "";
     proxy_connect_timeout 2s;
     proxy_read_timeout 25s;
     add_header X-Release-Slot $api_slot always;

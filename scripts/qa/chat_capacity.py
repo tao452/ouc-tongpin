@@ -197,6 +197,15 @@ def resource_sample():
         for service in ("api", "web", "mysql", "redis"):
             if name.endswith(f"-{service}-1"):
                 metrics[service] = {"cpu_pct": float(cpu.rstrip("%")), "memory": mem}
+                if service == "web":
+                    # Only aggregate Linux socket counts, never addresses or payloads.
+                    lines = subprocess.check_output(
+                        ["docker", "exec", name, "cat", "/proc/net/sockstat"],
+                        text=True, timeout=5).splitlines()
+                    for line in lines:
+                        if line.startswith("TCP:") and " tw " in line:
+                            parts = line.split()
+                            metrics[service]["tcp_time_wait"] = int(parts[parts.index("tw") + 1])
     return metrics
 
 
@@ -252,7 +261,9 @@ def explore(measure, probe_seconds=15):
     """Find an observed boundary. A short pass alone is never a confirmed result."""
     low, high = 0, None
     for count in (50, 100, 200, 400, 800, 1600, 3200, LIMIT):
-        if not measure(count, probe_seconds, "ramp")["passed"]:
+        # Include a full minute at the original gateway's 1,600-person failure point.
+        duration = 60 if count == 1600 and probe_seconds == 15 else probe_seconds
+        if not measure(count, duration, "ramp")["passed"]:
             high = count
             break
         low = count

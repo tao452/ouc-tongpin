@@ -136,10 +136,26 @@ def test_token_file_is_bounded_and_safe_for_curl_stdin(tmp_path, value):
 @pytest.mark.parametrize("percent", [5, 20, 50, 100])
 def test_route_configuration_contains_only_known_slots(percent):
     config = rollout.nginx("api", "api-canary", percent)
-    assert "http://$api_slot:8080" in config
+    assert "proxy_pass http://companion_$api_slot;" in config
+    assert "proxy_set_header Host $api_slot:8080;" in config
+    assert "proxy_http_version 1.1;" in config and 'proxy_set_header Connection "";' in config
+    assert "server api-canary:8080 resolve;" in config
+    assert ("server api:8080 resolve;" in config) == (percent < 100)
+    assert config.count("keepalive 32;") == (2 if percent < 100 else 1)
     assert "access_log off" in config
     assert "api-canary" in config
     assert "split_clients" in config if percent < 100 else "split_clients" not in config
+
+
+def test_rollback_pool_excludes_failed_slot_and_default_config_reuses_connections():
+    for healthy, failed in (("api", "api-canary"), ("api-canary", "api")):
+        config = rollout.nginx(healthy, failed, 0)
+        assert f"server {healthy}:8080 resolve;" in config
+        assert f"server {failed}:8080 resolve;" not in config
+        assert "split_clients" not in config
+    default = (ROOT / "infra/nginx.conf").read_text()
+    assert "proxy_pass http://companion_api;" in default and "keepalive 32;" in default
+    assert 'proxy_set_header Connection "";' in default
 
 
 def test_unknown_slot_or_percentage_cannot_inject_nginx_source():
