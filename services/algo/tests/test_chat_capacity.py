@@ -173,3 +173,64 @@ def test_requires_both_confirmation_windows(capacity):
         capacity, lambda n, s: n < 400 or (n == 400 and (s < 60 or next(calls))))
     assert 0 < result["confirmed_users"] < 400
     assert result["first_failed_users"] == 400
+
+
+def test_tiny_estimate_can_be_confirmed_below_first_ramp(capacity):
+    result, _ = explore_with(capacity, lambda users, seconds: users <= 20)
+    assert result == {"confirmed_users": 20, "first_failed_users": 30}
+
+
+def test_worker_limit_does_not_count_as_success_or_replay(capacity, monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(capacity, "CLOCK", lambda: now[0])
+    monkeypatch.setattr(capacity.time, "sleep", lambda dt: now.__setitem__(0, now[0] + dt))
+    monkeypatch.setattr(capacity, "resource_sample", lambda: {})
+    row = capacity.stage([None] * 50, 50, 15, "ramp", lambda *_: None, "chat")
+    assert not row["passed"] and row["requests"] == 0
+    assert row["busy"] == 10 and row["late"] == 0
+    assert row["not_offered_after_stop"] == 140 and row["missed"] == 150
+
+
+@pytest.fixture
+def cohort(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3] / "scripts/qa"))
+    module = importlib.import_module("capacity_fixture")
+    for key, value in {"GITHUB_ACTIONS": "true", "CAPACITY_RUNNER": "github-hosted",
+                       "RUNNER_OS": "Linux"}.items():
+        monkeypatch.setenv(key, value)
+    config = {"WEB_PORT": "8080", "MYSQL_DATABASE": "ouc_tongpin", "MYSQL_USER": "tongpin"}
+    for key, value in config.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(module, "settings", lambda: {**config, "JWT_SECRET": "fake"})
+    monkeypatch.setattr(module, "Stack", Mock())
+    monkeypatch.setattr(module, "sign", lambda key, uid: f"not-a-token-{uid}")
+    return module
+
+
+def test_no_sql_outside_disposable_context(cohort, monkeypatch):
+    monkeypatch.setenv("CAPACITY_RUNNER", "self-hosted")
+    with pytest.raises(RuntimeError, match="GitHub-hosted"), cohort.fixture():
+        pytest.fail("Self-hosted runners are out of scope")
+    cohort.Stack.assert_not_called()
+
+
+def test_fixture_does_not_clean_a_collision(cohort):
+    sql = cohort.Stack.return_value.sql
+    sql.return_value = "0"
+    with pytest.raises(RuntimeError, match="occupied"), cohort.fixture():
+        pytest.fail("Never load an occupied range")
+    assert sql.call_count == 1 and "DELETE" not in sql.call_args.args[0]
+
+
+def test_fixture_pairs_unique_identities_and_cleans_even_on_failure(cohort):
+    sql = cohort.Stack.return_value.sql
+    sql.return_value = "1"
+    with pytest.raises(RuntimeError, match="stop"), cohort.fixture() as actors:
+        assert len({a.uid for a in actors}) == len({a.token for a in actors}) == 6400
+        assert len({a.conversation for a in actors}) == 3200
+        for i, a in enumerate(actors):
+            b = actors[i ^ 1]
+            assert (a.peer, a.conversation, a.last) == (b.uid, b.conversation, b.last)
+            assert a.token not in repr(a)
+        raise RuntimeError("stop")
+    assert sql.call_count == 3 and "DELETE FROM users WHERE @owned" in sql.call_args.args[0]
