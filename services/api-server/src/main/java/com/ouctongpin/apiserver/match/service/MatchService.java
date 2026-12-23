@@ -47,8 +47,8 @@ public class MatchService {
     @Autowired(required = false) private com.ouctongpin.apiserver.companion.CompanionService companion;
 
     /** 已有搭子关系的用户对：这类人不再出现在首页推荐池，直接去「我的搭子」对话。 */
-    private java.util.Set<Long> buddyIdsOf(Long userId) {
-        return companion == null || userId == null ? java.util.Set.of() : companion.buddyIds(userId);
+    private java.util.Set<Long> linkedUserIdsOf(Long userId) {
+        return companion == null || userId == null ? java.util.Set.of() : companion.linkedUserIds(userId);
     }
 
     /** 返回按契合度降序的推荐列表；无候选 / 未填画像时返回空列表，不报错。 */
@@ -60,14 +60,14 @@ public class MatchService {
         Map<Long, UserProfile> profileByUser = loadProfiles();
         Map<Long, TagBundle> bundleByUser = loadAllBundles();
         Map<Long, double[]> coordByUser = loadLatestCoordinates();
-        Set<Long> existingBuddies = buddyIdsOf(myId);
+        Set<Long> linkedUsers = linkedUserIdsOf(myId);
 
         List<RecommendationItem> result = new ArrayList<>();
         for (User candidate : users.selectList(new LambdaQueryWrapper<User>()
                 .ne(User::getId, myId).eq(User::getDeleted, 0)
                 .inSql(User::getId, "SELECT user_id FROM auth WHERE " + CampusVerification.SQL))) {
-            // 已是搭子的人不再推荐，去「消息 → 我的搭子」继续对话。
-            if (existingBuddies.contains(candidate.getId())) continue;
+            // 已是搭子或已有会话的人不再推荐，去「消息」里继续对话。
+            if (linkedUsers.contains(candidate.getId())) continue;
             if (req.getExcludeUserIds() != null && req.getExcludeUserIds().contains(candidate.getId())) continue;
             UserProfile profile = profileByUser.get(candidate.getId());
             // 只推荐已填画像（有昵称或简介）的用户，避免空卡

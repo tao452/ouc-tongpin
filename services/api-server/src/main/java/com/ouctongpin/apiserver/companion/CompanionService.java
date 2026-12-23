@@ -143,6 +143,16 @@ public class CompanionService {
         }
         return ids;
     }
+    /** 已建立联系的人（搭子 ∪ 最近对话）：推荐池排除，避免对已匹配的人重复推荐。 */
+    public java.util.Set<Long> linkedUserIds(long user){
+        java.util.Set<Long> ids=new java.util.HashSet<>(buddyIds(user));
+        var rows=db.queryForList("SELECT user_low,user_high FROM companion_conversation WHERE user_low=? OR user_high=?",user,user);
+        for(var row:rows){
+            long low=number(row,"user_low"),high=number(row,"user_high");
+            ids.add(low==user?high:low);
+        }
+        return ids;
+    }
 
     /** 我的搭子好友清单（档案视角）：与最近对话完全解耦，只包含显式添加的关系。 */
     public List<Map<String,Object>> buddies(long user){
