@@ -128,7 +128,7 @@ public class CompanionService {
         var existing=db.queryForList("SELECT id FROM companion_conversation WHERE user_low=? AND user_high=?",Long.class,low,high);
         return existing.isEmpty()?insert("INSERT INTO companion_conversation(user_low,user_high,created_at) VALUES(?,?,?)",low,high,now()):existing.get(0);
     }
-    /** 两人是否已是搭子（显式好友关系，独立于会话）。供匹配推荐池与重复申请拦截共用。 */
+    /** 两人是否已是搭子（显式好友关系，独立于会话）；推荐池与重复申请去重请用 linkedUserIds。 */
     public boolean isBuddy(long a,long b){
         long low=Math.min(a,b),high=Math.max(a,b);
         return db.queryForObject("SELECT COUNT(*) FROM buddy_relation WHERE user_low=? AND user_high=?",Integer.class,low,high)>0;
