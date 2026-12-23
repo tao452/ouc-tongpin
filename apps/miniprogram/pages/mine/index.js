@@ -41,35 +41,21 @@ screen({
     wx.navigateTo({ url: '/pages/credit/index' });
   },
   verification() {
+    if (!this.data.profile || !this.data.profile.verified) {
+      wx.navigateTo({ url: '/pages/student-verify/index' });
+      return;
+    }
     wx.showModal({
       title: '校内认证状态',
-      content: this.data.localDemo
-        ? '当前使用本地合成体验账号，认证标志来自测试数据。正式校内认证仍需学校核验。'
-        : this.data.profile.verified
-          ? '当前账号已完成校内身份认证。'
-          : '请联系校园运营人员完成身份核验。',
+      content: '已完成校内身份验证。',
       showCancel: false,
     });
   },
   async retry() {
-    const app = getApp();
-    app.loginPromise = app.login();
-    await app.loginPromise;
+    // 只重新拉数据，不重新登录：mock 模式下每次 wx.login 都会生成新账号。
     await this.reload();
   },
   switchAccount() {
-    wx.showActionSheet({
-      itemList: ['海大同学 · A', '林同学 · B', '陈同学 · C'],
-      success: async (r) => {
-        wx.setStorageSync(
-          'localDemoAccount',
-          ['local-buddy-a', 'local-buddy-b', 'local-buddy-c'][r.tapIndex]
-        );
-        const app = getApp();
-        app.loginPromise = app.login();
-        await app.loginPromise;
-        wx.reLaunch({ url: '/pages/mine/index' });
-      },
-    });
+    wx.navigateTo({ url: '/pages/demo-accounts/index' });
   },
 });

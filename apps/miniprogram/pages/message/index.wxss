@@ -7,6 +7,22 @@
 .conversation-card {
   margin-bottom: 20rpx;
 }
+.buddy-actions {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #eef1f4;
+}
+.buddy-actions .compact {
+  flex: 1;
+}
+.conversation-card .buddy-actions {
+  justify-content: flex-end;
+}
+.conversation-card .buddy-actions .compact {
+  flex: 0 0 auto;
+}
 .preview {
   margin-top: 12rpx;
   overflow: hidden;

@@ -1,5 +1,6 @@
 .page {
   min-height: 100vh;
+  background: linear-gradient(180deg, #f5f8fb 0%, #eef2f7 100%);
 }
 
 .state {
@@ -15,16 +16,107 @@
   font-size: 30rpx;
   color: #6b7280;
   margin-bottom: 40rpx;
+  text-align: center;
 }
 
-.check-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+.card {
+  margin: 80rpx 48rpx;
+  padding: 48rpx 40rpx 40rpx;
   background: #ffffff;
-  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.06);
+  border-radius: 24rpx;
+  box-shadow: 0 12rpx 40rpx rgba(37, 65, 124, 0.08);
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: 24rpx;
+  right: 24rpx;
+  font-size: 22rpx;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.school {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #25417c;
+}
+
+.title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #1f2937;
+  margin-top: 8rpx;
+  margin-bottom: 24rpx;
+}
+
+.tip {
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #6b7280;
+  background: #f8fafc;
+  border-left: 6rpx solid #426b7a;
+  padding: 16rpx 20rpx;
+  border-radius: 8rpx;
+  margin-bottom: 40rpx;
+}
+
+.form {
+  margin-bottom: 40rpx;
+}
+
+.field {
+  margin-bottom: 28rpx;
+}
+
+.label {
+  display: block;
+  font-size: 26rpx;
+  color: #374151;
+  margin-bottom: 12rpx;
+}
+
+.input {
+  width: 100%;
+  height: 88rpx;
+  box-sizing: border-box;
+  padding: 0 24rpx;
+  border: 2rpx solid #e5e7eb;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #1f2937;
+  background: #ffffff;
+}
+
+.input.muted {
+  display: flex;
+  align-items: center;
+  color: #9ca3af;
+  background: #f9fafb;
+}
+
+.submit {
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 16rpx;
+  background: #25417c;
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.submit::after {
+  border: none;
+}
+
+.footnote {
+  margin-top: 24rpx;
+  font-size: 22rpx;
+  color: #9ca3af;
+  text-align: center;
 }
 
 .check-btn {
