@@ -1,0 +1,187 @@
+<block wx:if="{{visible}}">
+
+    <!-- 背景遮罩 -->
+    <view
+      class="apply-mask"
+      bindtap="close"
+      catchtouchmove="noop"
+    ></view>
+
+    <!-- 底部申请弹窗 -->
+    <view class="apply-sheet">
+
+      <view class="sheet-handle"></view>
+
+      <!-- 编辑申请 / 正在发送 -->
+      <block wx:if="{{state === 'editing' || state === 'sending'}}">
+
+        <view class="sheet-title">
+          申请成为搭子
+        </view>
+
+        <!-- 申请对象与来源 -->
+        <view class="source-card">
+          <view class="target-name">
+            {{targetName}}
+          </view>
+
+          <view class="source-label">
+            来自：{{sourceLabel}}
+          </view>
+        </view>
+
+        <!-- 编辑申请留言 -->
+        <view class="field-title">
+          打个招呼吧
+        </view>
+
+        <textarea
+          class="context-input"
+          value="{{context}}"
+          placeholder="写下你想对搭子说的话..."
+          maxlength="200"
+          disabled="{{sending}}"
+          bindinput="onContextInput"
+        />
+
+        <!-- 字数统计 -->
+        <view class="word-count">
+          {{context.length}}/200
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="sheet-actions">
+
+          <button
+            class="cancel-btn"
+            disabled="{{sending}}"
+            bindtap="close"
+          >
+            取消
+          </button>
+
+          <button
+            class="confirm-btn"
+            disabled="{{sending}}"
+            loading="{{sending}}"
+            bindtap="submit"
+          >
+            {{sending ? '正在发送...' : '发送申请'}}
+          </button>
+
+        </view>
+
+      </block>
+
+      <!-- 发送成功 -->
+      <view wx:if="{{state === 'success'}}" class="result">
+
+        <view class="result-icon success-icon">
+          ✓
+        </view>
+
+        <view class="sheet-title">
+          申请已发送
+        </view>
+
+        <view class="result-desc">
+          等待对方回应吧
+        </view>
+
+        <button
+          class="confirm-btn"
+          bindtap="viewApplications"
+        >
+          查看我的申请
+        </button>
+
+        <button
+          class="cancel-btn"
+          bindtap="close"
+        >
+          完成
+        </button>
+
+      </view>
+
+      <!-- 发送失败 -->
+      <view wx:if="{{state === 'failed'}}" class="result">
+
+        <view class="result-icon failed-icon">
+          !
+        </view>
+
+        <view class="sheet-title">
+          申请发送失败
+        </view>
+
+        <view class="result-desc">
+          {{error}}
+        </view>
+
+        <!-- 403：未完成学号认证 -->
+        <block wx:if="{{errorStatus === 403}}">
+
+          <button
+            class="confirm-btn"
+            bindtap="goVerify"
+          >
+            去认证
+          </button>
+
+          <button
+            class="cancel-btn"
+            bindtap="close"
+          >
+            关闭
+          </button>
+
+        </block>
+
+        <!-- 409：重复申请或已是搭子 -->
+        <block wx:elif="{{errorStatus === 409}}">
+
+          <button
+            class="confirm-btn"
+            bindtap="viewApplications"
+          >
+            查看我的申请
+          </button>
+
+          <button
+            class="cancel-btn"
+            bindtap="close"
+          >
+            关闭
+          </button>
+
+        </block>
+
+        <!-- 其他发送失败 -->
+        <block wx:else>
+
+          <view class="result-desc">
+            你的留言已保留
+          </view>
+
+          <button
+            class="confirm-btn"
+            bindtap="submit"
+          >
+            重新发送
+          </button>
+
+          <button
+            class="cancel-btn"
+            bindtap="backToEdit"
+          >
+            返回编辑
+          </button>
+
+        </block>
+
+      </view>
+
+    </view>
+
+  </block>

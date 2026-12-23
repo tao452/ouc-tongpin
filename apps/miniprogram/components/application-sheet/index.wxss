@@ -1,0 +1,138 @@
+.apply-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 998;
+  }
+
+  .apply-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    background: #ffffff;
+    border-radius: 36rpx 36rpx 0 0;
+    padding: 24rpx 32rpx calc(36rpx + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+  }
+
+  .sheet-handle {
+    width: 70rpx;
+    height: 8rpx;
+    border-radius: 6rpx;
+    background: #dce5e2;
+    margin: 0 auto 28rpx;
+  }
+
+  .sheet-title {
+    font-size: 34rpx;
+    font-weight: 700;
+    text-align: center;
+    color: #203848;
+    margin-bottom: 24rpx;
+  }
+
+  .source-card {
+    padding: 24rpx;
+    border-radius: 20rpx;
+    background: #edf9f4;
+    margin-bottom: 26rpx;
+  }
+
+  .target-name {
+    font-weight: 600;
+    color: #203848;
+  }
+
+  .source-label {
+    font-size: 23rpx;
+    color: #478d77;
+    margin-top: 8rpx;
+  }
+
+  .field-title {
+    font-weight: 600;
+    margin-bottom: 14rpx;
+  }
+
+  .context-input {
+    width: 100%;
+    height: 200rpx;
+    box-sizing: border-box;
+    padding: 20rpx;
+    background: #f5f7f9;
+    border-radius: 18rpx;
+    font-size: 27rpx;
+  }
+
+  .word-count {
+    text-align: right;
+    font-size: 22rpx;
+    color: #85949f;
+    margin-top: 10rpx;
+  }
+
+  .sheet-actions {
+    display: flex;
+    gap: 20rpx;
+    margin-top: 30rpx;
+  }
+
+  .confirm-btn,
+  .cancel-btn {
+    flex: 1;
+    border-radius: 24rpx;
+    font-size: 28rpx;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .confirm-btn {
+    background: #20b783;
+    color: white;
+  }
+
+  .cancel-btn {
+    background: #f0f3f5;
+    color: #637580;
+  }
+
+  .confirm-btn::after,
+  .cancel-btn::after {
+    border: none;
+  }
+
+  .result {
+    text-align: center;
+    padding: 20rpx 0;
+  }
+
+  .result-icon {
+    width: 100rpx;
+    height: 100rpx;
+    line-height: 100rpx;
+    font-size: 60rpx;
+    border-radius: 50%;
+    margin: 0 auto 24rpx;
+  }
+
+  .success-icon {
+    background: #e1f7ed;
+    color: #20b783;
+  }
+
+  .failed-icon {
+    background: #fff1ed;
+    color: #cf6659;
+  }
+
+  .result-desc {
+    color: #85949f;
+    font-size: 26rpx;
+    margin-bottom: 24rpx;
+  }
+
+  .result button {
+    margin-top: 20rpx;
+  }

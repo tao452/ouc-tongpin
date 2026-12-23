@@ -98,76 +98,62 @@ Page({
     return reportObject('NEED', this.data.id).catch(() => {});
   },
 
-  openApply() {
-    if (!canInteract('申请搭子')) return;
-    if (this.data.offlineDemo) {
-      wx.showToast({ title: '离线演示数据不支持申请，请连接后端后刷新', icon: 'none' });
-      return;
-    }
-    if (this.data.applied) {
-      wx.showToast({ title: '已申请，等待对方回应', icon: 'none' });
-      return;
-    }
-    if (!getToken()) {
-      wx.showToast({ title: '请先登录后再申请', icon: 'none' });
-      return;
-    }
-    this.setData({ showApply: true, context: '' });
-  },
+    // 打开申请弹窗
+    openApply() {
+      if (!canInteract('申请搭子')) return;
+      if (this.data.offlineDemo) {
+        wx.showToast({
+          title: '离线演示数据不支持申请，请连接后端后刷新',
+          icon: 'none',
+        });
+        return;
+      }
 
-  closeApply() {
-    if (!this.data.applying) this.setData({ showApply: false });
-  },
+      if (this.data.applied) {
+        wx.showToast({
+          title: '已申请，等待对方回应',
+          icon: 'none',
+        });
+        return;
+      }
 
-  noop() {},
+      if (!getToken()) {
+        wx.showToast({
+          title: '请先登录后再申请',
+          icon: 'none',
+        });
+        return;
+      }
 
-  onContextInput(e) {
-    this.setData({ context: e.detail.value });
-  },
+      const detail = this.data.detail;
+      const publisher = detail && detail.publisher;
 
-  submitApply() {
-    if (this.data.applying || this.data.offlineDemo) return;
-    const detail = this.data.detail;
-    const publisher = detail && detail.publisher;
-    if (!publisher || !publisher.userId) {
-      wx.showToast({ title: '发布人信息不可用，暂不能申请', icon: 'none' });
-      return;
-    }
-    this.setData({ applying: true });
-    request({
-      url: '/api/match/applications',
-      method: 'POST',
-      data: {
+      if (!publisher || !publisher.userId) {
+        wx.showToast({
+          title: '发布人信息不可用，暂不能申请',
+          icon: 'none',
+        });
+        return;
+      }
+
+      const sheet = this.selectComponent('#applicationSheet');
+
+      if (!sheet) return;
+
+      sheet.open({
         source: 'NEEDS',
-        targetUserId: Number(publisher.userId),
-        demandId: Number(this.data.id),
-        context: String(this.data.context || '')
-          .trim()
-          .slice(0, 200),
-      },
-    })
-      .then(() => {
-        wx.showToast({ title: '申请已发送', icon: 'success' });
-        this.setData({ showApply: false, applied: true, applying: false });
-      })
-      .catch((err) => {
-        const status = err && err.statusCode;
-        this.setData({ applying: false });
-        if (status === 409) {
-          this.setData({ showApply: false, applied: true });
-          wx.showToast({ title: '你已经申请过，请勿重复提交', icon: 'none' });
-        } else if (status === 403) {
-          this.setData({ showApply: false });
-          wx.showModal({
-            title: '需要先完成校内认证',
-            content: '认证为同校同学后即可申请成为搭子',
-            confirmText: '去认证',
-            success: (result) => {
-              if (result.confirm) wx.navigateTo({ url: '/pages/web-verify/index' });
-            },
-          });
-        }
-        // 其余错误 request.js 已统一提示，这里保留弹窗让用户修改后重试。
+        targetUserId: publisher.userId,
+        demandId: this.data.id,
+        targetName: publisher.nickname,
+        sourceLabel: '活动需求 · ' + detail.title,
+        context: '你好，我对这个活动很感兴趣！',
       });
-  },
+    },
+
+    // 申请成功后更新按钮状态
+    onApplySuccess() {
+      this.setData({
+        applied: true,
+      });
+    },
 });
