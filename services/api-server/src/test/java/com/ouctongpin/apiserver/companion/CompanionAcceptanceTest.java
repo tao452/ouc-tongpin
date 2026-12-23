@@ -253,6 +253,40 @@ class CompanionAcceptanceTest {
   }
   assertFalse(response.getContentAsString().contains("私有评价原文"));
  }
+ @Test void acceptedApplicationCreatesConversationButNotBuddyRelation()throws Exception{
+  assertEquals(200,postCode(1,"/api/match/applications","{\"source\":\"PROFILE\",\"targetUserId\":2}"));
+  assertEquals(200,postCode(2,"/api/match/applications/1/accept","{}"));
+  assertEquals(1,count("companion_conversation"));
+  assertEquals(0,count("buddy_relation"),"申请通过只建会话，搭子需从最近对话显式添加");
+  assertFalse(service.isBuddy(1,2));
+  assertTrue(service.buddies(1).isEmpty());
+ }
+ @Test void addBuddyIsIdempotentAndOnlyFromOwnConversation()throws Exception{
+  long own=service.ensureConversation(1,2);
+  long other=service.ensureConversation(3,4);
+  assertEquals(403,postCode(1,"/api/companion/buddies","{\"conversationId\":"+other+"}"));
+  assertEquals(200,postCode(1,"/api/companion/buddies","{\"conversationId\":"+own+"}"));
+  assertEquals(200,postCode(1,"/api/companion/buddies","{\"conversationId\":"+own+"}"));
+  assertEquals(1,count("buddy_relation"),"重复添加必须幂等");
+  assertTrue(service.isBuddy(1,2));
+  assertEquals(1,service.buddies(1).size());
+  assertEquals(2L,((Number)service.buddies(1).get(0).get("userId")).longValue());
+  assertTrue(service.buddies(3).isEmpty());
+ }
+ @Test void removeBuddyKeepsChatAndAllowsReadd()throws Exception{
+  long id=pair();
+  assertEquals(200,postCode(1,message(id),"{\"clientId\":\"buddy_keep_msg\",\"text\":\"明天见\"}"));
+  assertEquals(200,postCode(1,"/api/companion/buddies","{\"conversationId\":"+id+"}"));
+  assertEquals(200,mvc.perform(delete("/api/companion/buddies/2")
+    .header("Authorization","Bearer "+jwt.generateToken(1L))).andReturn().getResponse().getStatus());
+  assertEquals(0,count("buddy_relation"));
+  assertFalse(service.isBuddy(1,2));
+  assertTrue(service.buddies(1).isEmpty());
+  assertEquals(1,count("companion_conversation"),"删除搭子不删除会话");
+  assertEquals(1,count("companion_message"),"删除搭子不删除聊天消息（保留取证链路）");
+  assertEquals(200,postCode(1,"/api/companion/buddies","{\"conversationId\":"+id+"}"));
+  assertTrue(service.isBuddy(1,2),"解除后可重新添加");
+ }
  private List<Integer> concurrent(Callable<Integer> action)throws Exception{
   var pool=Executors.newFixedThreadPool(10);var barrier=new CyclicBarrier(10);List<Future<Integer>> jobs=new ArrayList<>();
   try{for(int i=0;i<10;i++)jobs.add(pool.submit(()->{barrier.await(10,TimeUnit.SECONDS);return action.call();}));List<Integer> result=new ArrayList<>();for(var job:jobs)result.add(job.get(20,TimeUnit.SECONDS));return result;}finally{pool.shutdownNow();}

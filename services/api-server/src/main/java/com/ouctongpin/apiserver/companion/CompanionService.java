@@ -128,20 +128,66 @@ public class CompanionService {
         var existing=db.queryForList("SELECT id FROM companion_conversation WHERE user_low=? AND user_high=?",Long.class,low,high);
         return existing.isEmpty()?insert("INSERT INTO companion_conversation(user_low,user_high,created_at) VALUES(?,?,?)",low,high,now()):existing.get(0);
     }
-    /** 两人是否已是搭子（已有 persistent conversation）。供匹配推荐池与重复申请拦截共用。 */
+    /** 两人是否已是搭子（显式好友关系，独立于会话）。供匹配推荐池与重复申请拦截共用。 */
     public boolean isBuddy(long a,long b){
         long low=Math.min(a,b),high=Math.max(a,b);
-        return db.queryForObject("SELECT COUNT(*) FROM companion_conversation WHERE user_low=? AND user_high=?",Integer.class,low,high)>0;
+        return db.queryForObject("SELECT COUNT(*) FROM buddy_relation WHERE user_low=? AND user_high=?",Integer.class,low,high)>0;
     }
     /** 我已有的搭子 id 集合，供推荐池一次查完，避免逐人查询。 */
     public java.util.Set<Long> buddyIds(long user){
-        var rows=db.queryForList("SELECT user_low,user_high FROM companion_conversation WHERE user_low=? OR user_high=?",user,user);
+        var rows=db.queryForList("SELECT user_low,user_high FROM buddy_relation WHERE user_low=? OR user_high=?",user,user);
         java.util.Set<Long> ids=new java.util.HashSet<>();
         for(var row:rows){
             long low=number(row,"user_low"),high=number(row,"user_high");
             ids.add(low==user?high:low);
         }
         return ids;
+    }
+
+    /** 我的搭子好友清单（档案视角）：与最近对话完全解耦，只包含显式添加的关系。 */
+    public List<Map<String,Object>> buddies(long user){
+        var rows=db.queryForList("SELECT id,user_low,user_high,created_at AS addedAt FROM buddy_relation "
+                + "WHERE user_low=? OR user_high=? ORDER BY id DESC LIMIT 100",user,user);
+        List<Map<String,Object>> result=new ArrayList<>();
+        for(var row:rows){
+            long target=number(row,"user_low")==user?number(row,"user_high"):number(row,"user_low");
+            Map<String,Object> item=new LinkedHashMap<>(profile(target));
+            item.put("id",number(row,"id"));
+            item.put("addedAt",row.get("addedAt"));
+            item.put("conversationId",conversationIdOf(user,target));
+            result.add(item);
+        }
+        return result;
+    }
+
+    private Long conversationIdOf(long user,long target){
+        long low=Math.min(user,target),high=Math.max(user,target);
+        var rows=db.queryForList("SELECT id FROM companion_conversation WHERE user_low=? AND user_high=?",
+                Long.class,low,high);
+        return rows.isEmpty()?null:rows.get(0);
+    }
+
+    /** 从已有会话添加搭子：校验会话归属后幂等写入好友关系，不改变聊天记录。 */
+    @Transactional public Map<String,Object> addBuddy(long user,long conversationId){
+        var conversation=member(user,conversationId,false);
+        long target=other(conversation,user);
+        long low=Math.min(user,target),high=Math.max(user,target);
+        if(db.queryForObject("SELECT COUNT(*) FROM buddy_relation WHERE user_low=? AND user_high=?",
+                Integer.class,low,high)==0){
+            try { insert("INSERT INTO buddy_relation(user_low,user_high,created_at) VALUES(?,?,?)",low,high,now()); }
+            catch(org.springframework.dao.DuplicateKeyException ignored){ /* 并发重复添加，按幂等处理 */ }
+        }
+        Map<String,Object> item=new LinkedHashMap<>(profile(target));
+        item.put("addedAt",now());
+        item.put("conversationId",conversationId);
+        return item;
+    }
+
+    /** 删除搭子只解除好友关系；会话、消息、到场与互评记录全部保留，便于取证与再匹配。 */
+    @Transactional public void removeBuddy(long user,long targetUserId){
+        require(user!=targetUserId,HttpStatus.BAD_REQUEST,"不能删除自己");
+        long low=Math.min(user,targetUserId),high=Math.max(user,targetUserId);
+        db.update("DELETE FROM buddy_relation WHERE user_low=? AND user_high=?",low,high);
     }
     private Map<String,Object> member(long user,long id,boolean lock) {
         var row=one("SELECT * FROM companion_conversation WHERE id=?"+(lock?" FOR UPDATE":""),id);

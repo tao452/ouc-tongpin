@@ -40,6 +40,7 @@ function page(name, api) {
         fields: [],
       }),
       reportObject: () => {},
+      requireVerify: () => false,
       timestamp: (x) => String(x),
     }),
     wx,

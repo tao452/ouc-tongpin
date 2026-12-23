@@ -30,33 +30,43 @@
     正在加载搭子信息…
   </view>
 
-  <!-- 视图一：最近对话 -->
+  <!-- 视图一：最近对话（所有会话，含尚未加为搭子的） -->
   <block wx:if="{{tab === 'chat'}}">
     <view class="section-head section">
       <text class="section-title">最近对话</text>
-      <text class="small muted">{{items.length}} 位搭子</text>
+      <text class="small muted">{{items.length}} 段对话</text>
     </view>
 
     <view
       wx:for="{{items}}"
       wx:key="id"
-      class="conversation-card card row"
-      data-id="{{item.id}}"
-      bindtap="open"
+      class="conversation-card card"
     >
-      <view class="avatar tone-{{index%3}}">
-        {{item.counterpart.nickname ? item.counterpart.nickname[0] : '同'}}
+      <view class="row" data-id="{{item.id}}" bindtap="open">
+        <view class="avatar tone-{{index%3}}">
+          {{item.counterpart.nickname ? item.counterpart.nickname[0] : '同'}}
+        </view>
+
+        <view class="grow">
+          <view class="row between">
+            <text class="strong">{{item.counterpart.nickname}}</text>
+            <text wx:if="{{item.isBuddy}}" class="pill">已是搭子 ✓</text>
+          </view>
+
+          <view class="preview small muted">
+            {{item.lastMessage}}
+          </view>
+        </view>
       </view>
 
-      <view class="grow">
-        <view class="row between">
-          <text class="strong">{{item.counterpart.nickname}}</text>
-          <text class="pill">已匹配 ✓</text>
-        </view>
-
-        <view class="preview small muted">
-          {{item.lastMessage}}
-        </view>
+      <view wx:if="{{!item.isBuddy}}" class="buddy-actions">
+        <button
+          class="outline compact"
+          catchtap="addBuddy"
+          data-id="{{item.id}}"
+        >
+          + 加为搭子
+        </button>
       </view>
     </view>
 
@@ -69,7 +79,7 @@
       还没有对话
 
       <view class="small">
-        申请通过后，在这里和搭子打个招呼
+        申请通过后，在这里和同学打个招呼，再添加为搭子
       </view>
 
       <button class="outline section" bindtap="match">
@@ -78,70 +88,77 @@
     </view>
   </block>
 
-  <!-- 视图二：我的搭子 -->
+  <!-- 视图二：我的搭子（显式好友清单） -->
   <block wx:if="{{tab === 'buddies'}}">
     <view class="section-head section">
       <text class="section-title">我的搭子</text>
-      <text class="small muted">已匹配 {{buddies.length}} 人</text>
+      <text class="small muted">已添加 {{buddies.length}} 人</text>
     </view>
 
-
-  <!-- 平铺展示搭子列表 -->
-  <view
-  wx:for="{{buddies}}"
-  wx:key="id"
-  class="buddy-card card"
-  >
-  <view
-    class="row"
-    data-id="{{item.id}}"
-    bindtap="open"
-  >
-    <view class="avatar tone-{{index%3}}">
-      {{item.initial}}
-    </view>
-
-    <view class="grow">
-      <view class="row between">
-        <text class="strong">
-          {{item.nickname}}
-          <text wx:if="{{item.verified}}" class="verified">✓</text>
-        </text>
-
-        <text
-          wx:if="{{item.credit !== null && item.credit !== undefined}}"
-          class="credit"
-        >
-          信用 {{item.credit}}
-        </text>
-      </view>
-
-      <view class="tagline small muted">
-        {{item.tagText}}
-      </view>
-
-      <view class="row between meta">
-        <text class="small muted">
-          {{item.matchedAt}} 匹配
-        </text>
-        <text class="small muted">发消息 ›</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 再约一次入口 -->
-  <view class="buddy-actions">
-    <button
-      class="outline compact"
-      catchtap="reInvite"
-      data-id="{{item.id}}"
-      data-name="{{item.nickname}}"
+    <!-- 平铺展示搭子列表 -->
+    <view
+      wx:for="{{buddies}}"
+      wx:key="id"
+      class="buddy-card card"
     >
-      再约一次
-    </button>
-  </view>
-  </view>
+      <view
+        class="row"
+        data-id="{{item.conversationId}}"
+        bindtap="open"
+      >
+        <view class="avatar tone-{{index%3}}">
+          {{item.initial}}
+        </view>
 
+        <view class="grow">
+          <view class="row between">
+            <text class="strong">
+              {{item.nickname}}
+              <text wx:if="{{item.verified}}" class="verified">✓</text>
+            </text>
+
+            <text
+              wx:if="{{item.credit !== null && item.credit !== undefined}}"
+              class="credit"
+            >
+              信用 {{item.credit}}
+            </text>
+          </view>
+
+          <view class="tagline small muted">
+            {{item.tagText}}
+          </view>
+
+          <view class="row between meta">
+            <text class="small muted">
+              {{item.addedAt}} 添加
+            </text>
+            <text class="small muted">发消息 ›</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 再约一次 / 删除搭子 -->
+      <view class="buddy-actions">
+        <button
+          wx:if="{{item.conversationId}}"
+          class="outline compact"
+          catchtap="reInvite"
+          data-id="{{item.conversationId}}"
+          data-name="{{item.nickname}}"
+        >
+          再约一次
+        </button>
+        <button
+          class="danger-button compact"
+          catchtap="removeBuddy"
+          data-userid="{{item.userId}}"
+          data-name="{{item.nickname}}"
+        >
+          删除搭子
+        </button>
+      </view>
+    </view>
 
     <!-- 我的搭子空状态 -->
     <view
@@ -152,7 +169,7 @@
       还没有搭子
 
       <view class="small">
-        申请被接受后，这里会显示你已匹配的搭子
+        到「最近对话」里选择聊得来的同学，点「加为搭子」
       </view>
 
       <button class="outline section" bindtap="match">
