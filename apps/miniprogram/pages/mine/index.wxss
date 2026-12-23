@@ -66,3 +66,20 @@
   color: #8ba5a9;
   margin-top: 30rpx;
 }
+
+.guest-note { margin-bottom: 24rpx; background: #eff9f6; }
+.guest-note .small { margin-top: 12rpx; line-height: 1.6; }
+
+.guest-note .verify-action {
+  flex-shrink: 0;
+  width: auto;
+  margin: 0;
+  padding: 0 26rpx;
+  line-height: 72rpx;
+  border-radius: 36rpx;
+  background: #217859;
+  color: #fff;
+  font-size: 26rpx;
+}
+.verify-action::after { border: none; }
+.guest-note .verify-pressed { background: #16573f; }

@@ -1,5 +1,13 @@
 # Isolated local prototype. No existing volumes or shared database are modified.
 services:
+  mailpit:
+    image: axllent/mailpit:v1.21.8
+    ports: ["127.0.0.1:18025:8025"]
+    environment:
+      MP_MAX_MESSAGES: 20
+      MP_MAX_AGE: 1h
+    tmpfs: ["/tmp"]
+    restart: unless-stopped
   mysql:
     image: mysql:8.0
     environment:
@@ -48,6 +56,14 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
       JWT_SECRET: ${JWT_SECRET:?required}
       ANON_ID_SECRET: ${ANON_ID_SECRET:?required}
+      OUC_CALLBACK_BASE: ${OUC_CALLBACK_BASE:-}
+      OUC_VALIDATE_URL: ${OUC_VALIDATE_URL:-}
+      OUC_LOGIN_URL: ${OUC_LOGIN_URL:-https://id.ouc.edu.cn/sso/login}
+      CAMPUS_MAIL_HOST: ${CAMPUS_MAIL_HOST:-mailpit}
+      CAMPUS_MAIL_PORT: ${CAMPUS_MAIL_PORT:-1025}
+      CAMPUS_MAIL_FROM: ${CAMPUS_MAIL_FROM:-3977741035@qq.com}
+      CAMPUS_MAIL_USERNAME: ${CAMPUS_MAIL_USERNAME:-3977741035@qq.com}
+      CAMPUS_MAIL_PASSWORD: ${CAMPUS_MAIL_PASSWORD:-}
       WX_MOCK_ENABLED: ${WX_MOCK_ENABLED:-true}
       WX_APPID: ${WX_APPID:-}
       WX_SECRET: ${WX_SECRET:-}
@@ -55,6 +71,7 @@ services:
       MODERATION_BASE_URL: http://algo:8000
       JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Shanghai
     depends_on:
+      mailpit: {condition: service_started}
       mysql: {condition: service_healthy}
       redis: {condition: service_healthy}
       algo: {condition: service_healthy}

@@ -1,42 +1,42 @@
-.page {
+.result-page {
   min-height: 100vh;
+  padding: 5vh 28rpx 60rpx;
+  box-sizing: border-box;
+  background: linear-gradient(165deg, #e3f6ef, #f6fafb 60%);
 }
-
-.state {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48rpx;
+.result-card {
+  padding: 50rpx 32rpx;
+  background: white;
+  border-radius: 36rpx;
+  box-shadow: 0 16rpx 52rpx rgba(34, 95, 83, .08);
+  text-align: center;
 }
+.preview { color: #885c1b; background: #fff4df; padding: 10rpx 24rpx; border-radius: 32rpx; display: inline-block; font-size: 24rpx; margin-bottom: 32rpx; }
+.check { width: 120rpx; line-height: 120rpx; margin: 0 auto 32rpx; border-radius: 50%; background: #def7ec; color: #21845e; font-size: 68rpx; }
+.headline { font-size: 42rpx; color: #203f39; font-weight: 700; }
+.explain { margin: 24rpx 0 48rpx; line-height: 1.7; font-size: 28rpx; color: #58716f; }
+.result-card .outline { margin-top: 20rpx; }
 
-.state-text {
-  font-size: 30rpx;
-  color: #6b7280;
-  margin-bottom: 40rpx;
-}
-
-.check-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
-  background: #ffffff;
-  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.06);
-}
-
-.check-btn {
-  height: 88rpx;
+.intro, .tip, .sandbox { text-align: left; line-height: 1.6; font-size: 24rpx; color: #617b80; margin-top: 12rpx; }
+.intro { margin: 24rpx 0; font-size: 27rpx; }
+.label { text-align: left; font-weight: 600; margin: 32rpx 0 12rpx; }
+.entry { display: flex; align-items: center; background: #f4f8fa; border: 2rpx solid #e1ebea; border-radius: 18rpx; padding: 0 18rpx; min-height: 90rpx; font-size: 27rpx; }
+.entry input { flex: 1; min-width: 0; text-align: left; }
+.entry text { color: #45646a; }
+.result-card .send {
+  width: 100%;
+  margin: 24rpx 0 0;
+  padding: 0;
   line-height: 88rpx;
-  border-radius: 16rpx;
-  background: #426b7a;
-  color: #ffffff;
-  font-size: 30rpx;
-  font-weight: 600;
+  border-radius: 20rpx;
+  font-size: 28rpx;
+  color: white;
+  background: #217859;
 }
-
-.check-btn::after {
-  border: none;
-}
+.send::after { border: none; }
+.result-card .send-pressed { background: #15553e; }
+.result-card .send.waiting { background: #e4f3ee; color: #26694f; }
+.result-card .error-banner { margin-top: 18rpx; }
+.sandbox { background: #fff6e2; color: #795519; padding: 16rpx 20rpx; margin-top: 22rpx; border-radius: 14rpx; }
+.confirm { margin-top: 36rpx; }
+.alternative { color: #49736c; padding-top: 28rpx; font-size: 26rpx; }

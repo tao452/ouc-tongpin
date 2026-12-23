@@ -1,5 +1,5 @@
 
-const { api, screen } = require('../../utils/companion');
+const { canInteract, api, screen } = require('../../utils/companion');
 
 screen({
   data: {
@@ -65,6 +65,7 @@ screen({
   },
 
   async save() {
+    if (!canInteract('发布状态')) return;
     if (this.data.saving) return;
 
     if (!this.data.mood) {

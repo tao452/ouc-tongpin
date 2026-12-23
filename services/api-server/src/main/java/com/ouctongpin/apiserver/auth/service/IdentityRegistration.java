@@ -20,7 +20,7 @@ public class IdentityRegistration {
     @Transactional
     public long create(String lookupHash) {
         User user = new User();
-        user.setNickname("新用户");
+        user.setNickname("海大同学 " + java.util.concurrent.ThreadLocalRandom.current().nextInt(1000, 10000));
         user.setDeleted(0);
         users.insert(user);
         Auth auth = new Auth();

@@ -20,9 +20,15 @@ public class AuthController {
         return authService.login(req.getCode());
     }
 
-    // 学号认证：身份只取 JWT，请求体不接受 userId；screenshotUrl 为过渡字段，暂不落库。
+    // 仅供隔离的旧契约测试，常规环境使用校内统一认证。
+    @org.springframework.beans.factory.annotation.Value("${auth.legacy-test-enabled:false}")
+    private boolean legacyTestEnabled;
     @PostMapping("/student-verify")
     public Map<String, Object> verifyStudent(@RequestBody VerifyStudentReq req, Principal principal) {
+        if (!legacyTestEnabled) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.GONE, "请通过学校统一身份认证登录");
+        }
         return authService.verifyStudent(CallerIdentity.require(principal), req.getStudentId());
     }
 

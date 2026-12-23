@@ -89,12 +89,18 @@ public class MatchService {
             boolean compatible = b.isCompatible();
             item.setScore(preference.score());
             item.setProfileScore(b.getScore());
+            item.setActivityOnly(mine.getInterests().isEmpty() && mine.getWants().isEmpty());
             item.setSelectedScene(preference.scene());
             item.setSceneMatched(!preference.matchedTags().isEmpty());
             item.setSceneMatchTags(preference.matchedTags());
             String scoreReason = preference.scene().isEmpty() ? "根据双方画像匹配"
                     : preference.matchedTags().isEmpty() ? "画像中暂未填写" + preference.scene() + "相关偏好"
                     : "同样喜欢：" + String.join("、", preference.matchedTags());
+            if (item.isActivityOnly()) {
+                scoreReason = preference.scene().isEmpty() ? "来自校内推荐，试试选择活动偏好"
+                        : preference.matchedTags().isEmpty() ? "其他校内同学"
+                        : "活动偏好相符：" + String.join("、", preference.matchedTags());
+            }
             item.setReason(compatible ? scoreReason
                     : "雷点冲突：" + String.join("、", b.getBlockedTags()) + "，已扣分请谨慎选择");
             item.setDistanceKm(b.getDistanceKm());

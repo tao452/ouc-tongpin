@@ -1,1 +1,27 @@
-<view class="page"><view class="page-title">编辑资料</view><view class="subtitle">认真介绍自己，更容易找到同频的人</view><view class="card"><text class="form-label">昵称</text><input class="input" value="{{nickname}}" maxlength="20" data-field="nickname" bindinput="input" placeholder="同学怎么称呼你？"/><text class="form-label">关于我</text><textarea class="textarea" value="{{bio}}" maxlength="100" data-field="bio" bindinput="input" placeholder="一句话介绍自己"/><text class="form-label">我喜欢</text><input class="input" value="{{interestTags}}" data-field="interestTags" bindinput="input" placeholder="篮球、电影、看海（活动类别也写在这里）"/><text class="form-label">我的雷点</text><input class="input" value="{{tabooTags}}" data-field="tabooTags" bindinput="input" placeholder="临时放鸽子、迟到"/><text class="form-label">我想找</text><input class="input" value="{{wantTags}}" data-field="wantTags" bindinput="input" placeholder="自习搭子、饭搭子"/><view class="count">标签用顿号分隔，每栏最多8个，每个12字</view></view><view wx:if="{{error}}" class="error-banner">{{error}}</view><button class="primary section" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存资料</button></view>
+<view class="page">
+  <view class="row between">
+    <view class="page-title">编辑资料</view>
+    <text class="text-link" bindtap="skip">暂时跳过</text>
+  </view>
+  <view class="subtitle">全部选填。不填也可以浏览和匹配。</view>
+  <view class="privacy-tip">保存的资料会展示给其他同学，请勿填写学号、真实姓名或联系方式。</view>
+  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+  <view wx:if="{{ready}}" class="card">
+    <text class="form-label">昵称</text>
+    <input class="input" value="{{nickname}}" maxlength="20" data-field="nickname" bindinput="input" placeholder="留空使用 {{alias}}"/>
+    <view class="count">清空昵称后保存，即可使用系统昵称</view>
+    <text class="form-label">我喜欢</text>
+    <view class="quick-tags">
+      <view wx:for="{{chips}}" wx:key="name" class="chip {{item.selected ? 'selected' : ''}}" data-name="{{item.name}}" bindtap="toggle">{{item.name}}</view>
+    </view>
+    <input class="input" value="{{interestTags}}" data-field="interestTags" bindinput="input" placeholder="点选兴趣，或输入其他爱好"/>
+    <text class="form-label">关于我</text>
+    <textarea class="textarea" value="{{bio}}" maxlength="100" data-field="bio" bindinput="input" placeholder="想介绍自己时再写"/>
+    <text class="form-label">我的雷点</text>
+    <input class="input" value="{{tabooTags}}" data-field="tabooTags" bindinput="input" placeholder="临时放鸽子、迟到"/>
+    <text class="form-label">我想找</text>
+    <input class="input" value="{{wantTags}}" data-field="wantTags" bindinput="input" placeholder="自习搭子、饭搭子"/>
+    <view class="count">标签用顿号分隔，每栏最多 8 个，每个最多 12 字</view>
+  </view>
+  <button class="primary section" loading="{{saving}}" disabled="{{saving || !ready}}" bindtap="save">保存资料</button>
+</view>

@@ -45,6 +45,7 @@
       </view>
     </view>
 
+    <view wx:if="{{daily.length && daily[0].activityOnly}}" class="guest-hint">不填资料也能匹配，选个感兴趣的活动吧</view>
     <!-- 开始匹配 -->
     <button
       class="primary"
@@ -89,7 +90,7 @@
     >
       暂时没有合适的同学
       <view class="small">
-        先完善画像，或换个活动偏好试试
+        换个活动偏好，或稍后再来看看
       </view>
     </view>
 
@@ -147,7 +148,7 @@
         >
 
           <view class="reason-title">
-            契合度来源
+            {{item.activityOnly ? '尚未设置兴趣，先按活动推荐' : '契合度来源'}}
           </view>
 
           <!-- 共同兴趣 -->
@@ -232,6 +233,7 @@
       <view wx:if="{{item.compatible === false}}" class="score-badge score-blocked">
         雷点冲突 · 不建议
       </view>
+      <view wx:elif="{{item.activityOnly}}" class="score-badge">{{item.sceneMatched ? '活动相符' : '校内推荐'}}</view>
       <view wx:else class="score-badge">
         契合度 {{item.score}}%
       </view>
@@ -271,6 +273,7 @@
             <text wx:if="{{item.compatible === false}}" class="pill pill-blocked">
               不建议
             </text>
+            <text wx:elif="{{item.activityOnly}}" class="pill">校内推荐</text>
             <text wx:else class="pill">
               契合 {{item.score}}%
             </text>
@@ -307,7 +310,7 @@
       wx:if="{{!daily.length}}"
       class="empty card"
     >
-      推荐正在等你完善画像
+      暂时没有可推荐的同学，去广场逛逛吧
     </view>
 
   </view>

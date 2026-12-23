@@ -1,3 +1,14 @@
 .form-label:first-child {
   margin-top: 0;
 }
+
+.privacy-tip {
+  margin: 16rpx 0 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 20rpx;
+  background: #e7f6ef;
+  color: #356e59;
+  line-height: 1.6;
+  font-size: 24rpx;
+}
+.quick-tags { display: flex; gap: 14rpx; flex-wrap: wrap; margin: 8rpx 0 20rpx; }

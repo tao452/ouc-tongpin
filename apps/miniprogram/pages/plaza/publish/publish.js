@@ -1,4 +1,4 @@
-const { api, screen } = require('../../../utils/companion');
+const { canInteract, api, screen } = require('../../../utils/companion');
 const { datePicker, changeDatePicker } = require('../../../utils/date-picker');
 screen({
   data: {
@@ -95,6 +95,7 @@ screen({
   },
   stopPropagation() {},
   async submit() {
+    if (!canInteract('发布需求')) return;
     if (this.data.saving) return;
     const { scene, date, time, remark, address, lat, lng } = this.data;
     if (!scene || !date || !time || !remark.trim())

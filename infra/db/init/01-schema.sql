@@ -55,6 +55,12 @@ CREATE TABLE IF NOT EXISTS `auth` (
   UNIQUE KEY `uk_auth_openid` (`openid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS campus_email_binding (
+  user_id BIGINT NOT NULL PRIMARY KEY,
+  email_key VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- [已废弃 · Beta 重构] 每日情绪打卡表：页面与应用代码已下线，表保留不 DROP（可回滚）。
 CREATE TABLE IF NOT EXISTS `checkin` (
   `id`           BIGINT      NOT NULL AUTO_INCREMENT,

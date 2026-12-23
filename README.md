@@ -43,6 +43,8 @@ python scripts/deploy/run.py start
 **每位部署者如何配置 AI、团队共用后端、检查 PASS 与故障处理，见 [AI 审核部署指南](infra/AI审核部署指南.md)。**
 标准入口使用 `.env` / 8080；搭子隔离本地入口使用 `.env.local-buddy` / 18080，两者不要混用。
 
+学生邮箱认证支持 [QQ 发信与本地测试收件箱](infra/campus-email.md)。共用后端时仅由部署负责人配置一次授权码。
+
 按角色装依赖：
 
 ```bash

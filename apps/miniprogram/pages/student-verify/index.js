@@ -1,9 +1,10 @@
-// 校内身份认证入口页：改为跳转 my.ouc.edu.cn 登录（CAS 回调），不再手填学号/截图。
+const config = require('../../config')
 const { request } = require('../../utils/request.js')
 
 Page({
   data: {
     checking: false,
+    localDemo: !!config.localDemo,
     verified: false
   },
 
@@ -18,13 +19,19 @@ Page({
         method: 'GET',
         showLoading: false
       })
-      this.setData({ verified: !!(data && data.verified) })
+      const verified = !!(data && data.verified)
+      const user = getApp().globalData.userInfo
+      if (user) user.needStudentVerify = !verified
+      this.setData({ verified })
     } catch (err) {
       // 状态查询失败不影响发起认证
     }
   },
 
   // 去校内登录页认证
+  skip() {
+    wx.navigateBack()
+  },
   goVerify() {
     if (this.data.verified) {
       wx.showToast({ title: '已完成认证', icon: 'none' })

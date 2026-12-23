@@ -31,6 +31,7 @@ function page(name, api) {
     },
     require: () => ({
       api,
+      canInteract: () => true,
       screen: (d) => {
         definition = d;
       },

@@ -1,5 +1,7 @@
 package com.ouctongpin.apiserver.user.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -19,6 +21,7 @@ public class UserProfile {
     private String nickname;
     /** Contract field avatarUrl is stored in the existing avatar column. */
     private String avatar;
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String bio;
     private LocalDateTime updatedAt;
 }

@@ -28,14 +28,12 @@ auth:
     app-id: ${WX_APPID:}
     secret: ${WX_SECRET:}
     mock-enabled: ${WX_MOCK_ENABLED:false}
-  # 校内身份认证(CAS 回调)：登录入口/票据校验端点按 my.ouc.edu.cn 实际暴露地址配置。
+  # 校内身份认证(CAS 回调)：登录入口/票据校验端点按学校登记信息配置。
   ouc:
-    login-url: ${OUC_LOGIN_URL:https://my.ouc.edu.cn/authserver/login}
-    validate-url: ${OUC_VALIDATE_URL:https://my.ouc.edu.cn/authserver/serviceValidate}
-    callback-base: ${OUC_CALLBACK_BASE:http://127.0.0.1:8080}
+    login-url: ${OUC_LOGIN_URL:https://id.ouc.edu.cn/sso/login}
+    validate-url: ${OUC_VALIDATE_URL:}
+    callback-base: ${OUC_CALLBACK_BASE:}
     state-ttl-seconds: ${OUC_STATE_TTL:300}
-    # 仅本地/CI 演示可置 true（跳过 CAS 票据校验）；生产必须 false。
-    mock-enabled: ${OUC_MOCK_ENABLED:false}
 
 # 管理端白名单（用户 id，逗号分隔）。管理角色只从服务端此配置下发，
 # 不接受客户端提交的 userId 或 JWT 中的 roles 声明。留空 = 无人可访问管理端接口。

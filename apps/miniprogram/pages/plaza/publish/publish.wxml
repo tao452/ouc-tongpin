@@ -1,4 +1,4 @@
-<view class="page"><view class="page-title">发布需求</view><view class="subtitle">一句邀约，找到愿意同行的人</view><view class="card">
+<view class="page"><view class="page-title">发布需求</view><view class="subtitle">可先写好邀约，发布时需完成校内认证</view><view class="card">
  <text class="form-label first">活动类型 <text class="pink">*</text></text><view class="activity-grid"><view wx:for="{{scenes}}" wx:key="*this" class="activity chip {{scene===item?'selected':''}}" data-scene="{{item}}" bindtap="select"><text>{{icons[index]}}</text>{{item}}</view></view>
  <text class="form-label">时间 <text class="pink">*</text></text><view class="row"><button class="picker-field date-field grow" bindtap="openDate">▦ {{date || '选择日期'}}</button><button class="picker-field date-field grow" bindtap="openTime">◷ {{time || '选择时间'}}</button></view>
  <text class="form-label">一句话描述 <text class="pink">*</text></text><textarea class="textarea" placeholder="比如：周三晚上一起去图书馆，互相监督不摸鱼～" maxlength="200" value="{{remark}}" data-field="remark" bindinput="input"/><view class="count">{{remark.length}}/200</view>

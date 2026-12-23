@@ -1,4 +1,4 @@
-const { api } = require('../../utils/companion');
+const { canInteract, api } = require('../../utils/companion');
 // 只在同一兼容等级、相差不超过 5 分的候选人中加权抽取，不改变契合度。
 function pickBatch(candidates) {
   const pool = candidates.slice();
@@ -132,6 +132,7 @@ Page({
     wx.switchTab({ url: '/pages/plaza/index' });
   },
   async onApplyTap(e) {
+    if (!canInteract('申请搭子')) return;
     this.setData({ error: '' });
     try {
       await api('/api/match/applications', 'POST', {

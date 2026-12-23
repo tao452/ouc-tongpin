@@ -18,6 +18,7 @@ public class RecommendationItem {
     /** 契合度百分比 0..100。 */
     private Integer score;
     private Integer profileScore;
+    private boolean activityOnly;
     private String selectedScene;
     private Boolean sceneMatched;
     private List<String> sceneMatchTags;

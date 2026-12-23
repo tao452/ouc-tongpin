@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.driver-class-name=org.h2.Driver", "spring.datasource.username=sa",
         "spring.datasource.password=", "spring.sql.init.mode=never",
         "jwt.secret=student-verify-test-key-not-for-production-1234567890",
-        "auth.wechat.mock-enabled=true", "spring.main.banner-mode=off"
+        "auth.legacy-test-enabled=true", "auth.wechat.mock-enabled=true", "spring.main.banner-mode=off"
 })
 @AutoConfigureMockMvc
 class StudentVerifyHttpTest {

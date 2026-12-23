@@ -82,4 +82,19 @@ function reportObject(objectType, objectId) {
     wx.showToast({ title: '已提交运营核查', icon: 'none' });
   });
 }
-module.exports = { api, screen, profileView, timestamp, reportObject };
+// 仅在主动互动时提示。服务端仍逐次核验身份。
+function canInteract(action) {
+  const user = getApp().globalData.userInfo;
+  if (!user || !user.needStudentVerify) return true;
+  wx.showModal({
+    title: action + '前，请先认证',
+    content: '使用学生邮箱验证码确认身份，无需学校密码。暂时跳过仍可浏览和匹配。',
+    confirmText: '去认证',
+    cancelText: '暂时跳过',
+    success: ({ confirm }) => {
+      if (confirm) wx.navigateTo({ url: '/pages/web-verify/index' });
+    },
+  });
+  return false;
+}
+module.exports = { api, screen, profileView, timestamp, reportObject, canInteract };
