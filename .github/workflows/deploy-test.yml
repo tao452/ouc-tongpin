@@ -3,6 +3,12 @@ name: Deploy test environment
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      capacity:
+        description: "Optional synthetic capacity scenario on this runner (#37)"
+        type: choice
+        options: [skip, chat, mixed, compare]
+        default: skip
 
 permissions:
   contents: read
@@ -12,7 +18,7 @@ jobs:
     name: Deploy and verify temporary test environment
     # Pin the OS used by the browser/Docker acceptance evidence.
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,10 +64,35 @@ jobs:
         run: python scripts/qa/run_companion_regression.py --output qa-private/companion-regression.json
       - name: Verify current login, identity, API contracts and bounded companion reads
         run: python scripts/qa/run_companion_contracts.py --output qa-private/companion-contracts.json
+      # Exercise the current API before the S3 canary switches images. No shared target.
+      - name: Measure active users on the disposable stack
+        id: capacity
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.capacity != 'skip' && inputs.capacity != '' }}
+        env:
+          CAPACITY_RUNNER: ${{ runner.environment }}
+          CAPACITY_SCENARIO: ${{ inputs.capacity }}
+        timeout-minutes: 15
+        run: |
+          if [ "$CAPACITY_SCENARIO" = "compare" ]; then
+            python -u scripts/qa/compare_gateways.py
+          else
+            python -u scripts/qa/chat_capacity.py
+          fi
+      # Keep the results available even when browser installation or S3 checks stall.
+      - name: Preserve measured capacity before browser setup
+        if: ${{ always() && (steps.capacity.outcome == 'success' || steps.capacity.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: capacity-evidence
+          path: |
+            qa-private/chat-capacity.json
+            qa-private/gateway-comparison.json
+          if-no-files-found: warn
       # S3 危机预警 / 压测灰度属 V2.0 候选池（#10 / #37，组长 11/30 口径：不进 V1.0 演示）。
       # 以下两步只在手动 workflow_dispatch 时采集证据；PR/push 触发的必经 CI 不跑，避免拖累 V1.0 交付流水线。
       - name: Install browser for visible S3 acceptance evidence
         if: ${{ github.event_name == 'workflow_dispatch' }}
+        timeout-minutes: 10
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
@@ -83,6 +114,8 @@ jobs:
             qa-private/companion-regression.json
             qa-private/w2-images.json
             qa-private/companion-contracts.json
+            qa-private/chat-capacity.json
+            qa-private/gateway-comparison.json
             qa-private/mysql-initialization.json
             qa-private/s3-stack.json
             qa-private/s3-load-*.json

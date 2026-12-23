@@ -1,0 +1,598 @@
+{
+  "51027632908": {
+    "run": 51027632908,
+    "id": 17534966380,
+    "digest": "sha256:a6faf3ad29e7917c1b7fccf2b2a0ca07c29ce9ad536cd024d938d767df9b39b9",
+    "report_sha256": "0f9e1d38bd46959f989c9079999c76fb917a887f3d3ebfc8cbc17921f455704a",
+    "commit": "434e4b438809f1bc62b18b00685109b21e1c1a35",
+    "scenario": "chat"
+  },
+  "51095054376": {
+    "run": 51095054376,
+    "id": 17561809408,
+    "digest": "sha256:428386feadb60421b5014bcea152cfe43d5a79055039d211f19f90c1234bee79",
+    "report_sha256": "c47d481afdc13825b452781edb08457421b5d6e87a79c15c5a252a526b64170b",
+    "commit": "2e88d804de81fd6b5f49dd3f599ff851951b7115",
+    "scenario": "mixed",
+    "s3": {
+      "status": "PASS",
+      "passed": 11,
+      "baseline": "f843ec43ffbf6e6f3758014da3a78418d72a13a8",
+      "canary": [
+        {
+          "requests": 200,
+          "concurrency": 5,
+          "slots": {
+            "api": 193,
+            "api-canary": 7
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 21.955,
+              "p95_ms": 37.959,
+              "p99_ms": 51.289
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 15.77,
+              "p95_ms": 31.082,
+              "p99_ms": 34.809
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 24.843,
+              "p95_ms": 37.979,
+              "p99_ms": 51.663
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 10,
+          "slots": {
+            "api": 162,
+            "api-canary": 38
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 30.976,
+              "p95_ms": 50.569,
+              "p99_ms": 86.403
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 23.062,
+              "p95_ms": 42.545,
+              "p99_ms": 53.904
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 33.122,
+              "p95_ms": 55.974,
+              "p99_ms": 67.075
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 20,
+          "slots": {
+            "api": 95,
+            "api-canary": 105
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 50.705,
+              "p95_ms": 112.071,
+              "p99_ms": 158.645
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 34.433,
+              "p95_ms": 75.77,
+              "p99_ms": 87.268
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 54.883,
+              "p95_ms": 140.026,
+              "p99_ms": 146.855
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 20,
+          "slots": {
+            "api-canary": 200
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 42.639,
+              "p95_ms": 85.109,
+              "p99_ms": 107.52
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 31.568,
+              "p95_ms": 62.591,
+              "p99_ms": 83.845
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 50.304,
+              "p95_ms": 86.221,
+              "p99_ms": 103.149
+            }
+          }
+        }
+      ],
+      "rollback": {
+        "rollback_seconds": 0.368,
+        "stable_probes": 40,
+        "credit_before_after": [
+          82,
+          82
+        ],
+        "data_destroyed": false
+      }
+    }
+  },
+  "51095141109": {
+    "run": 51095141109,
+    "id": 17564440380,
+    "digest": "sha256:71c72213a956db09c28e35cbcf24bf9c199e1b462ff0a31f88de8edba3dba3a4",
+    "report_sha256": "86530cb7af4229abcac43ef43110d2b8f3e60102e6f6f126af42718c06f4ee23",
+    "commit": "2e88d804de81fd6b5f49dd3f599ff851951b7115",
+    "scenario": "chat",
+    "s3": {
+      "status": "PASS",
+      "passed": 11,
+      "baseline": "f843ec43ffbf6e6f3758014da3a78418d72a13a8",
+      "canary": [
+        {
+          "requests": 200,
+          "concurrency": 5,
+          "slots": {
+            "api-canary": 14,
+            "api": 186
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 24.545,
+              "p95_ms": 45.058,
+              "p99_ms": 63.555
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 16.283,
+              "p95_ms": 31.153,
+              "p99_ms": 49.363
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 27.512,
+              "p95_ms": 42.793,
+              "p99_ms": 62.614
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 10,
+          "slots": {
+            "api-canary": 46,
+            "api": 154
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 33.435,
+              "p95_ms": 63.053,
+              "p99_ms": 84.766
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 23.695,
+              "p95_ms": 47.864,
+              "p99_ms": 58.365
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 34.651,
+              "p95_ms": 56.155,
+              "p99_ms": 74.215
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 20,
+          "slots": {
+            "api-canary": 96,
+            "api": 104
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 48.976,
+              "p95_ms": 77.488,
+              "p99_ms": 116.239
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 42.132,
+              "p95_ms": 74.958,
+              "p99_ms": 86.405
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 53.453,
+              "p95_ms": 100.548,
+              "p99_ms": 105.201
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 20,
+          "slots": {
+            "api-canary": 200
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 38.377,
+              "p95_ms": 64.923,
+              "p99_ms": 80.359
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 35.298,
+              "p95_ms": 58.757,
+              "p99_ms": 67.201
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 44.385,
+              "p95_ms": 78.653,
+              "p99_ms": 84.854
+            }
+          }
+        }
+      ],
+      "rollback": {
+        "rollback_seconds": 0.438,
+        "stable_probes": 40,
+        "credit_before_after": [
+          82,
+          82
+        ],
+        "data_destroyed": false
+      }
+    }
+  },
+  "51095588579": {
+    "run": 51095588579,
+    "id": 17561684912,
+    "digest": "sha256:7adeb2e08a766690d987a0374010ff34f0f296f9e6ab6854cfdae439bdc92cee",
+    "report_sha256": "8e51615e3badb5b7b8cdbe11853adc73feb41f7473cee716feffd48acea79c10",
+    "commit": "03c09add77bb4f642e4c9db61c38cdd342dbcbe1",
+    "scenario": "chat",
+    "s3": {
+      "status": "PASS",
+      "passed": 11,
+      "baseline": "f843ec43ffbf6e6f3758014da3a78418d72a13a8",
+      "canary": [
+        {
+          "requests": 200,
+          "concurrency": 5,
+          "slots": {
+            "api": 188,
+            "api-canary": 12
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 30.912,
+              "p95_ms": 51.154,
+              "p99_ms": 88.297
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 23.895,
+              "p95_ms": 38.27,
+              "p99_ms": 39.242
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 36.97,
+              "p95_ms": 51.435,
+              "p99_ms": 75.889
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 10,
+          "slots": {
+            "api": 158,
+            "api-canary": 42
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 49.58,
+              "p95_ms": 74.245,
+              "p99_ms": 87.906
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 34.723,
+              "p95_ms": 60.643,
+              "p99_ms": 69.51
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 42.859,
+              "p95_ms": 71.052,
+              "p99_ms": 80.195
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 20,
+          "slots": {
+            "api": 101,
+            "api-canary": 99
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 65.338,
+              "p95_ms": 99.731,
+              "p99_ms": 111.279
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 51.959,
+              "p95_ms": 87.542,
+              "p99_ms": 94.317
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 78.412,
+              "p95_ms": 124.112,
+              "p99_ms": 141.939
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 20,
+          "slots": {
+            "api-canary": 200
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 51.532,
+              "p95_ms": 92.345,
+              "p99_ms": 105.986
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 44.648,
+              "p95_ms": 86.21,
+              "p99_ms": 107.119
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 62.068,
+              "p95_ms": 108.151,
+              "p99_ms": 141.207
+            }
+          }
+        }
+      ],
+      "rollback": {
+        "rollback_seconds": 0.556,
+        "stable_probes": 40,
+        "credit_before_after": [
+          82,
+          82
+        ],
+        "data_destroyed": false
+      }
+    }
+  },
+  "51095714964": {
+    "run": 51095714964,
+    "id": 17563583859,
+    "digest": "sha256:ac74c3c1be00d90a32fdcc269e9f28e3f8b5efde50139170ec04db828ceeda65",
+    "report_sha256": "37110aa5283315049b0ee6445b662a4e5056d9b8572774df255d49ced9989cd8",
+    "commit": "03c09add77bb4f642e4c9db61c38cdd342dbcbe1",
+    "scenario": "mixed",
+    "s3": {
+      "status": "PASS",
+      "passed": 11,
+      "baseline": "f843ec43ffbf6e6f3758014da3a78418d72a13a8",
+      "canary": [
+        {
+          "requests": 200,
+          "concurrency": 5,
+          "slots": {
+            "api": 190,
+            "api-canary": 10
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 31.328,
+              "p95_ms": 52.489,
+              "p99_ms": 62.907
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 22.732,
+              "p95_ms": 37.75,
+              "p99_ms": 41.419
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 35.927,
+              "p95_ms": 52.282,
+              "p99_ms": 62.017
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 10,
+          "slots": {
+            "api": 155,
+            "api-canary": 45
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 47.303,
+              "p95_ms": 67.988,
+              "p99_ms": 86.748
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 34.976,
+              "p95_ms": 65.043,
+              "p99_ms": 78.565
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 46.1,
+              "p95_ms": 66.825,
+              "p99_ms": 104.114
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 20,
+          "slots": {
+            "api-canary": 92,
+            "api": 108
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 63.253,
+              "p95_ms": 125.294,
+              "p99_ms": 175.598
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 56.701,
+              "p95_ms": 111.186,
+              "p99_ms": 125.371
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 81.174,
+              "p95_ms": 132.358,
+              "p99_ms": 160.841
+            }
+          }
+        },
+        {
+          "requests": 200,
+          "concurrency": 20,
+          "slots": {
+            "api-canary": 200
+          },
+          "routes": {
+            "/api/companion/me": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 61.924,
+              "p95_ms": 122.054,
+              "p99_ms": 166.847
+            },
+            "/api/companion/credit": {
+              "requests": 67,
+              "errors": 0,
+              "p50_ms": 48.24,
+              "p95_ms": 87.156,
+              "p99_ms": 117.969
+            },
+            "/api/companion/conversations": {
+              "requests": 66,
+              "errors": 0,
+              "p50_ms": 71.362,
+              "p95_ms": 109.979,
+              "p99_ms": 142.29
+            }
+          }
+        }
+      ],
+      "rollback": {
+        "rollback_seconds": 0.613,
+        "stable_probes": 40,
+        "credit_before_after": [
+          82,
+          82
+        ],
+        "data_destroyed": false
+      }
+    }
+  }
+}
