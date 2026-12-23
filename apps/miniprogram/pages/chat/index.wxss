@@ -17,8 +17,19 @@
   color: #73a28a;
 }
 .more {
-  font-size: 38rpx;
-  padding: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 132rpx;
+  height: 88rpx;
+  margin: -10rpx -24rpx -10rpx 0;
+}
+.more-dot {
+  width: 6rpx;
+  height: 6rpx;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: -13rpx 0 currentColor, 13rpx 0 currentColor;
 }
 .message-scroll {
   flex: 1;

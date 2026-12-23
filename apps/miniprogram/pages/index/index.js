@@ -1,4 +1,24 @@
 const { api } = require('../../utils/companion');
+// 只在同一兼容等级、相差不超过 5 分的候选人中加权抽取，不改变契合度。
+function pickBatch(candidates) {
+  const pool = candidates.slice();
+  const batch = [];
+  while (pool.length && batch.length < 3) {
+    const first = pool[0];
+    const peers = pool.filter(
+      (item) => item.compatible === first.compatible && first.score - item.score <= 5
+    );
+    const weight = (item) => 6 - (first.score - item.score);
+    let draw = Math.random() * peers.reduce((sum, item) => sum + weight(item), 0);
+    const chosen = peers.find((item) => {
+      draw -= weight(item);
+      return draw < 0;
+    }) || first;
+    batch.push(pool.splice(pool.indexOf(chosen), 1)[0]);
+  }
+  return batch.sort((a, b) => Number(b.compatible) - Number(a.compatible) || b.score - a.score);
+}
+
 Page({
   data: {
     scenes: ['不限', '运动', '学习', '美食', '娱乐'],
@@ -6,6 +26,7 @@ Page({
     selected: '不限',
     matching: false,
     matched: false,
+    exhausted: false,
     recommendations: [],
     expandedReasonId: null,
     daily: [],
@@ -23,10 +44,15 @@ Page({
     this.setData({ statuses: await api('/api/companion/statuses') });
   },
   onSceneTap(e) {
+    if (e.currentTarget.dataset.scene === this.data.selected) return;
     this.matchRequestId = (this.matchRequestId || 0) + 1;
+    this.seenIds = [];
     this.setData({
       selected: e.currentTarget.dataset.scene,
       matched: false,
+      exhausted: false,
+      expandedReasonId: null,
+      error: '',
       matching: false,
       recommendations: [],
     });
@@ -63,12 +89,23 @@ Page({
     this.matchRequestId = requestId;
     this.setData({ matching: true, error: '' });
     try {
-      const recommendations = await api('/api/match/recommendations', 'POST', {
-        scene: this.data.selected === '不限' ? null : this.data.selected,
+      const scene = this.data.selected === '不限' ? null : this.data.selected;
+      const seen = this.data.exhausted ? [] : this.seenIds || [];
+      const candidates = (await api('/api/match/recommendations', 'POST', {
+        scene,
+        sceneOnly: !!scene,
+        excludeUserIds: seen,
         size: 10,
-      });
+      })) || [];
       if (requestId !== this.matchRequestId) return;
-      this.setData({ recommendations: recommendations || [], matched: true }, () => {
+      const recommendations = pickBatch(candidates);
+      this.seenIds = seen.concat(recommendations.map((item) => item.userId));
+      this.setData({
+        recommendations,
+        matched: true,
+        exhausted: this.seenIds.length > 0 && candidates.length === recommendations.length,
+        expandedReasonId: null,
+      }, () => {
         wx.pageScrollTo({ selector: '#match-results', duration: 250 });
       });
     } catch (error) {
