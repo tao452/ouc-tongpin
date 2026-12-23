@@ -119,14 +119,14 @@
           {{error}}
         </view>
 
-        <!-- 403：未完成学号认证 -->
+        <!-- 403：未完成学生邮箱认证 -->
         <block wx:if="{{errorStatus === 403}}">
 
           <button
             class="confirm-btn"
             bindtap="goVerify"
           >
-            去认证
+            去学生邮箱认证
           </button>
 
           <button

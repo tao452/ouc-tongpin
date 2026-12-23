@@ -313,7 +313,7 @@ test('首页申请遇到已匹配或未认证时显示服务端提示，再次�
 
   await sheet.submit();
 
-  assert.equal(sheet.data.error, messages[1]);
+  assert.equal(sheet.data.error, '请先完成学生邮箱认证');
   assert.equal(sheet.data.errorStatus, 403);
   assert.equal(sheet.data.state, 'failed');
   assert.equal(sheet.data.sending, false);

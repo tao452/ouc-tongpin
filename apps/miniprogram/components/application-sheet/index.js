@@ -89,13 +89,14 @@ Component({
         this.triggerEvent('success');
 
       } catch (error) {
-        const message =
-          (error.data && error.data.message) ||
-          error.message ||
-          '发送失败，请稍后重试';
-
         const status = Number(error.statusCode) || 0;
 
+        const message =
+          status === 403
+            ? '请先完成学生邮箱认证'
+            : (error.data && error.data.message) ||
+              error.message ||
+              '发送失败，请稍后重试';
         this.setData({
           state: 'failed',
           error: message,
@@ -132,7 +133,7 @@ Component({
       });
     },
 
-    // 跳转到学号认证页面
+    // 跳转到学生邮箱认证页面
     goVerify() {
       this.close();
 
