@@ -1,5 +1,8 @@
 # Isolated CI transport fixture. Never include this override in a user deployment.
 services:
+  api:
+    environment:
+      AUTH_LEGACY_TEST_ENABLED: "true"
   algo:
     volumes:
       - ../scripts/ci/ai-provider-fixture.py:/opt/ci/ai-provider-fixture.py:ro

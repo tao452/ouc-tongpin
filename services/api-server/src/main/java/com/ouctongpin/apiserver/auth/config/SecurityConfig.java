@@ -40,7 +40,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/verify/callback").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/verify/url",
                                 "/api/auth/verify/status").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/student-verify").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/student-verify",
+                                "/api/auth/verify/email/send", "/api/auth/verify/email/confirm").authenticated()
                         .requestMatchers(HttpMethod.GET, "/internal/health").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // 管理端接口只对服务端白名单用户开放（ROLE_ADMIN 由 filter 下发，不看 JWT claim）。

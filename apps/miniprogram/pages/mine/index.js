@@ -16,6 +16,8 @@ screen({
       api('/api/match/applications?role=INBOUND'),
       api('/api/companion/conversations'),
     ]);
+    const user = getApp().globalData.userInfo;
+    if (user && String(user.userId) === String(me.userId)) user.needStudentVerify = !me.verified;
     this.setData({
       profile: profileView(me),
       counts: {
@@ -40,14 +42,31 @@ screen({
   credit() {
     wx.navigateTo({ url: '/pages/credit/index' });
   },
+  openLogin() {
+    if (this.openingVerify) return;
+    this.openingVerify = true;
+    const url = '/pages/web-verify/index';
+    wx.navigateTo({
+      url,
+      fail: () => wx.reLaunch({
+        url,
+        fail: () => wx.showToast({ title: '认证页打开失败，请重试', icon: 'none' }),
+      }),
+      complete: () => { this.openingVerify = false; },
+    });
+  },
   verification() {
     if (!this.data.profile || !this.data.profile.verified) {
-      wx.navigateTo({ url: '/pages/student-verify/index' });
+      this.openLogin();
       return;
     }
     wx.showModal({
       title: '校内认证状态',
-      content: '已完成校内身份验证。',
+      content: this.data.localDemo
+        ? '当前为本地体验账号，认证状态仅在本地生效。'
+        : this.data.profile.verified
+          ? '当前账号已完成校内身份认证。'
+          : '请联系校园运营人员完成身份核验。',
       showCancel: false,
     });
   },

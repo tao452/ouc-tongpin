@@ -1,6 +1,11 @@
 package com.ouctongpin.apiserver.buddy.controller;
 
 import com.ouctongpin.apiserver.auth.config.CallerIdentity;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ouctongpin.apiserver.auth.entity.Auth;
+import com.ouctongpin.apiserver.auth.mapper.AuthMapper;
+import com.ouctongpin.apiserver.auth.service.CampusVerification;
+import org.springframework.web.server.ResponseStatusException;
 import com.ouctongpin.apiserver.buddy.dto.BuddyCreateReq;
 import com.ouctongpin.apiserver.buddy.dto.BuddyQueryReq;
 import com.ouctongpin.apiserver.buddy.dto.BuddyResponse;
@@ -23,12 +28,18 @@ import java.util.List;
 public class BuddyController {
 
     @Autowired private BuddyService buddyService;
+    @Autowired private AuthMapper authMapper;
 
     // 1. 团队原本的发布接口 (严格 201 契约)
     @PostMapping("/needs")
     @ResponseStatus(HttpStatus.CREATED)
     public BuddyResponse create(@Valid @RequestBody BuddyCreateReq req, Principal principal) {
-        return buddyService.createNeed(CallerIdentity.require(principal), req);
+        long userId = CallerIdentity.require(principal);
+        Auth auth = authMapper.selectOne(new LambdaQueryWrapper<Auth>().eq(Auth::getUserId, userId));
+        if (!CampusVerification.isVerified(auth)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "发布需求前请先完成校内身份认证");
+        }
+        return buddyService.createNeed(userId, req);
     }
 
     // 2. 广场查询接口 (US-11). 异常交给 GlobalExceptionHandler 统一兜底，

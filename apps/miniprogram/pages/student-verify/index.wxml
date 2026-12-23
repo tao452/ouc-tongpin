@@ -1,22 +1,15 @@
 <view class="page">
   <view class="title">校内身份认证</view>
-  <view class="description">
-    通过中国海洋大学统一身份认证登录完成核验。登录成功即视为认证通过，
-    我们不会读取你在信息门户里的任何资料。
-  </view>
-
+  <view class="description">浏览广场、体验匹配都可以跳过认证。发布、申请搭子或发送消息前，我们需要确认你是海大同学。</view>
   <view class="status-card">
     <view class="status-row">
       <text class="status-label">当前状态</text>
-      <text class="status-value {{verified ? 'ok' : 'pending'}}">
-        {{verified ? '已认证' : '待认证'}}
-      </text>
+      <text class="status-value {{verified ? 'ok' : 'pending'}}">{{verified ? '已认证' : '待认证'}}</text>
     </view>
+    <view class="description">使用学生邮箱别名接收验证码，无需填写学校密码或真实姓名。邮箱不会展示给其他同学。</view>
   </view>
-
-  <button class="submit-button" bindtap="goVerify">
-    {{verified ? '已认证' : '前往校内登录认证'}}
-  </button>
-
-  <view wx:if="{{verified}}" class="recheck" bindtap="recheck">重新查询认证状态</view>
+  <view wx:if="{{localDemo}}" class="description">本地使用测试收件箱，验证结果仅在体验环境生效。</view>
+  <button wx:if="{{!verified}}" class="primary section" bindtap="goVerify">使用学生邮箱认证</button>
+  <button class="outline section" bindtap="skip">{{verified ? '返回' : '暂时跳过'}}</button>
+  <view wx:if="{{!localDemo}}" class="recheck" bindtap="recheck">重新查询认证状态</view>
 </view>

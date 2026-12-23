@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit;
  *
  * 流程：
  *   1) 前端登录成功后调 /api/auth/verify/url，本服务生成一次性 state 存入 Redis，
- *      返回 my.ouc.edu.cn 的登录地址（service 指向后端回调，并带 state）。
+ *      返回 学校统一登录地址（service 指向后端回调，并带 state）。
  *   2) 前端用 web-view 打开该地址，用户在 ouc 页面完成登录（不进入信息门户）。
  *   3) ouc 登录成功后携带 ticket 跳回 /api/auth/verify/callback，本服务校验 state，
  *      向 CAS 的 serviceValidate 校验 ticket；只要登录成功即置 auth.verified = true。
@@ -49,33 +49,32 @@ public class OucVerifyService {
     @Autowired private StringRedisTemplate redis;
 
     /** CAS / 统一身份认证登录入口；以实际 ouc 暴露的端点为准，可用环境变量覆盖。 */
-    @Value("${auth.ouc.login-url:https://my.ouc.edu.cn/authserver/login}")
+    @Value("${auth.ouc.login-url:https://id.ouc.edu.cn/sso/login}")
     private String loginUrl;
 
+    @Value("${campus.mail.host:}")
+    private String mailHost;
+
     /** CAS 票据校验端点（serviceValidate）。 */
-    @Value("${auth.ouc.validate-url:https://my.ouc.edu.cn/authserver/serviceValidate}")
+    @Value("${auth.ouc.validate-url:}")
     private String validateUrl;
 
-    /** 回调地址对外基址，例如 http://127.0.0.1:8080；service = 基址 + /api/auth/verify/callback。 */
-    @Value("${auth.ouc.callback-base:http://127.0.0.1:8080}")
+    /** 回调地址对外基址，使用已登记的 HTTPS 地址；service = 基址 + /api/auth/verify/callback。 */
+    @Value("${auth.ouc.callback-base:}")
     private String callbackBase;
 
     /** state 有效期（秒），默认 5 分钟。 */
     @Value("${auth.ouc.state-ttl-seconds:300}")
     private long stateTtlSeconds;
 
-    /**
-     * 本地/CI 演示开关：为 true 时跳过真正的 CAS 票据校验，只要回调带 state + ticket 即视为登录成功。
-     * 生产必须为 false。切勿在演示环境之外开启。
-     */
-    @Value("${auth.ouc.mock-enabled:false}")
-    private boolean mockEnabled;
-
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5)).build();
 
     /** 生成登录地址：返回 { verifyUrl, state, expiresIn }。 */
     public Map<String, Object> issueUrl(long userId) {
+        if (!callbackBase.startsWith("https://") || !validateUrl.startsWith("https://")) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "尚未配置学校认证回调和票据校验地址");
+        }
         byte[] bytes = new byte[24];
         RANDOM.nextBytes(bytes);
         String state = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -83,8 +82,8 @@ public class OucVerifyService {
         redis.opsForValue().set(STATE_PREFIX + state, String.valueOf(userId),
                 stateTtlSeconds, TimeUnit.SECONDS);
 
-        String service = callbackBase + "/api/auth/verify/callback";
-        String verifyUrl = loginUrl + "?service=" + enc(service) + "&state=" + enc(state);
+        String verifyUrl = loginUrl + (loginUrl.contains("?") ? "&" : "?")
+                + "noAutoRedirect=1&service=" + enc(serviceUrl(state));
 
         Map<String, Object> res = new HashMap<>();
         res.put("verifyUrl", verifyUrl);
@@ -102,7 +101,7 @@ public class OucVerifyService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "认证回调参数不完整");
         }
         String key = STATE_PREFIX + state;
-        String rawUserId = redis.opsForValue().get(key);
+        String rawUserId = redis.opsForValue().getAndDelete(key);
         if (rawUserId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "认证请求已过期，请重新发起");
         }
@@ -110,14 +109,10 @@ public class OucVerifyService {
         try {
             userId = Long.parseLong(rawUserId);
         } catch (NumberFormatException e) {
-            redis.delete(key);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "认证请求无效");
         }
 
-        // 一次性：先消费 state，避免同一链接重复触发；失败则前端需重新发起。
-        redis.delete(key);
-
-        if (!mockEnabled && !validateTicket(ticket, callbackBase + "/api/auth/verify/callback")) {
+        if (!validateTicket(ticket, serviceUrl(state))) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "校内登录校验未通过");
         }
 
@@ -143,6 +138,7 @@ public class OucVerifyService {
         boolean verified = CampusVerification.isVerified(auth);
         Map<String, Object> res = new HashMap<>();
         res.put("verified", verified);
+        if ("mailpit".equals(mailHost)) res.put("localInbox", true);
         res.put("needStudentVerify", !verified);
         return res;
     }
@@ -156,6 +152,11 @@ public class OucVerifyService {
         authMapper.updateById(auth);
     }
 
+    // 申请与校验票据必须使用完全相同的 service，CAS 回跳时保留本次 state。
+    private String serviceUrl(String state) {
+        return callbackBase.replaceFirst("/+$", "") + "/api/auth/verify/callback?state=" + enc(state);
+    }
+
     /** 向 CAS 校验 ticket；只有 authenticationSuccess 才返回 true。 */
     private boolean validateTicket(String ticket, String service) {
         String url = validateUrl + "?ticket=" + enc(ticket) + "&service=" + enc(service);
@@ -165,12 +166,27 @@ public class OucVerifyService {
             HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (resp.statusCode() < 200 || resp.statusCode() >= 300) return false;
             String body = resp.body() == null ? "" : resp.body();
-            return body.contains("authenticationSuccess");
+            return successfulResponse(body);
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "校内认证服务暂不可用");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "校内认证服务暂不可用");
+        }
+    }
+
+    static boolean successfulResponse(String body) {
+        try {
+            var factory = javax.xml.parsers.DocumentBuilderFactory.newNSInstance();
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_DTD, "");
+            factory.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+            var xml = factory.newDocumentBuilder().parse(new org.xml.sax.InputSource(new java.io.StringReader(body)));
+            var xpath = javax.xml.xpath.XPathFactory.newInstance().newXPath();
+            String path = "/*[local-name()='serviceResponse']/*[local-name()='authenticationSuccess']/*[local-name()='user']";
+            return !xpath.evaluate(path, xml).isBlank();
+        } catch (Exception invalidResponse) {
+            return false;
         }
     }
 

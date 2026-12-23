@@ -1,5 +1,5 @@
 
-const { api, screen, timestamp } = require('../../utils/companion');
+const { canInteract, api, screen, timestamp } = require('../../utils/companion');
 
 // 破冰话题分类配置
 const TOPIC_GROUPS = [
@@ -186,6 +186,7 @@ screen({
 
   // 发送消息
   async send() {
+    if (!canInteract('发送消息')) return;
     const text = this.data.text.trim();
 
     if (!text || this.data.sending) return;

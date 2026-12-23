@@ -1,4 +1,4 @@
-const { api, screen, profileView, reportObject, requireVerify } = require('../../utils/companion');
+const { canInteract, api, screen, profileView, reportObject, requireVerify } = require('../../utils/companion');
 screen({
   data: {
     profile: null,
@@ -38,6 +38,7 @@ screen({
   },
 
   async apply(e) {
+    if (!canInteract('申请搭子')) return;
     if (this.data.saving) return;
 
     const source = e.currentTarget.dataset.source || 'PROFILE';

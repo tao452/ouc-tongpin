@@ -1,4 +1,4 @@
-// 本地演示：baseURL 指向 infra/docker-compose.yml 起的 nginx 网关。
+// 本地演示：baseURL 指向 infra/docker-compose.local.yml 起的 nginx 网关。
 // 手机扫码预览时 127.0.0.1 指向手机自身，必须用电脑在局域网中的 IP；
 // 电脑换网络后需同步更新 baseURL（ipconfig 查 WLAN IPv4）。
 // 微信开发者工具需勾选「不校验合法域名、web-view、TLS 版本以及 HTTPS 证书」才能访问 http。
@@ -9,7 +9,7 @@
 // 因此「换账号」= 换一个 code，「我的 → 本地体验账号」里可任选或自定义。
 // 只有需要真机真实微信登录时才改回 false，并确保服务端配置真实微信凭证。
 module.exports = {
-  baseURL: 'http://10.98.103.244:8080',
+  baseURL: 'http://127.0.0.1:18080',
   localDemo: true,
   demoAccounts: [
     { code: 'local-buddy-a', name: '海大同学', hint: '篮球 / 看海 / 电影 · 已认证' },

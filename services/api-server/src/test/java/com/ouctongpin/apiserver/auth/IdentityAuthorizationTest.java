@@ -104,9 +104,27 @@ class IdentityAuthorizationTest {
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM buddy_demand", Integer.class));
     }
 
+    @Test void firstVisitCanBrowseButCannotPublishOrBindStudentNumber() throws Exception {
+        JsonNode visitor = login("visitor");
+        String token = "Bearer " + visitor.get("token").asText();
+        assertTrue(visitor.get("needStudentVerify").asBoolean());
+        assertTrue(jdbc.queryForObject("SELECT nickname FROM users", String.class).matches("海大同学 [0-9]{4}"));
+        mvc.perform(post("/api/auth/student-verify").header("Authorization", token)
+                .contentType("application/json").content("{\"studentId\":\"00000000000\"}"))
+                .andExpect(status().isGone());
+        mvc.perform(post("/api/match/needs").header("Authorization", token)
+                .contentType("application/json").content("""
+                    {"scene":"study","time":"2040-01-01T10:00:00Z","location":{"address":"test-place"}}
+                    """)).andExpect(status().isForbidden());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM buddy_demand", Integer.class));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM auth WHERE student_no IS NOT NULL", Integer.class));
+    }
+
     @Test void ownershipComesOnlyFromVerifiedToken() throws Exception {
         JsonNode alice = login("alice"), bob = login("bob");
         assertEquals(alice.get("userId").asLong(), jwt.verify(alice.get("token").asText()));
+        jdbc.update("UPDATE auth SET verified=1 WHERE user_id IN (?,?)",
+                alice.get("userId").asLong(), bob.get("userId").asLong());
         JsonNode a = publishNeed(alice, "private-a"), b = publishNeed(bob, "private-b");
         assertNotEquals(a.get("id").asText(), b.get("id").asText());
         assertEquals(alice.get("userId").asLong(), jwt.verify(alice.get("token").asText()));

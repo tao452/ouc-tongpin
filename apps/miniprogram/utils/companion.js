@@ -65,11 +65,11 @@ function timestamp(value) {
 function requireVerify(error) {
   if (!error || error.statusCode !== 403) return false;
   wx.showModal({
-    title: '需要先完成学号认证',
+    title: '需要先完成学生邮箱认证',
     content: '认证为同校同学后即可申请成为搭子',
     confirmText: '去认证',
     success: (result) => {
-      if (result.confirm) wx.navigateTo({ url: '/pages/student-verify/index' });
+      if (result.confirm) wx.navigateTo({ url: '/pages/web-verify/index' });
     },
   });
   return true;
@@ -94,4 +94,19 @@ function reportObject(objectType, objectId) {
     wx.showToast({ title: '已提交运营核查', icon: 'none' });
   });
 }
-module.exports = { api, screen, profileView, timestamp, requireVerify, reportObject };
+// 仅在主动互动时提示。服务端仍逐次核验身份。
+function canInteract(action) {
+  const user = getApp().globalData.userInfo;
+  if (!user || !user.needStudentVerify) return true;
+  wx.showModal({
+    title: action + '前，请先认证',
+    content: '使用学生邮箱验证码确认身份，无需学校密码。暂时跳过仍可浏览和匹配。',
+    confirmText: '去认证',
+    cancelText: '暂时跳过',
+    success: ({ confirm }) => {
+      if (confirm) wx.navigateTo({ url: '/pages/web-verify/index' });
+    },
+  });
+  return false;
+}
+module.exports = { api, screen, profileView, timestamp, reportObject, canInteract, requireVerify };

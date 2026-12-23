@@ -1,33 +1,42 @@
-<view class="page">
-  <view wx:if="{{loading}}" class="state">
-    <text class="state-text">正在准备认证会话…</text>
-  </view>
-
-  <view wx:elif="{{error}}" class="state">
-    <text class="state-text">{{error}}</text>
-    <button class="check-btn" bindtap="retry">重试</button>
-  </view>
-
-  <view wx:else class="card">
-    <view class="badge">演示模式</view>
-    <view class="school">中国海洋大学</view>
-    <view class="title">统一身份认证</view>
-    <view class="tip">本页为本地模拟登录，用于演示认证回调链路；真实环境将跳转学校统一身份认证页面。</view>
-
-    <view class="form">
-      <view class="field">
-        <text class="label">学号</text>
-        <input class="input" type="number" placeholder="演示用，可留空" value="{{studentId}}" bindinput="onStudentIdInput" />
+<web-view wx:if="{{phase === 'login'}}" src="{{verifyUrl}}" binderror="onWebError"></web-view>
+<view wx:else class="result-page">
+  <view class="result-card">
+    <block wx:if="{{phase === 'success'}}">
+      <view wx:if="{{local}}" class="preview">本地体验账号</view>
+      <view class="check">✓</view>
+      <view class="headline">认证成功</view>
+      <view class="explain">{{local ? '已完成本地验证，可以在体验环境中发布需求、申请搭子和发送消息。' : '已完成校内身份认证，可以发布需求、申请搭子和发送消息了。'}}</view>
+      <button class="primary" bindtap="back">返回小程序</button>
+    </block>
+    <block wx:elif="{{phase === 'email'}}">
+      <view class="headline">学生邮箱认证</view>
+      <view class="intro">只验证邮箱归属，无需学校密码。邮箱不会展示给其他同学。</view>
+      <view class="label">校园邮箱</view>
+      <view class="entry">
+        <input value="{{email}}" disabled="{{busy}}" bindinput="inputEmail" maxlength="82" placeholder="邮箱别名" />
+        <text>@stu.ouc.edu.cn</text>
       </view>
-      <view class="field">
-        <text class="label">密码</text>
-        <view class="input muted">演示模式无需真实密码</view>
+      <view class="tip">请使用邮箱别名，学号邮箱无法接收校外邮件。</view>
+      <view class="send {{busy || seconds ? 'waiting' : ''}}" aria-role="button" hover-class="send-pressed" catchtap="requestCode">
+        {{sending ? '正在发送…' : (seconds ? seconds + ' 秒后可重发' : (sent ? '重新发送验证码' : '获取验证码'))}}
       </view>
-    </view>
-
-    <button class="submit" loading="{{submitting}}" disabled="{{submitting}}" bindtap="mockLogin">
-      {{submitting ? '认证中…' : '模拟登录并完成认证'}}
-    </button>
-    <view class="footnote">不会收集或上传真实学号与密码</view>
+      <view wx:if="{{error}}" class="error-banner" role="alert">{{error}}</view>
+      <view wx:if="{{sent}}" class="tip">验证码已发送，5 分钟内有效。</view>
+      <view class="label">邮箱验证码</view>
+      <view class="entry">
+        <input value="{{code}}" disabled="{{busy}}" bindinput="inputCode" type="number" maxlength="6" placeholder="6 位验证码" />
+      </view>
+      <view wx:if="{{local && localInbox}}" class="sandbox">本地测试 · 填写测试别名即可，邮件仅进入本机收件箱。<view>http://127.0.0.1:18025</view></view>
+      <view wx:elif="{{local}}" class="sandbox">学生邮箱收件 · 发送成功后，请检查收件箱及垃圾邮件。</view>
+      <button class="primary confirm" bindtap="confirmCode" loading="{{busy && !sending}}" disabled="{{busy || !sent || code.length !== 6}}">验证并完成</button>
+      <view wx:if="{{!local}}" class="alternative" bindtap="loginCampus">使用学校统一登录</view>
+      <view class="alternative" bindtap="back">暂时跳过</view>
+    </block>
+    <block wx:elif="{{phase === 'error'}}">
+      <view class="headline">认证未完成</view>
+      <view class="explain">{{error}}</view>
+      <button class="primary" bindtap="start">重新查询并认证</button>
+    </block>
+    <view wx:else class="explain">正在查询校内认证状态…</view>
   </view>
 </view>

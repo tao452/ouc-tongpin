@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS campus_email_binding (
+  user_id BIGINT NOT NULL PRIMARY KEY,
+  email_key VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

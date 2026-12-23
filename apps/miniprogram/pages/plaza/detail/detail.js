@@ -1,7 +1,7 @@
 // US-12 需求详情：列表卡片点进来的真实页面，并复用 #108 申请接口发起 NEEDS 申请。
 const { request } = require('../../../utils/request.js');
 const { getToken } = require('../../../utils/storage.js');
-const { reportObject } = require('../../../utils/companion.js');
+const { canInteract, reportObject } = require('../../../utils/companion.js');
 const config = require('../../../config.js');
 
 Page({
@@ -99,6 +99,7 @@ Page({
   },
 
   openApply() {
+    if (!canInteract('申请搭子')) return;
     if (this.data.offlineDemo) {
       wx.showToast({ title: '离线演示数据不支持申请，请连接后端后刷新', icon: 'none' });
       return;
@@ -158,11 +159,11 @@ Page({
         } else if (status === 403) {
           this.setData({ showApply: false });
           wx.showModal({
-            title: '需要先完成学号认证',
+            title: '需要先完成校内认证',
             content: '认证为同校同学后即可申请成为搭子',
             confirmText: '去认证',
             success: (result) => {
-              if (result.confirm) wx.navigateTo({ url: '/pages/student-verify/index' });
+              if (result.confirm) wx.navigateTo({ url: '/pages/web-verify/index' });
             },
           });
         }
