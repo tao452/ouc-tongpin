@@ -7,6 +7,11 @@ CREATE TABLE IF NOT EXISTS companion_conversation (
  id BIGINT AUTO_INCREMENT PRIMARY KEY, user_low BIGINT NOT NULL, user_high BIGINT NOT NULL,
  created_at TIMESTAMP NOT NULL, UNIQUE(user_low,user_high)
 );
+-- 搭子好友关系与会话分离：申请通过只建会话，好友需显式从最近对话添加；删除好友不删聊天记录。
+CREATE TABLE IF NOT EXISTS buddy_relation (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, user_low BIGINT NOT NULL, user_high BIGINT NOT NULL,
+ created_at TIMESTAMP NOT NULL, UNIQUE(user_low,user_high)
+);
 CREATE TABLE IF NOT EXISTS companion_message (
  id BIGINT AUTO_INCREMENT PRIMARY KEY, conversation_id BIGINT NOT NULL, sender_id BIGINT NOT NULL,
  client_id VARCHAR(64) NOT NULL, content VARCHAR(500) NOT NULL, created_at TIMESTAMP NOT NULL,

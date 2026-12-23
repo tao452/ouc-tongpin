@@ -103,8 +103,8 @@ public class MatchApplicationService {
         // 即便双方已是搭子也允许再次申请——accept 时 ensureConversation 复用同一对话，
         // 互评按对话去重不刷分。
         if (companion != null && "PROFILE".equals(source)
-                && companion.isBuddy(applicant, req.getTargetUserId())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "你们已经是搭子，请直接去消息里对话");
+                && companion.linkedUserIds(applicant).contains(req.getTargetUserId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "你们已经匹配过，请直接去消息里对话");
         }
 
         MatchApplication entity = new MatchApplication();

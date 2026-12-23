@@ -83,7 +83,8 @@ services:
       context: ..
       dockerfile: infra/Dockerfile.web
     ports:
-      - "127.0.0.1:${WEB_PORT:-8080}:80"
+      # 不绑定 127.0.0.1，允许手机等在局域网内通过电脑 IP:8080 访问
+      - "${WEB_PORT:-8080}:80"
     depends_on:
       api: {condition: service_healthy}
       algo: {condition: service_healthy}

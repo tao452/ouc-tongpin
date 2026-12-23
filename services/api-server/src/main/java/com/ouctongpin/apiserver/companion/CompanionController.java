@@ -17,6 +17,7 @@ public class CompanionController {
     public record MessageInput(String clientId,String text){}
     public record ReviewInput(JsonNode rating,String text){}
     public record TicketInput(String type,String objectType,long objectId,String reason){}
+    public record BuddyAddInput(Long conversationId){}
     @GetMapping("/status-words") public Object words(){return Result.ok(CompanionService.STATUS_WORDS);}
     @GetMapping("/statuses") public Object statuses(Principal p){return Result.ok(service.statusFeed(uid(p)));}
     @GetMapping("/me") public Object me(Principal p){return Result.ok(service.profile(uid(p)));}
@@ -26,6 +27,11 @@ public class CompanionController {
     @DeleteMapping("/status") public Object clear(Principal p){service.clearStatus(uid(p));return Result.ok(null);}
     @GetMapping("/credit") public Object credit(Principal p){return Result.ok(Map.of("summary",service.credit(uid(p)),"events",service.creditHistory(uid(p))));}
     @GetMapping("/conversations") public Object conversations(Principal p){return Result.ok(service.conversations(uid(p)));}
+    @GetMapping("/buddies") public Object buddies(Principal p){return Result.ok(service.buddies(uid(p)));}
+    @PostMapping("/buddies") public Object addBuddy(@RequestBody BuddyAddInput body,Principal p){
+        return Result.ok(service.addBuddy(uid(p),body.conversationId()));}
+    @DeleteMapping("/buddies/{targetUserId}") public Object removeBuddy(@PathVariable long targetUserId,Principal p){
+        service.removeBuddy(uid(p),targetUserId);return Result.ok(null);}
     @GetMapping("/conversations/{id}") public Object conversation(@PathVariable long id,Principal p){return Result.ok(service.conversation(uid(p),id));}
     @GetMapping("/conversations/{id}/messages") public Object messages(@PathVariable long id,@RequestParam(defaultValue="0") long after,Principal p){return Result.ok(service.messages(uid(p),id,after));}
     @PostMapping("/conversations/{id}/messages") public Object send(@PathVariable long id,@RequestBody MessageInput body,Principal p){return Result.ok(Map.of("id",service.send(uid(p),id,body.clientId(),body.text())));}

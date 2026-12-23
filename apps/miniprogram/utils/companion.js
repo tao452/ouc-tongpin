@@ -62,6 +62,18 @@ function timestamp(value) {
   }
   return raw.replace('T', ' ').slice(0, 16);
 }
+function requireVerify(error) {
+  if (!error || error.statusCode !== 403) return false;
+  wx.showModal({
+    title: '需要先完成学生邮箱认证',
+    content: '认证为同校同学后即可申请成为搭子',
+    confirmText: '去认证',
+    success: (result) => {
+      if (result.confirm) wx.navigateTo({ url: '/pages/web-verify/index' });
+    },
+  });
+  return true;
+}
 function reportObject(objectType, objectId) {
   return new Promise((resolve) =>
     wx.showModal({
@@ -97,4 +109,4 @@ function canInteract(action) {
   });
   return false;
 }
-module.exports = { api, screen, profileView, timestamp, reportObject, canInteract };
+module.exports = { api, screen, profileView, timestamp, reportObject, canInteract, requireVerify };

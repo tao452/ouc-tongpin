@@ -19,10 +19,10 @@
         :disabled="loading"
         @click="loginLocal"
       >
-        本地体验账号登录
+        本地体验账号登录（无需令牌）
       </button>
       <p v-if="error" class="error">{{ error }}</p>
-      <small>权限由服务端校验；普通同学无法进入。</small>
+      <small>没有令牌？本地/局域网演示可直接点上方体验登录；权限仍由服务端白名单校验，普通同学无法进入。</small>
     </div>
   </div>
   <div v-else class="ops-app">
@@ -299,7 +299,11 @@ const actionRow = ref(null),
   detail = ref(null);
 const detailContext = ref(null),
   detailError = ref("");
-const localHost = ["localhost", "127.0.0.1"].includes(location.hostname);
+// 本地与局域网私有地址显示「本地体验账号登录」；公网域名仍只接受管理员令牌。
+// 服务端是唯一授权方：体验账号也必须命中 ADMIN_USER_IDS 白名单才能拿到管理权限。
+const localHost = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(
+  location.hostname
+);
 const menus = [
   { key: "NEED", name: "需求管理", icon: "▤" },
   { key: "APPLICATION", name: "申请文案", icon: "▧" },
@@ -493,7 +497,7 @@ async function loginLocal() {
     // 服务端仍是唯一授权方：401/403 直接拒绝，不做任何前端降级放行。
     if (response.status === 401 || response.status === 403) {
       logout();
-      error.value = "无权访问";
+      error.value = "无权访问：服务端 ADMIN_USER_IDS 未包含本地体验账号";
       return;
     }
 

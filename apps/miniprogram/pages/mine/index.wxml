@@ -10,4 +10,4 @@
  <view class="section card" bindtap="credit"><view class="section-head"><text class="strong">履约与信用</text><text class="pill">{{profile.credit.score>=80?'信用良好':'继续积累信用'}}</text></view><view class="row"><view class="credit-stat"><text class="muted small">已确认到场</text><view>{{profile.credit.attended}}<text> 次</text></view></view><view class="credit-stat"><text class="muted small">收到互评</text><view>{{profile.credit.reviewed}}<text> 次</text></view></view></view><progress percent="{{profile.credit.score}}" stroke-width="6" activeColor="#3fc17f" backgroundColor="#e6edf1" border-radius="8"/></view>
  <button class="outline section" bindtap="edit">✎ 编辑资料</button></block>
  <button wx:if="{{!profile}}" class="outline section" bindtap="retry">重新登录并加载</button>
- <view wx:if="{{localDemo}}" class="demo-switch" bindtap="switchAccount">切换体验账号 · 可体验未认证模式</view><view class="footer">让每一次相遇，都有回应</view></view>
+ <view wx:if="{{localDemo}}" class="demo-switch" bindtap="switchAccount">本地体验账号 · 切换 14 位同学 / 自定义登录</view><view class="footer">让每一次相遇，都有回应</view></view>

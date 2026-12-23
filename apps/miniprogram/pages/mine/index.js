@@ -56,7 +56,7 @@ screen({
     });
   },
   verification() {
-    if (!this.data.profile.verified) {
+    if (!this.data.profile || !this.data.profile.verified) {
       this.openLogin();
       return;
     }
@@ -71,24 +71,10 @@ screen({
     });
   },
   async retry() {
-    const app = getApp();
-    app.loginPromise = app.login();
-    await app.loginPromise;
+    // 只重新拉数据，不重新登录：mock 模式下每次 wx.login 都会生成新账号。
     await this.reload();
   },
   switchAccount() {
-    wx.showActionSheet({
-      itemList: ['海大同学 · A', '林同学 · B', '陈同学 · C', '新同学 · 未认证体验'],
-      success: async (r) => {
-        wx.setStorageSync(
-          'localDemoAccount',
-          ['local-buddy-a', 'local-buddy-b', 'local-buddy-c', 'local-privacy-guest'][r.tapIndex]
-        );
-        const app = getApp();
-        app.loginPromise = app.login();
-        await app.loginPromise;
-        wx.reLaunch({ url: '/pages/mine/index' });
-      },
-    });
+    wx.navigateTo({ url: '/pages/demo-accounts/index' });
   },
 });
