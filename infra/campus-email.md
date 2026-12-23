@@ -1,5 +1,12 @@
 # 学生邮箱认证
 
+## 一次性配置
+
+先按 README 初始化环境文件，再在仓库根目录运行以下命令之一。脚本需要 Python 3.9+，会替换对应环境文件中的发信设置。授权码隐藏输入，测试收件人留空时允许向各自的海大学生邮箱投递。填写测试地址只会限制可投递的范围，不会将他人的验证码转发到该地址。
+
+- 标准服务器运行 `python scripts/local/configure_mail.py --standard`，然后按下文启动标准服务。
+- 本机真发信运行 `python scripts/local/configure_mail.py`，然后运行 `python scripts/local/run.py start`。仅更新已运行环境的 API 可使用 `python scripts/local/run.py start --services api`。
+
 ## 团队共用后端
 
 由维护者部署一套标准 API，其他同学在小程序连接同一个 HTTPS API，无需持有 QQ 授权码。GitHub 临时测试环境会在任务结束后回收，不能作为共用后端。
