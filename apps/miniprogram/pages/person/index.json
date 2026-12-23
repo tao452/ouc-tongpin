@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "同学画像" }
+{
+    "navigationBarTitleText": "同学画像",
+    "usingComponents": {
+      "application-sheet": "/components/application-sheet/index"
+    }
+  }

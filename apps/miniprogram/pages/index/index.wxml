@@ -296,6 +296,7 @@
           <button
             class="primary compact"
             data-id="{{item.userId}}"
+            data-name="{{item.nickname}}"
             bindtap="onApplyTap"
           >
             申请
@@ -377,5 +378,11 @@
   <view class="footer">
     同校相遇 · 同频同行
   </view>
+
+  <!-- 搭子申请弹窗 -->
+  <application-sheet
+    id="applicationSheet"
+    bind:close="onApplyClose"
+  />
 
 </view>

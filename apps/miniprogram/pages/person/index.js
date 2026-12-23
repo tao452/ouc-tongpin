@@ -1,32 +1,42 @@
-const { canInteract, api, screen, profileView, reportObject, requireVerify } = require('../../utils/companion');
+const {
+  canInteract,
+  api,
+  screen,
+  profileView,
+  reportObject,
+} = require('../../utils/companion');
+
 screen({
   data: {
     profile: null,
     error: '',
-    saving: false,
   },
-
   onLoad(options) {
     this.id = Number(options.id);
   },
 
   async onShow() {
     try {
-      const profile = await api('/api/companion/profiles/' + this.id);
+      const profile = await api(
+        '/api/companion/profiles/' + this.id
+      );
 
       this.setData({
         profile: profileView(profile),
         error: '',
       });
+
     } catch (error) {
       this.showError(error);
     }
   },
 
+  // 举报临时状态
   report() {
     return reportObject('STATUS', this.id);
   },
 
+  // 错误提示
   showError(error) {
     const message =
       (error.data && error.data.message) ||
@@ -34,33 +44,33 @@ screen({
       '操作失败，请稍后重试';
 
     this.setData({ error: message });
-    wx.showToast({ title: message, icon: 'none' });
+
+    wx.showToast({
+      title: message,
+      icon: 'none',
+    });
   },
 
-  async apply(e) {
+  // 打开公共申请弹窗
+  apply(e) {
     if (!canInteract('申请搭子')) return;
-    if (this.data.saving) return;
+    const source =
+      e.currentTarget.dataset.source || 'PROFILE';
 
-    const source = e.currentTarget.dataset.source || 'PROFILE';
+    const sheet = this.selectComponent('#applicationSheet');
 
-    this.setData({ saving: true, error: '' });
+    if (!sheet || !this.data.profile) return;
 
-    try {
-      await api('/api/match/applications', 'POST', {
-        source,
-        targetUserId: this.id,
-        context:
-          source === 'STATUS'
-            ? '回应你的状态，想和你一起做搭子'
-            : '你好，想和你一起做搭子',
-      });
-
-      wx.showToast({ title: '申请已发送', icon: 'success' });
-    } catch (error) {
-      // 403 认证拦截由弹窗引导跳转；其余错误用本页统一提示。
-      if (!requireVerify(error)) this.showError(error);
-    } finally {
-      this.setData({ saving: false });
-    }
+    sheet.open({
+      source,
+      targetUserId: this.id,
+      targetName: this.data.profile.nickname,
+      sourceLabel: source === 'STATUS'
+        ? '临时状态'
+        : '同学画像',
+      context: source === 'STATUS'
+        ? '你好，想和你一起参加这个活动！'
+        : '你好，想和你一起做搭子！',
+    });
   },
 });

@@ -65,23 +65,9 @@
   >{{applied ? '已申请，等待回应' : '申请成为搭子'}}</button>
 </view>
 
-<view wx:if="{{showApply}}" class="mask" bindtap="closeApply">
-  <view class="dialog" catchtap="noop">
-    <view class="dialog-title">申请成为搭子</view>
-    <view class="dialog-subtitle">向 {{detail.publisher.nickname || '同校同学'}} 说一句破冰的话</view>
-    <textarea
-      class="context-input"
-      placeholder="例如：我也想周末打球，水平不限～"
-      placeholder-class="search-placeholder"
-      value="{{context}}"
-      maxlength="200"
-      bindinput="onContextInput"
-    />
-    <view class="dialog-actions">
-      <button class="cancel-btn" bindtap="closeApply">取消</button>
-      <button class="confirm-btn" disabled="{{applying}}" bindtap="submitApply">
-        {{applying ? '发送中…' : '发送申请'}}
-      </button>
-    </view>
-  </view>
-</view>
+<!-- 公共申请弹窗 -->
+<application-sheet
+  id="applicationSheet"
+  bind:success="onApplySuccess"
+  bind:duplicate="onApplySuccess"
+/>

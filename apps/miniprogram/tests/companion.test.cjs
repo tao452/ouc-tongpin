@@ -16,7 +16,7 @@ test('消息和信用时间转换为北京时间，跨日正确且不重复偏�
   assert.equal(timestamp('2026-12-01T18:31:00'), '2026-12-01 18:31');
   assert.equal(timestamp(null), '');
 });
-function page(name, api) {
+function page(name, api, options = {}) {
   let definition;
   const wx = {
     showToast() {},
@@ -24,6 +24,8 @@ function page(name, api) {
     navigateTo() {},
     navigateBack() {},
     pageScrollTo() {},
+    hideTabBar() {},
+    showTabBar() {},
   };
   const context = {
     Page: (d) => {
@@ -31,7 +33,7 @@ function page(name, api) {
     },
     require: () => ({
       api,
-      canInteract: () => true,
+      canInteract: options.canInteract || (() => true),
       screen: (d) => {
         definition = d;
       },
@@ -60,53 +62,151 @@ function page(name, api) {
     Object.assign(this.data, values);
     if (callback) callback();
   };
-  return { page: definition, wx };
+    // 模拟微信小程序公共组件
+    let componentDefinition;
+
+    vm.runInNewContext(
+      fs.readFileSync(
+        path.join(
+          __dirname,
+          '../components/application-sheet/index.js'
+        ),
+        'utf8'
+      ),
+      {
+        Component: (d) => {
+          componentDefinition = d;
+        },
+        require: () => ({ api }),
+        wx,
+      }
+    );
+
+    const sheet = {
+      data: structuredClone(componentDefinition.data),
+      ...componentDefinition.methods,
+
+      setData(values) {
+        Object.assign(this.data, values);
+      },
+
+      triggerEvent(name) {
+        if (name === 'close' && definition.onApplyClose) {
+          definition.onApplyClose();
+        }
+      },
+    };
+
+    definition.selectComponent = (selector) => {
+      assert.equal(selector, '#applicationSheet');
+      return sheet;
+    };
+
+    return { page: definition, wx, sheet };
 }
 
 test('个人画像状态申请和普通申请使用正确的来源与上下文', async () => {
   const calls = [];
-  const { page: person } = page('person/index.js', async (url, method, data) => {
-    calls.push({ url, method, data });
-    return {};
-  });
+
+  const { page: person, sheet } = page(
+    'person/index.js',
+    async (url, method, data) => {
+      calls.push({ url, method, data });
+      return { id: 1 };
+    }
+  );
 
   person.id = 7;
+  person.data.profile = {
+    nickname: '测试同学',
+  };
 
-  await person.apply({
-    currentTarget: { dataset: { source: 'STATUS' } },
+  // 测试临时状态申请
+  person.apply({
+    currentTarget: {
+      dataset: { source: 'STATUS' },
+    },
   });
+
+  assert.equal(sheet.data.visible, true);
+  assert.equal(sheet.data.sourceLabel, '临时状态');
+  assert.equal(calls.length, 0);
+
+  // 编辑留言后发送
+  sheet.onContextInput({
+    detail: {
+      value: '想和你一起打球',
+    },
+  });
+
+  await sheet.submit();
 
   assert.equal(calls[0].url, '/api/match/applications');
   assert.equal(calls[0].method, 'POST');
   assert.equal(calls[0].data.source, 'STATUS');
   assert.equal(calls[0].data.targetUserId, 7);
-  assert.equal(calls[0].data.context, '回应你的状态，想和你一起做搭子');
-  assert.equal(person.data.saving, false);
+  assert.equal(calls[0].data.context, '想和你一起打球');
+  assert.equal(sheet.data.state, 'success');
+  assert.equal(sheet.data.sending, false);
 
-  await person.apply({
-    currentTarget: { dataset: { source: 'PROFILE' } },
+  sheet.close();
+
+  // 测试普通画像申请
+  person.apply({
+    currentTarget: {
+      dataset: { source: 'PROFILE' },
+    },
   });
 
+  await sheet.submit();
+
   assert.equal(calls[1].data.source, 'PROFILE');
-  assert.equal(calls[1].data.context, '你好，想和你一起做搭子');
-  assert.equal(person.data.saving, false);
+  assert.equal(
+    calls[1].data.context,
+    '你好，想和你一起做搭子！'
+  );
+
+  assert.equal(sheet.data.state, 'success');
+  assert.equal(sheet.data.sending, false);
 });
 
 test('个人画像申请失败显示错误并恢复按钮状态', async () => {
-  const { page: person } = page('person/index.js', async () => {
-    throw new Error('申请接口暂不可用');
-  });
+  const { page: person, sheet } = page(
+    'person/index.js',
+    async () => {
+      throw new Error('申请接口暂不可用');
+    }
+  );
 
   person.id = 7;
+  person.data.profile = {
+    nickname: '测试同学',
+  };
 
-  await person.apply({
-    currentTarget: { dataset: { source: 'STATUS' } },
+  person.apply({
+    currentTarget: {
+      dataset: { source: 'STATUS' },
+    },
   });
 
-  assert.equal(person.data.error, '申请接口暂不可用');
-  assert.equal(person.data.saving, false);
-});
+  sheet.onContextInput({
+    detail: {
+      value: '一起去运动吧',
+    },
+  });
 
+  await sheet.submit();
+
+  assert.equal(sheet.data.error, '申请接口暂不可用');
+  assert.equal(sheet.data.state, 'failed');
+  assert.equal(sheet.data.sending, false);
+  assert.equal(sheet.data.context, '一起去运动吧');
+
+  sheet.backToEdit();
+
+  assert.equal(sheet.data.state, 'editing');
+  assert.equal(sheet.data.context, '一起去运动吧');
+});
 
 test('首页原生点击处理按所选偏好匹配并展示结果，重复点击只发送一次', async () => {
   let resolve;
@@ -159,27 +259,76 @@ test('首页匹配失败显示原因并释放按钮，能够再次匹配空结�
 });
 
 test('首页申请遇到已匹配或未认证时显示服务端提示，再次申请成功清除错误', async () => {
-  const messages = ['你们已经是搭子，请直接去消息里对话', '请先完成校内身份认证'];
+  const messages = [
+    '你们已经是搭子，请直接去消息里对话',
+    '请先完成校内身份认证',
+  ];
+
   let attempt = 0;
-  const { page: home, wx } = page('index/index.js', async (url, method, body) => {
-    assert.equal(url, '/api/match/applications');
-    assert.equal(method, 'POST');
-    assert.equal(body.source, 'PROFILE');
-    assert.equal(body.targetUserId, 9);
-    const message = messages[attempt++];
-    if (message) throw { statusCode: attempt === 1 ? 409 : 403, data: { message } };
-    return { id: 3 };
-  });
-  const toasts = [];
-  wx.showToast = ({ title }) => toasts.push(title);
-  const event = { currentTarget: { dataset: { id: '9' } } };
-  for (const message of messages) {
-    await home.onApplyTap(event);
-    assert.equal(home.data.error, message);
-  }
-  await home.onApplyTap(event);
-  assert.equal(home.data.error, '');
-  assert.deepEqual(toasts, [...messages, '申请已发送']);
+
+  const { page: home, sheet } = page(
+    'index/index.js',
+    async (url, method, body) => {
+      assert.equal(url, '/api/match/applications');
+      assert.equal(method, 'POST');
+      assert.equal(body.source, 'PROFILE');
+      assert.equal(body.targetUserId, 9);
+
+      const message = messages[attempt++];
+
+      if (message) {
+        throw {
+          statusCode: attempt === 1 ? 409 : 403,
+          data: { message },
+        };
+      }
+
+      return { id: 3 };
+    }
+  );
+
+  const event = {
+    currentTarget: {
+      dataset: {
+        id: '9',
+        name: '测试同学',
+      },
+    },
+  };
+
+  // 测试重复申请
+  home.onApplyTap(event);
+
+  await sheet.submit();
+
+  assert.equal(sheet.data.error, messages[0]);
+  assert.equal(sheet.data.errorStatus, 409);
+  assert.equal(sheet.data.state, 'failed');
+  assert.equal(sheet.data.sending, false);
+
+  sheet.close();
+
+  // 测试未认证
+  home.onApplyTap(event);
+
+  await sheet.submit();
+
+  assert.equal(sheet.data.error, '请先完成学生邮箱认证');
+  assert.equal(sheet.data.errorStatus, 403);
+  assert.equal(sheet.data.state, 'failed');
+  assert.equal(sheet.data.sending, false);
+
+  sheet.close();
+
+  // 测试成功发送
+  home.onApplyTap(event);
+
+  await sheet.submit();
+
+  assert.equal(sheet.data.error, '');
+  assert.equal(sheet.data.errorStatus, 0);
+  assert.equal(sheet.data.state, 'success');
+  assert.equal(sheet.data.sending, false);
 });
 
 test('匹配期间切换活动，旧结果不能覆盖当前偏好的结果', async () => {
@@ -437,4 +586,42 @@ test('活动严格筛选，换批失败不丢历史，切换偏好开启新一�
   await home.onMatchTap();
   assert.equal(requests[3].excludeUserIds.length, 0);
   assert.equal(home.data.exhausted, false);
+});
+
+test('首页未认证时主动拦截搭子申请，不打开弹窗且不发送请求', () => {
+  const calls = [];
+  const actions = [];
+  let hideTabBarCount = 0;
+
+  const { page: home, wx, sheet } = page(
+    'index/index.js',
+    async (...args) => {
+      calls.push(args);
+      return { id: 1 };
+    },
+    {
+      canInteract: (action) => {
+        actions.push(action);
+        return false;
+      },
+    }
+  );
+
+  wx.hideTabBar = () => {
+    hideTabBarCount++;
+  };
+
+  home.onApplyTap({
+    currentTarget: {
+      dataset: {
+        id: '9',
+        name: '测试同学',
+      },
+    },
+  });
+
+  assert.deepEqual(actions, ['申请搭子']);
+  assert.equal(sheet.data.visible, false);
+  assert.equal(calls.length, 0);
+  assert.equal(hideTabBarCount, 0);
 });

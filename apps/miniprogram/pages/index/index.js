@@ -131,19 +131,30 @@ Page({
   onSearchTap() {
     wx.switchTab({ url: '/pages/plaza/index' });
   },
-  async onApplyTap(e) {
+
+  // 打开申请弹窗
+  onApplyTap(e) {
     if (!canInteract('申请搭子')) return;
-    this.setData({ error: '' });
-    try {
-      await api('/api/match/applications', 'POST', {
-        source: 'PROFILE',
-        targetUserId: Number(e.currentTarget.dataset.id),
-        context: '从首页推荐认识你，一起做搭子吧',
-      });
-      wx.showToast({ title: '申请已发送', icon: 'success' });
-    } catch (error) {
-      this.showError(error);
-    }
+
+    const { id, name } = e.currentTarget.dataset;
+    const sheet = this.selectComponent('#applicationSheet');
+
+    if (!sheet) return;
+
+    wx.hideTabBar({ animation: false });
+
+    sheet.open({
+      source: 'PROFILE',
+      targetUserId: Number(id),
+      targetName: name || '同校同学',
+      sourceLabel: '首页推荐',
+      context: '你好，想和你一起做搭子！',
+    });
+  },
+
+  // 关闭申请弹窗后恢复底部导航栏
+  onApplyClose() {
+    wx.showTabBar({ animation: false });
   },
   noop() {},
 });
