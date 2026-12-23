@@ -15,9 +15,11 @@ public class RecommendationItem {
     private List<String> interestTags;
     private List<String> tabooTags;
     private List<String> wantTags;
-    /** 契合度百分比 0..100。 */
+    /** 契合度百分比 0..100：只由匹配层决定，推荐分发信号不改写此值。 */
     private Integer score;
     private Integer profileScore;
+    /** 推荐层排序分：仅首页每日推荐启用（匹配分 + 信用/多样性/新鲜度）；一键匹配时等于 score。 */
+    private Integer rankScore;
     private String selectedScene;
     private Boolean sceneMatched;
     private List<String> sceneMatchTags;

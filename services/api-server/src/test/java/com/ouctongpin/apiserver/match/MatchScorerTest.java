@@ -18,6 +18,12 @@ class MatchScorerTest {
         return MatchScorer.score(mi, mt, mw, oi, ot, ow, km);
     }
 
+    private static ScoreBreakdown score(List<String> mi, List<String> mt, List<String> mw,
+                                        List<String> oi, List<String> ot, List<String> ow,
+                                        Double km, String scene) {
+        return MatchScorer.score(mi, mt, mw, oi, ot, ow, km, scene);
+    }
+
     @Test void emptyProfilesGiveZeroScore() {
         ScoreBreakdown b = score(List.of(), List.of(), List.of(),
                 List.of(), List.of(), List.of(), null);
@@ -190,5 +196,94 @@ class MatchScorerTest {
         assertFalse(c.isCompatible());
         assertEquals(1, c.getTabooHits());
         assertTrue(c.getBlockedTags().contains("篮球"));
+    }
+
+    // ---------- 活动类雷点只在共同活动域内生效 ----------
+
+    @Test void tagDomainsClassifyActivityAndLifestyle() {
+        assertEquals(TagSemantics.Domain.FOOD, TagSemantics.domain("吃辣"));
+        assertEquals(TagSemantics.Domain.SPORT, TagSemantics.domain("打篮球"));
+        assertEquals(TagSemantics.Domain.ENTERTAINMENT, TagSemantics.domain("看电影"));
+        assertEquals(TagSemantics.Domain.STUDY, TagSemantics.domain("自习"));
+        assertEquals(TagSemantics.Domain.LIFESTYLE, TagSemantics.domain("烟味"));
+        assertEquals(TagSemantics.Domain.LIFESTYLE, TagSemantics.domain("放鸽子"));
+        assertEquals(TagSemantics.Domain.UNKNOWN, TagSemantics.domain("冷门词"));
+        assertEquals(TagSemantics.Domain.SPORT, TagSemantics.domainOfScene("运动"));
+        assertEquals(TagSemantics.Domain.UNKNOWN, TagSemantics.domainOfScene("其他"));
+    }
+
+    @Test void unrelatedActivityTabooIsExemptWhenBothWantSameActivity() {
+        // 我想找篮球搭子、雷点吃辣；对方也想找篮球搭子、喜欢吃辣。
+        // 共同活动域=运动，吃辣属美食且与约球无关 -> 不扣 15、不沉底。
+        ScoreBreakdown b = score(List.of("跑步"), List.of("吃辣"), List.of("打篮球搭子"),
+                List.of("吃辣"), List.of(), List.of("打篮球搭子"), null);
+        assertEquals(0, b.getTabooHits());
+        assertTrue(b.isCompatible());
+        assertTrue(b.getBlockedTags().isEmpty());
+    }
+
+    @Test void sameDomainTabooStillPenalizesWhenSceneMatches() {
+        // 同一组画像改选「美食」：共同活动域=美食，雷点吃辣同域 -> 仍扣 15。
+        ScoreBreakdown b = score(List.of("跑步"), List.of("吃辣"), List.of("打篮球搭子"),
+                List.of("吃辣"), List.of(), List.of("打篮球搭子"), null, "美食");
+        assertEquals(1, b.getTabooHits());
+        assertFalse(b.isCompatible());
+        assertTrue(b.getBlockedTags().contains("吃辣"));
+    }
+
+    @Test void lifestyleTabooAlwaysPenalizesRegardlessOfSharedActivity() {
+        // 人级雷点（烟味）不受共同运动活动豁免，仍是全局排雷。
+        ScoreBreakdown b = score(List.of("跑步"), List.of("烟味"), List.of("打篮球搭子"),
+                List.of("吃辣", "烟味"), List.of(), List.of("打篮球搭子"), null);
+        assertEquals(1, b.getTabooHits());
+        assertFalse(b.isCompatible());
+        assertTrue(b.getBlockedTags().contains("烟味"));
+    }
+
+    @Test void activityTabooConservativelyAppliesWithoutSharedActivityDomain() {
+        // 没有明确共同活动域时，活动类雷点仍保守生效（避免误放行）。
+        ScoreBreakdown b = score(List.of("跑步"), List.of("吃辣"), List.of(),
+                List.of("吃辣"), List.of(), List.of(), null);
+        assertEquals(1, b.getTabooHits());
+        assertFalse(b.isCompatible());
+    }
+
+    @Test void sceneDomainKeepsSameDomainActivityTaboo() {
+        // 选「运动」且雷点「篮球」命中对方兴趣：同域扣 15（67 - 15 = 52）。
+        ScoreBreakdown b = score(List.of("电影"), List.of("篮球"), List.of(),
+                List.of("电影", "篮球"), List.of(), List.of(), null, "运动");
+        assertEquals(1, b.getTabooHits());
+        assertFalse(b.isCompatible());
+        assertEquals(52, b.getScore());
+    }
+
+    @Test void compositePhraseWithTabooHabitStillHits() {
+        // 讨厌烟味、想找篮球搭子 vs 喜欢「边打篮球边抽烟」：人级雷点不因运动场景豁免，
+        // 等价词族「抽烟」在复合短语中命中 -> 扣 15、沉底，不会把两人放一起。
+        ScoreBreakdown b = score(List.of("跑步"), List.of("烟味"), List.of("打篮球搭子"),
+                List.of("边打篮球边抽烟"), List.of(), List.of("打篮球搭子"), null, "运动");
+        assertEquals(1, b.getTabooHits());
+        assertFalse(b.isCompatible());
+        assertTrue(b.getBlockedTags().contains("烟味"));
+    }
+
+    @Test void compositeFoodPhraseOnlyHitsInFoodDomain() {
+        // 「麻辣火锅」含吃辣词族：约饭（美食）命中；约球（运动）按活动域豁免。
+        ScoreBreakdown food = score(List.of("跑步"), List.of("吃辣"), List.of("打篮球搭子"),
+                List.of("麻辣火锅"), List.of(), List.of("打篮球搭子"), null, "美食");
+        assertEquals(1, food.getTabooHits());
+        assertFalse(food.isCompatible());
+        ScoreBreakdown sport = score(List.of("跑步"), List.of("吃辣"), List.of("打篮球搭子"),
+                List.of("麻辣火锅"), List.of(), List.of("打篮球搭子"), null, "运动");
+        assertEquals(0, sport.getTabooHits());
+        assertTrue(sport.isCompatible());
+    }
+
+    @Test void tabooFamilyDoesNotOverGeneralizeOutsideFamily() {
+        // 词族外的词仍严格精确归一：雷点「篮球」vs「篮球场散步」不得误判命中。
+        ScoreBreakdown b = score(List.of("电影"), List.of("篮球"), List.of(),
+                List.of("篮球场散步"), List.of(), List.of(), null);
+        assertEquals(0, b.getTabooHits());
+        assertTrue(b.isCompatible());
     }
 }

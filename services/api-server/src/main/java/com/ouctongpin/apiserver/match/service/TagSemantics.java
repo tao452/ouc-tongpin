@@ -2,6 +2,7 @@ package com.ouctongpin.apiserver.match.service;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 标签语义归一与相似度（US-12）。
@@ -14,11 +15,101 @@ import java.util.Map;
  * 刻意不引入分词 / 词向量 / 外部服务：纯函数、零依赖、可单测、结果可解释，
  * 便于写进 US-12 的业务口径 A/B 示例。
  *
- * 雷点扣分只比较 canonical 归一后的精确值，避免「篮球」与「球类」关联时误扣分。
+ * 雷点扣分按 canonical 精确相等或等价词族命中（含复合短语子串，见 matchesTaboo），
+ * 但不套概念树层级，避免「篮球」与「球类」关联时误扣分；
+ * 并按标签类目区分「活动类雷点」与「人级雷点」，见 {@link Domain}。
  */
 public final class TagSemantics {
 
     private TagSemantics() {}
+
+    /** 标签类目：活动类雷点只在共同活动域内生效，人级/未知雷点全局生效。 */
+    public enum Domain {
+        SPORT, STUDY, FOOD, ENTERTAINMENT, LIFESTYLE, UNKNOWN;
+
+        /** 是否属于「只在相关活动里才构成冲突」的活动类标签。 */
+        public boolean isActivity() {
+            return this == SPORT || this == STUDY || this == FOOD || this == ENTERTAINMENT;
+        }
+    }
+
+    /** 跨活动域恒成立的人级雷点（生活习惯 / 履约行为），不随本次约伴场景豁免。 */
+    private static final Set<String> LIFESTYLE_TAGS = Set.of(
+            "烟味", "抽烟", "吸烟", "二手烟", "迟到", "放鸽子", "爽约", "失约",
+            "临时取消", "临时失约", "不守时", "熬夜", "噪音", "邋遢", "脾气差",
+            "不回消息", "已读不回", "借钱", "推销", "骚扰"
+    );
+
+    /**
+     * 雷点等价词族：同一禁忌的多种写法。用于识别「边打篮球边抽烟」这类复合短语，
+     * 只在词族内做子串包含（词长 >= 2），词族外的词仍只做精确归一相等，避免泛化误杀。
+     */
+    private static final Map<String, Set<String>> TABOO_FAMILY = Map.of(
+            "烟味", Set.of("烟味", "抽烟", "吸烟", "二手烟"),
+            "吃辣", Set.of("吃辣", "辣味", "麻辣", "辣椒"),
+            "放鸽子", Set.of("放鸽子", "爽约", "失约", "临时取消", "临时失约"),
+            "迟到", Set.of("迟到", "不守时"),
+            "熬夜", Set.of("熬夜", "晚睡"),
+            "噪音", Set.of("噪音", "吵闹", "喧哗")
+    );
+
+    /**
+     * 雷点命中判定：canonical 后精确相等，或命中等价词族（含复合短语子串，词长 >= 2）。
+     * 词族外的词（如「篮球」vs「球类」）仍严格精确相等，不套概念树层级。
+     */
+    public static boolean matchesTaboo(String taboo, String otherTrait) {
+        String c = canonical(taboo);
+        String t = canonical(otherTrait);
+        if (c.isEmpty() || t.isEmpty()) return false;
+        if (c.equals(t)) return true;
+        Set<String> family = TABOO_FAMILY.get(c);
+        if (family == null) return false;
+        for (String alias : family) {
+            if (alias.equals(t)) return true;
+            if (alias.length() >= 2 && t.contains(alias)) return true;
+        }
+        return false;
+    }
+
+    private static Domain fromScene(String scene) {
+        return switch (scene) {
+            case "运动" -> Domain.SPORT;
+            case "学习" -> Domain.STUDY;
+            case "美食" -> Domain.FOOD;
+            case "娱乐" -> Domain.ENTERTAINMENT;
+            default -> Domain.UNKNOWN;
+        };
+    }
+
+    /** 返回规范词的类目；未收录的词归 UNKNOWN（按人级保守处理，不做活动豁免）。 */
+    public static Domain domain(String tag) {
+        String c = canonical(tag);
+        if (c.isEmpty()) return Domain.UNKNOWN;
+        if (LIFESTYLE_TAGS.contains(c)) return Domain.LIFESTYLE;
+        Domain byScene = fromScene(ScenePreference.sceneOf(c));
+        if (byScene != Domain.UNKNOWN) return byScene;
+        String root = rootOf(c);
+        if ("运动".equals(root)) return Domain.SPORT;
+        if ("娱乐".equals(root)) return Domain.ENTERTAINMENT;
+        return Domain.UNKNOWN;
+    }
+
+    /** 返回本次所选场景对应的活动域；「其他 / 不限 / 空」归 UNKNOWN，不收窄雷点。 */
+    public static Domain domainOfScene(String scene) {
+        return scene == null ? Domain.UNKNOWN : fromScene(scene.trim());
+    }
+
+    /** 概念树顶层祖先；不在树中返回空串。 */
+    private static String rootOf(String tag) {
+        if (!PARENT.containsKey(tag)) return "";
+        String cur = tag;
+        for (int i = 0; i < 8; i++) {
+            String parent = PARENT.get(cur);
+            if (parent == null) return cur;
+            cur = parent;
+        }
+        return cur;
+    }
 
     /** 同义 / 错别字 / 动作前缀 → 规范词。可按需增补，不改动算法主体。 */
     private static final Map<String, String> SYNONYM = Map.ofEntries(

@@ -22,13 +22,18 @@ import java.util.Set;
  * 标签语义两层（TagSemantics）：
  *   1. canonical 同义归一：「打篮球」「蓝球」→「篮球」，写法差异不算分歧；
  *   2. concept 层级部分相似：「篮球」vs「球类」=0.5、「篮球」vs「跑步」=0.25。
- * 正向维度用两层；雷点只用第 1 层精确归一，避免「雷点篮球 vs 球类」误杀。
+ * 正向维度用两层；雷点按精确归一或等价词族命中，不套概念树，避免「雷点篮球 vs 球类」误杀。
  *
  * 计分去重：同一用户在兴趣 / 想找里填的规范词只算一次，避免把
  * 「喜欢篮球」「想找篮球搭子」重复计成两份相似度。
  *
  * 雷点软扣分（不再一票否决）：命中雷点按条扣分，其余维度照常计分；
  * 分数不为 0，但 compatible=false 仍用于前端「雷点冲突」提示与排序沉底。
+ *
+ * 雷点作用域：活动类雷点（吃辣/篮球/电影等）只在「共同活动域」内生效——
+ * 当双方明确想找同一活动、共同兴趣同属一类，或本次选择了对应场景时，
+ * 若雷点属于另一个活动类目（如约篮球但雷点吃辣），认定与约伴无关，不扣分；
+ * 没有明确共同活动域时保守生效。人级雷点（烟味/迟到等）与未知词全局生效。
  *
  * 真实属性 = 兴趣；想找 / 雷点都只是意愿，不代表本人就是那样。
  * 情绪 / 24h 状态不进算法；无外部依赖，便于单元测试。
@@ -43,10 +48,17 @@ public final class MatchScorer {
     /** 每条雷点冲突扣 15 分，多条累加，下限 0；不再强制归零。 */
     private static final int TABOO_PENALTY = 15;
 
-    /** 计算契合度并返回可展示的维度拆解（推荐理由 #15 的数据源）。 */
+    /** 计算契合度并返回可展示的维度拆解（推荐理由 #15 的数据源）；未指定活动场景。 */
     public static ScoreBreakdown score(List<String> myInterests, List<String> myTaboos, List<String> myWants,
                                        List<String> otherInterests, List<String> otherTaboos, List<String> otherWants,
                                        Double distanceKm) {
+        return score(myInterests, myTaboos, myWants, otherInterests, otherTaboos, otherWants, distanceKm, null);
+    }
+
+    /** 计算契合度；scene 为本次选择的活动偏好（运动/学习/美食/娱乐），用于判定活动类雷点是否相关。 */
+    public static ScoreBreakdown score(List<String> myInterests, List<String> myTaboos, List<String> myWants,
+                                       List<String> otherInterests, List<String> otherTaboos, List<String> otherWants,
+                                       Double distanceKm, String scene) {
         // 真实属性 = 兴趣；想找 / 雷点都只是意愿，不代表本人就是那样。
         Set<String> myTraits = canonical(myInterests);
         Set<String> otherTraits = canonical(otherInterests);
@@ -58,9 +70,15 @@ public final class MatchScorer {
         List<String> myWantTags = dedupWants(myTraits, myWants);
         List<String> otherWantTags = dedupWants(otherTraits, otherWants);
 
-        // 雷点冲突只与「真实属性」比对，且只认归一后精确相等，不套概念层级。
-        List<String> blockedByMe = tabooHits(myTaboos, otherTraits);
-        List<String> blockedByOther = tabooHits(otherTaboos, myTraits);
+        // 共同活动域：本次场景 + 双方「想找」交集 + 双方共同兴趣所属类目。
+        // 只有存在明确共同活动域时，才允许豁免无关的活动类雷点。
+        Set<TagSemantics.Domain> sharedDomains = sharedActivityDomains(
+                myWants, otherWants, myTraits, otherTraits, scene);
+
+        // 雷点冲突只与「真实属性＝兴趣」比对（含等价词族与复合短语），不套概念层级；
+        // 活动类雷点若与共同活动域无关，则不构成冲突。
+        List<String> blockedByMe = tabooHits(myTaboos, otherInterests, sharedDomains);
+        List<String> blockedByOther = tabooHits(otherTaboos, myInterests, sharedDomains);
         int tabooHits = blockedByMe.size() + blockedByOther.size();
 
         ScoreBreakdown b = new ScoreBreakdown();
@@ -173,13 +191,59 @@ public final class MatchScorer {
         return countMatched(mine, canonical(theirs));
     }
 
-    /** 雷点命中：归一后精确相等才算（禁止用 similarity，防「篮球 vs 球类」误杀）。 */
-    private static List<String> tabooHits(List<String> taboos, Set<String> traitsCanonical) {
+    /** 共同活动域：本次场景 + 双方「想找」的类目交集 + 双方共同兴趣的类目交集。 */
+    private static Set<TagSemantics.Domain> sharedActivityDomains(List<String> myWants, List<String> otherWants,
+                                                                 Set<String> myTraits, Set<String> otherTraits,
+                                                                 String scene) {
+        Set<TagSemantics.Domain> shared = new HashSet<>();
+        TagSemantics.Domain sceneDomain = TagSemantics.domainOfScene(scene);
+        if (sceneDomain.isActivity()) shared.add(sceneDomain);
+
+        Set<TagSemantics.Domain> myWantDomains = activityDomains(activityNames(myWants));
+        Set<TagSemantics.Domain> otherWantDomains = activityDomains(activityNames(otherWants));
+        myWantDomains.retainAll(otherWantDomains);
+        shared.addAll(myWantDomains);
+
+        Set<TagSemantics.Domain> myTraitDomains = activityDomains(myTraits);
+        Set<TagSemantics.Domain> otherTraitDomains = activityDomains(otherTraits);
+        myTraitDomains.retainAll(otherTraitDomains);
+        shared.addAll(myTraitDomains);
+        return shared;
+    }
+
+    private static List<String> activityNames(List<String> wants) {
+        if (wants == null) return List.of();
+        return wants.stream().map(TagSemantics::canonicalActivity).filter(s -> !s.isEmpty()).distinct().toList();
+    }
+
+    private static Set<TagSemantics.Domain> activityDomains(Iterable<String> tags) {
+        Set<TagSemantics.Domain> domains = new HashSet<>();
+        for (String tag : tags) {
+            TagSemantics.Domain d = TagSemantics.domain(tag);
+            if (d.isActivity()) domains.add(d);
+        }
+        return domains;
+    }
+
+    /**
+     * 雷点命中：归一精确相等或等价词族命中（禁止用 similarity，防「篮球 vs 球类」误杀）。
+     * 若存在明确共同活动域，且该雷点属活动类但与共同活动域无关（如约篮球、雷点吃辣），则豁免。
+     */
+    private static List<String> tabooHits(List<String> taboos, List<String> otherInterests,
+                                          Set<TagSemantics.Domain> sharedDomains) {
         List<String> hits = new ArrayList<>();
-        if (taboos == null) return hits;
+        if (taboos == null || otherInterests == null) return hits;
         for (String t : taboos) {
             String c = TagSemantics.canonical(t);
-            if (!c.isEmpty() && traitsCanonical.contains(c) && !hits.contains(c)) hits.add(c);
+            if (c.isEmpty() || hits.contains(c)) continue;
+            TagSemantics.Domain d = TagSemantics.domain(c);
+            if (d.isActivity() && !sharedDomains.isEmpty() && !sharedDomains.contains(d)) continue;
+            for (String trait : otherInterests) {
+                if (TagSemantics.matchesTaboo(c, trait)) {
+                    hits.add(c);
+                    break;
+                }
+            }
         }
         return hits;
     }

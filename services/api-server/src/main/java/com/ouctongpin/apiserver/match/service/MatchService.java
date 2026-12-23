@@ -14,8 +14,10 @@ import com.ouctongpin.apiserver.user.entity.UserTag;
 import com.ouctongpin.apiserver.user.mapper.UserProfileMapper;
 import com.ouctongpin.apiserver.user.mapper.UserTagMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -25,8 +27,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 首页一键匹配：按稳定画像标签算契合度，推人不推帖（US-12 欠账）。
- * 候选集为已填画像的在校用户（排除自己与已删除），情绪 / 状态不参与计算。
+ * 匹配与推荐入口（推人不推帖，US-12）：
+ * <ul>
+ *   <li><b>匹配层</b>（{@link MatchScorer}）：算稳定画像契合度与雷点结论；一键匹配 / 个人页用，
+ *       带场景时叠加 {@link ScenePreference} 70:30 活动偏好，排序完全确定。</li>
+ *   <li><b>推荐层</b>（{@link RecommendationRanker}）：仅首页「每日推荐」流启用，
+ *       以匹配分为主项叠加信用、多样性与新鲜度决定先推谁，<b>不改写展示契合度 score</b>。</li>
+ * </ul>
+ * 候选集为已填画像的在校用户（排除自己与已删除、已有搭子），情绪 / 状态不参与计算。
  */
 @Service
 public class MatchService {
@@ -35,6 +43,7 @@ public class MatchService {
     @Autowired private UserProfileMapper profiles;
     @Autowired private UserTagMapper tags;
     @Autowired private BuddyDemandMapper demands;
+    @Autowired(required = false) private JdbcTemplate jdbc;
     @Autowired(required = false) private com.ouctongpin.apiserver.companion.CompanionService companion;
 
     /** 已有搭子关系的用户对：这类人不再出现在首页推荐池，直接去「我的搭子」对话。 */
@@ -72,7 +81,7 @@ public class MatchService {
             ScoreBreakdown b = MatchScorer.score(
                     mine.getInterests(), mine.getTaboos(), mine.getWants(),
                     other.getInterests(), other.getTaboos(), other.getWants(),
-                    distanceKm);
+                    distanceKm, req.getScene());
 
             RecommendationItem item = new RecommendationItem();
             item.setUserId(candidate.getId());
@@ -106,12 +115,49 @@ public class MatchService {
             result.add(item);
         }
 
-        // 可推荐的排前，雷点命中的沉底；各自再按契合度、userId 稳定排序。
+        int size = req.getSize() == null ? 10 : req.getSize();
+        if (isDailyFeed(req)) {
+            // 推荐层：首页「每日推荐」流，以匹配分为主项叠加信用/多样性/新鲜度决定先推谁。
+            // 只改排序与 rankScore，展示契合度 score / profileScore 保持匹配层原义。
+            List<RecommendationItem> ranked = RecommendationRanker.rank(
+                    result, loadCredits(), LocalDate.now().toString());
+            return ranked.size() <= size ? ranked : new ArrayList<>(ranked.subList(0, size));
+        }
+        // 匹配层：一键匹配 / 个人页，可推荐的排前、雷点命中沉底，按契合度、userId 稳定排序。
+        for (RecommendationItem item : result) item.setRankScore(item.getScore());
         result.sort(Comparator.comparing(RecommendationItem::getCompatible).reversed()
                 .thenComparing(Comparator.comparingInt(RecommendationItem::getScore).reversed())
                 .thenComparing(RecommendationItem::getUserId));
-        int size = req.getSize() == null ? 10 : req.getSize();
         return result.size() <= size ? result : new ArrayList<>(result.subList(0, size));
+    }
+
+    /**
+     * 区分推荐流与匹配流：无活动偏好、非严格筛选、无本轮去重（前端 loadDaily 的 {size:20}）
+     * 属于「每日推荐」；带 scene / sceneOnly / excludeUserIds 的请求走确定性匹配排序。
+     */
+    private static boolean isDailyFeed(RecommendReq req) {
+        String scene = req.getScene();
+        return (isBlank(scene) || "不限".equals(scene))
+                && !req.isSceneOnly()
+                && (req.getExcludeUserIds() == null || req.getExcludeUserIds().isEmpty());
+    }
+
+    /** 履约信用分；测试库或演示库缺 user_credit 表时按默认 80 处理，不中断推荐。 */
+    private Map<Long, Integer> loadCredits() {
+        Map<Long, Integer> map = new HashMap<>();
+        if (jdbc == null) return map;
+        try {
+            for (Map<String, Object> row : jdbc.queryForList("SELECT user_id, score FROM user_credit")) {
+                Object uid = row.get("user_id");
+                Object score = row.get("score");
+                if (uid instanceof Number u && score instanceof Number s) {
+                    map.put(u.longValue(), s.intValue());
+                }
+            }
+        } catch (Exception ignored) {
+            // 表缺失时使用 RecommendationRanker.DEFAULT_CREDIT
+        }
+        return map;
     }
 
     private TagBundle loadBundle(Long userId) {
