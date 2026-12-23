@@ -11,7 +11,7 @@ cd infra && docker compose up -d
 第一次部署最容易漏的是 `JWT_SECRET` 和 `ANON_ID_SECRET`，两个都要求至少 32 字节，短了直接起不来。另外 `MYSQL_ROOT_PASSWORD`、`MYSQL_PASSWORD`、`REDIS_PASSWORD`、`MODERATION_AI_API_KEY` 也得给。完整变量在 `application.yml` 和 compose 里，常用的几个：
 
 - `WX_APPID` / `WX_SECRET` / `WX_MOCK_ENABLED`：微信登录，本地没小程序密钥就开 `WX_MOCK_ENABLED=true`
-- `OUC_LOGIN_URL` / `OUC_VALIDATE_URL` / `OUC_CALLBACK_BASE`：校内 CAS 那几个地址，按 my.ouc.edu.cn 实际暴露的配；`OUC_MOCK_ENABLED` 演示可以 true，上线前一定改回 false
+- `OUC_LOGIN_URL` / `OUC_VALIDATE_URL` / `OUC_CALLBACK_BASE`：校内 CAS 那几个地址，按 my.ouc.edu.cn 实际暴露的配；`OUC_MOCK_ENABLED` 演示可以 true，上线前一定改回 false。这几个 OUC 变量在 `application.yml` 里有定义，但 compose 没默认注入，部署时由环境显式传入
 - `ADMIN_USER_IDS`：管理端白名单，逗号分隔的用户 id。管理权限只认这个，不看前端传什么；留空就谁都进不去，调试时记得先把自己 id 填进去
 - `JWT_EXPIRE_MINUTES`：默认 120
 
@@ -21,6 +21,4 @@ cd infra && docker compose up -d
 
 后端测试在 `services/api-server/src/test/java`，26 个类。CI 按改动目录触发对应模块检查，只动 docs 不会跑这些；`guard` 每次都查 commit 格式、敏感文件（.env/.pem/.key）和超过 5MB 的文件。
 
-两个坑记一下：
-- 管理端 403，八成是 `ADMIN_USER_IDS` 没加自己
-- 跑全量测试时 `BuddySquareMappingTest` 会报 lambda cache 找不到，是测试没起 Spring 上下文导致的，不是业务代码的问题
+一个坑记一下：管理端 403，八成是 `ADMIN_USER_IDS` 没加自己。
