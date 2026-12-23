@@ -42,7 +42,7 @@ if __name__ == "__main__":
     target = ROOT / (".env" if args.standard else ".env.local-buddy")
     if not target.is_file():
         parser.error("请先初始化 " + target.name)
-    sender = input("发件 QQ 邮箱（回车使用 3977741035@qq.com） ").strip().lower() or "3977741035@qq.com"
+    sender = input("发件 QQ 邮箱（请输入已获授权的团队账号） ").strip().lower()
     password = getpass.getpass("该邮箱的 SMTP 授权码（隐藏输入） ").strip()
     recipient = input("仅允许投递到此学生邮箱（回车允许所有海大学生邮箱） ").strip().lower()
     try:
