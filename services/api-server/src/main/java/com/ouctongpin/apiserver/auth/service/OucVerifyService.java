@@ -138,7 +138,7 @@ public class OucVerifyService {
         boolean verified = CampusVerification.isVerified(auth);
         Map<String, Object> res = new HashMap<>();
         res.put("verified", verified);
-        res.put("localInbox", "mailpit".equals(mailHost));
+        if ("mailpit".equals(mailHost)) res.put("localInbox", true);
         res.put("needStudentVerify", !verified);
         return res;
     }
