@@ -10,9 +10,7 @@ screen({
   data: {
     profile: null,
     error: '',
-    saving: false,
   },
-
   onLoad(options) {
     this.id = Number(options.id);
   },

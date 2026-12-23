@@ -11,13 +11,9 @@ Page({
     loading: true,
     error: '',
     distanceText: '距离未测',
-    showApply: false,
-    applying: false,
     applied: false,
-    context: '',
     offlineDemo: false,
   },
-
   onLoad(options) {
     const id = String((options && options.id) || '');
     if (!/^\d+$/.test(id) || Number(id) <= 0) {

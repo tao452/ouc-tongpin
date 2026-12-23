@@ -16,7 +16,7 @@ test('消息和信用时间转换为北京时间，跨日正确且不重复偏�
   assert.equal(timestamp('2026-12-01T18:31:00'), '2026-12-01 18:31');
   assert.equal(timestamp(null), '');
 });
-function page(name, api) {
+function page(name, api, options = {}) {
   let definition;
   const wx = {
     showToast() {},
@@ -33,7 +33,7 @@ function page(name, api) {
     },
     require: () => ({
       api,
-      canInteract: () => true,
+      canInteract: options.canInteract || (() => true),
       screen: (d) => {
         definition = d;
       },
@@ -586,4 +586,42 @@ test('活动严格筛选，换批失败不丢历史，切换偏好开启新一�
   await home.onMatchTap();
   assert.equal(requests[3].excludeUserIds.length, 0);
   assert.equal(home.data.exhausted, false);
+});
+
+test('首页未认证时主动拦截搭子申请，不打开弹窗且不发送请求', () => {
+  const calls = [];
+  const actions = [];
+  let hideTabBarCount = 0;
+
+  const { page: home, wx, sheet } = page(
+    'index/index.js',
+    async (...args) => {
+      calls.push(args);
+      return { id: 1 };
+    },
+    {
+      canInteract: (action) => {
+        actions.push(action);
+        return false;
+      },
+    }
+  );
+
+  wx.hideTabBar = () => {
+    hideTabBarCount++;
+  };
+
+  home.onApplyTap({
+    currentTarget: {
+      dataset: {
+        id: '9',
+        name: '测试同学',
+      },
+    },
+  });
+
+  assert.deepEqual(actions, ['申请搭子']);
+  assert.equal(sheet.data.visible, false);
+  assert.equal(calls.length, 0);
+  assert.equal(hideTabBarCount, 0);
 });
