@@ -15,7 +15,8 @@
     "pages/applications/index",
     "pages/chat/index",
     "pages/credit/index",
-    "pages/reinvite/index"
+    "pages/reinvite/index",
+    "pages/demo-accounts/index"
   ],
   "requiredPrivateInfos": ["getLocation", "chooseLocation"],
   "permission": {

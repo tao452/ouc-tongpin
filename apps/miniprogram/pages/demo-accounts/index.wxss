@@ -1,0 +1,25 @@
+.account {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.account.selected {
+  border: 2rpx solid #27b584;
+  background: #f2fbf7;
+}
+
+.account .avatar {
+  margin-right: 20rpx;
+}
+
+.code-line {
+  margin-top: 6rpx;
+  color: #8296a2;
+  font-size: 22rpx;
+}
+
+.arrow {
+  color: #8296a2;
+  font-size: 36rpx;
+}

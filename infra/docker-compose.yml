@@ -42,6 +42,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set a private JWT_SECRET (at least 32 bytes)}
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-120}
       WX_MOCK_ENABLED: ${WX_MOCK_ENABLED:-false}
+      # 校内认证本地演示：mock=true 时跳过 CAS 票据校验，仅供演示，生产必须 false
+      OUC_MOCK_ENABLED: ${OUC_MOCK_ENABLED:-false}
       WX_APPID: ${WX_APPID:-}
       WX_SECRET: ${WX_SECRET:-}
       ADMIN_USER_IDS: ${ADMIN_USER_IDS:-}
@@ -74,7 +76,8 @@ services:
       context: ..
       dockerfile: infra/Dockerfile.web
     ports:
-      - "127.0.0.1:${WEB_PORT:-8080}:80"
+      # 不绑定 127.0.0.1，允许手机等在局域网内通过电脑 IP:8080 访问
+      - "${WEB_PORT:-8080}:80"
     depends_on:
       api: {condition: service_healthy}
       algo: {condition: service_healthy}

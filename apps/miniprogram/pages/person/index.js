@@ -1,6 +1,4 @@
-
-const { api, screen, profileView, reportObject } = require('../../utils/companion');
-
+const { api, screen, profileView, reportObject, requireVerify } = require('../../utils/companion');
 screen({
   data: {
     profile: null,
@@ -58,7 +56,8 @@ screen({
 
       wx.showToast({ title: '申请已发送', icon: 'success' });
     } catch (error) {
-      this.showError(error);
+      // 403 认证拦截由弹窗引导跳转；其余错误用本页统一提示。
+      if (!requireVerify(error)) this.showError(error);
     } finally {
       this.setData({ saving: false });
     }
