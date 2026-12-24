@@ -167,15 +167,15 @@ def main(admin=None, extra_checks=None):
           "location": {"address": "合成验收场地", "lat": None, "lng": None},
           "remark": RUN + " 公开活动", "skillTags": []}, expected=201)
     nid = int(need["id"])
-    def admin_hide_restore():
+    def admin_disposition_surface_only():
+        summary = ok("/api/admin/companion/summary", token=admin["token"])
+        expect(set(summary), {"reports", "disputes", "crisis", "closed7d"})
+        code(admin, "/api/admin/companion/items?type=NEED", method="GET", expected=400)
+        code(admin, "/api/admin/companion/actions",
+             {"type": "NEED", "id": nid, "action": "HIDE", "reason": "文本已机器审核，不应重复下架"}, expected=400)
         expect(len(ok("/api/match/needs/square", "POST", {"keyword": RUN}, a["token"])), 1)
-        code(admin, "/api/admin/companion/actions", {"type": "NEED", "id": nid, "action": "HIDE", "reason": "合成运营验收"})
-        expect(len(ok("/api/match/needs/square", "POST", {"keyword": RUN}, a["token"])), 0)
-        code(a, f"/api/match/needs/{nid}", method="GET", expected=404)
-        code(admin, "/api/admin/companion/actions", {"type": "NEED", "id": nid, "action": "RESTORE", "reason": "验收恢复"})
-        expect(len(ok("/api/match/needs/square", "POST", {"keyword": RUN}, a["token"])), 1)
-        return {"hide_search": 0, "hide_detail": 404, "restore_search": 1}
-    check("后台下架和恢复同步搜索缓存与详情", admin_hide_restore)
+        return {"summary_keys": len(summary), "content_hide": 400}
+    check("管理端只暴露争议待办且不重复审核正文", admin_disposition_surface_only)
     check("普通用户不能进入运营后台", lambda: code(a, "/api/admin/companion/summary", method="GET", expected=403))
     check("举报需求写入真实工单", lambda: code(a, base + "/tickets",
           {"type": "REPORT", "objectType": "NEED", "objectId": nid, "reason": "合成举报验收"}))
@@ -189,11 +189,13 @@ def main(admin=None, extra_checks=None):
         code(d, base + f"/conversations/{dc}/messages", {"clientId": RUN + "-evidence", "text": "合成履约核查内容"})
         context = ok(f"/api/admin/companion/tickets/{ticket['id']}", token=admin["token"])
         expect(sorted(int(row["userId"]) for row in context["participants"]), sorted([d["userId"], e["userId"]]))
-        expect(context["messages"][-1]["content"], "合成履约核查内容")
+        expect("messages" in context, False)
+        expect("合成履约核查内容" in json.dumps(context, ensure_ascii=False), False)
+        expect(all(k in context for k in ("attendance", "creditEvents", "ticketHistory", "conversation")), True)
         expect(context["attendance"], [])
         code(outsider, f"/api/admin/companion/tickets/{ticket['id']}", method="GET", expected=403)
-        return {"participants": 2, "messages": 1, "non_admin_http": 403}
-    check("运营工单核查显示真实证据且仅管理员可读", ticket_context)
+        return {"participants": 2, "messages": 0, "non_admin_http": 403}
+    check("运营工单只给结构化证据且仅管理员可读", ticket_context)
     def no_show():
         action = {"type": "DISPUTE", "id": ticket["id"], "action": "NO_SHOW", "reason": "合成核查证据"}
         code(admin, "/api/admin/companion/actions", action)
