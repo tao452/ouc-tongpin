@@ -1,12 +1,21 @@
 const { api, screen, timestamp } = require('../../utils/companion');
 
+const GROUPS = ['运动', '学习', '美食', '娱乐', '其他'];
+
 screen({
   data: {
-    tab: 'chat', // chat=最近对话（含尚未加为搭子的会话）, buddies=我的搭子（显式好友清单）
+    tab: 'chat', // chat=最近对话（含尚未加为搭子的会话）, buddies=我的搭子/搭子簿（显式好友清单）
+    bookMode: false, // 从顶部「搭子簿」入口进入时开启分组视图
+    groupsList: GROUPS,
+    groups: [],
     items: [],
     buddies: [],
     loading: false,
     error: '',
+    editing: null,
+    editNote: '',
+    editGroup: '其他',
+    saving: false,
   },
 
   // 页面显示时加载数据
@@ -14,7 +23,7 @@ screen({
     await this.load();
   },
 
-  // 分别加载对话列表与搭子好友列表：两者数据源独立，不再由同一列表派生
+  // 分别加载对话列表与搭子簿：两者数据源独立，不再由同一列表派生
   async load() {
     if (this.data.loading) return;
 
@@ -36,27 +45,43 @@ screen({
         isBuddy: buddyUserIds.includes(item.counterpart && item.counterpart.userId),
       }));
 
-      // 搭子视图：档案字段来自 buddy_relation，仅用于展示与再约/删除
+      // 搭子簿：档案与私有备注来自 buddy_relation，按活动类型分组展示
       const buddies = rawBuddies.map((item) => {
-        const tags = (item.interestTags || []).concat(item.wantTags || []).slice(0, 3);
+        const unavailable = !!item.unavailable;
+        const tags = unavailable
+          ? []
+          : (item.interestTags || []).concat(item.wantTags || []).slice(0, 3);
+        const note = item.note || '';
+        const groupName = GROUPS.includes(item.groupName) ? item.groupName : '其他';
         return {
           id: item.id,
           conversationId: item.conversationId,
           userId: item.userId,
-          nickname: item.nickname || '同校同学',
-          initial: (item.nickname || '同')[0],
-          verified: !!item.verified,
-          credit: item.credit && item.credit.score != null ? item.credit.score : 80,
+          nickname: item.nickname || (unavailable ? '已注销同学' : '同校同学'),
+          initial: (item.nickname || (unavailable ? '已' : '同'))[0],
+          unavailable,
+          verified: !unavailable && !!item.verified,
+          credit: !unavailable && item.credit && item.credit.score != null ? item.credit.score : null,
           tags,
-          tagText: tags.join(' / ') || '还没有填写兴趣标签',
+          tagText: tags.join(' / ') || (unavailable ? '该账号已注销' : '还没有填写兴趣标签'),
+          note,
+          noteText: note ? '备注：' + note : '写个备注，方便下次再约',
+          hasNote: !!note,
+          groupName,
           bio: item.bio || '还没有填写介绍',
           addedAt: timestamp(item.addedAt),
         };
       });
 
+      const groups = GROUPS.map((name) => {
+        const members = buddies.filter((b) => b.groupName === name);
+        return { name, count: members.length, buddies: members };
+      }).filter((g) => g.count > 0);
+
       this.setData({
         items,
         buddies,
+        groups,
         error: '',
       });
     } catch (error) {
@@ -75,10 +100,20 @@ screen({
     return this.load();
   },
 
+  // 打开搭子簿（同频对话页顶部入口）
+  openBuddyBook() {
+    this.setData({
+      tab: 'buddies',
+      bookMode: true,
+    });
+  },
+
   // 切换 Tab
   switchTab(e) {
+    const tab = e.currentTarget.dataset.tab;
     this.setData({
-      tab: e.currentTarget.dataset.tab,
+      tab,
+      bookMode: tab === 'buddies',
     });
   },
 
@@ -134,6 +169,53 @@ screen({
     }
   },
 
+  // 打开备注与分组编辑（仅自己可见）
+  openNote(e) {
+    const userId = Number(e.currentTarget.dataset.userid);
+    const buddy = this.data.buddies.find((b) => b.userId === userId);
+    if (!buddy) return;
+    this.setData({
+      editing: { userId, nickname: buddy.nickname },
+      editNote: buddy.note || '',
+      editGroup: buddy.groupName || '其他',
+    });
+  },
+
+  closeNote() {
+    this.setData({ editing: null });
+  },
+
+  noop() {},
+
+  selectEditGroup(e) {
+    this.setData({ editGroup: e.currentTarget.dataset.group });
+  },
+
+  onNoteInput(e) {
+    this.setData({ editNote: e.detail.value });
+  },
+
+  async saveNote() {
+    if (this.data.saving || !this.data.editing) return;
+    const note = this.data.editNote || '';
+    if (Array.from(note).length > 100) {
+      wx.showToast({ title: '备注不能超过100字', icon: 'none' });
+      return;
+    }
+    this.setData({ saving: true });
+    try {
+      await api('/api/companion/buddies/' + this.data.editing.userId + '/note', 'PUT', {
+        note,
+        groupName: this.data.editGroup,
+      });
+      wx.showToast({ title: '已保存到搭子簿' });
+      this.setData({ editing: null });
+      await this.load();
+    } finally {
+      this.setData({ saving: false });
+    }
+  },
+
   // 我的申请
   applications() {
     wx.navigateTo({
@@ -148,10 +230,11 @@ screen({
     });
   },
 
-  // 打开再约页面
+  // 打开再约页面，带上搭子簿的活动分组作为上次上下文
   reInvite(e) {
     const conversationId = e.currentTarget.dataset.id;
     const nickname = e.currentTarget.dataset.name || '同校同学';
+    const scene = e.currentTarget.dataset.scene || '其他';
     if (!conversationId) {
       wx.showToast({ title: '还没有对话，先发消息吧', icon: 'none' });
       return;
@@ -161,7 +244,9 @@ screen({
       url: '/pages/reinvite/index?conversationId=' +
         encodeURIComponent(conversationId) +
         '&nickname=' +
-        encodeURIComponent(nickname),
+        encodeURIComponent(nickname) +
+        '&scene=' +
+        encodeURIComponent(scene),
     });
   },
 });

@@ -36,9 +36,12 @@ screen({
       return;
     }
 
+    // 从搭子簿进入时带上上次的活动分组，作为再约的默认上下文
+    const scene = String(options.scene || '');
     this.setData({
       conversationId,
       nickname,
+      ...(this.data.scenes.includes(scene) ? { selectedScene: scene } : {}),
     });
   },
 
