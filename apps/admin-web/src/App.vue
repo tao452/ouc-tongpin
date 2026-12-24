@@ -3,8 +3,8 @@
     <div class="login-card">
       <div class="mark">同</div>
       <p class="overline">OUC TONGPIN · OPERATIONS</p>
-      <h1>搭子运营后台</h1>
-      <p class="muted">守护每一次真诚的校园相遇</p>
+      <h1>安全与履约处置台</h1>
+      <p class="muted">机器审核全量文本 · 人工只兜底争议事件</p>
       <label>管理员访问令牌</label
       ><input
         v-model="tokenInput"
@@ -29,9 +29,9 @@
     <aside class="sidebar">
       <div class="side-brand">
         <span class="mark">同</span>
-        <div>OUC 同频<small>搭子运营后台</small></div>
+        <div>OUC 同频<small>安全与履约处置台</small></div>
       </div>
-      <p class="side-label">工作空间</p>
+      <p class="side-label">争议处置</p>
       <button
         v-for="item in menus"
         :key="item.key"
@@ -41,9 +41,9 @@
         <span>{{ item.icon }}</span
         >{{ item.name
         }}<span
-          v-if="item.key === 'REPORT' && summary.reports"
+          v-if="summary[item.countKey]"
           class="nav-count"
-          >{{ summary.reports }}</span
+          >{{ summary[item.countKey] }}</span
         >
       </button>
       <div class="side-footer">
@@ -59,7 +59,9 @@
         <div>
           <p class="overline">CAMPUS COMPANION OPERATIONS</p>
           <h1>{{ title }}</h1>
-          <p class="muted">真实业务数据 · 每次处置都有记录</p>
+          <p class="muted">
+            仅呈现待办与闭环 · 不重复审核机器已放行的正文 · 不翻聊天原文
+          </p>
         </div>
         <button class="refresh" :disabled="loading" @click="refresh">
           ↻ 刷新数据
@@ -67,7 +69,12 @@
       </header>
       <div v-if="error" class="error-banner" role="alert">{{ error }}</div>
       <section class="stats">
-        <article v-for="stat in stats" :key="stat.name" class="stat-card">
+        <article
+          v-for="stat in stats"
+          :key="stat.name"
+          class="stat-card stat-link"
+          @click="select(stat.target)"
+        >
           <div :class="['stat-icon', stat.color]">{{ stat.icon }}</div>
           <div>
             <span>{{ stat.name }}</span
@@ -82,18 +89,16 @@
             <h2>{{ tableTitle }}</h2>
             <p>
               {{
-                current === "CREDIT"
-                  ? "查看同学信用，分值由履约事件自动积累"
-                  : current === "AUDIT"
-                    ? "记录管理员、对象、操作及处置原因"
-                    : "核对内容与上下文后再处理，避免误伤正常邀约"
+                current === "AUDIT"
+                  ? "谁在何时依据什么处理了哪张工单，完整留痕"
+                  : "只看结构化证据与处置结论，不展示聊天消息原文"
               }}
             </p>
           </div>
           <input
             v-model="query"
             class="search"
-            placeholder="搜索内容 / 同学编号…"
+            placeholder="搜索工单 / 依据 / 编号…"
           />
         </div>
         <div class="table-scroll">
@@ -101,8 +106,8 @@
             <thead>
               <tr>
                 <th>编号</th>
-                <th>{{ current === "CREDIT" ? "同学" : "类型 / 活动" }}</th>
-                <th>{{ current === "CREDIT" ? "信用分" : "内容摘要" }}</th>
+                <th>类型 / 关联对象</th>
+                <th>举报理由 / 处置依据</th>
                 <th>状态</th>
                 <th>操作</th>
               </tr>
@@ -112,44 +117,21 @@
                 <td class="muted">#{{ row.id }}</td>
                 <td>
                   <strong>{{ humanValue("title", row.title) }}</strong
-                  ><small v-if="row.userId">同学 #{{ row.userId }}</small>
+                  ><small v-if="row.objectId">对象 #{{ row.objectId }}</small>
+                  <small v-if="row.userId">同学 #{{ row.userId }}</small>
                 </td>
                 <td class="content-cell">
-                  {{
-                    current === "CREDIT" ? row.score : row.content || "无附言"
-                  }}
+                  {{ row.content || row.resolution || "—" }}
                 </td>
                 <td>
                   <span
                     class="status-pill"
-                    :class="{
-                      closed: row.deleted || row.status === 'DISMISSED',
-                    }"
+                    :class="{ closed: row.status === 'DISMISSED' }"
                     >{{ stateText(row) }}</span
                   >
                 </td>
                 <td class="actions">
-                  <template v-if="['NEED', 'APPLICATION'].includes(current)"
-                    ><button
-                      v-if="!row.deleted"
-                      class="reject"
-                      @click="openAction(row, 'HIDE')"
-                    >
-                      下架</button
-                    ><button
-                      v-else
-                      class="approve"
-                      @click="openAction(row, 'RESTORE')"
-                    >
-                      恢复
-                    </button></template
-                  ><button
-                    v-if="current === 'STATUS'"
-                    class="reject"
-                    @click="openAction(row, 'HIDE')"
-                  >
-                    移除状态</button
-                  ><template
+                  <template
                     v-if="
                       ['REPORT', 'DISPUTE'].includes(current) &&
                       row.status === 'OPEN'
@@ -168,8 +150,12 @@
                     >
                       核实失约
                     </button></template
-                  ><button class="detail" @click="openDetail(row)">
-                    查看详情
+                  ><button
+                    v-if="['REPORT', 'DISPUTE'].includes(current)"
+                    class="detail"
+                    @click="openDetail(row)"
+                  >
+                    查看证据
                   </button>
                 </td>
               </tr>
@@ -224,10 +210,15 @@
           >
         </dl>
         <section v-if="detailContext" class="case-context">
-          <h3>核查上下文</h3>
+          <h3>结构化证据包</h3>
+          <p class="muted">
+            仅提供履约与信用证据；聊天消息正文不在管理端展示。
+          </p>
           <p v-if="detailContext.participants">
-            参与同学：{{
-              detailContext.participants.map((p) => p.nickname).join(" / ")
+            参与同学与当前信用：{{
+              detailContext.participants
+                .map((p) => p.nickname + "(" + p.creditScore + ")")
+                .join(" / ")
             }}
           </p>
           <p v-if="detailContext.attendance">
@@ -244,16 +235,35 @@
                 : "暂无到场确认记录"
             }}
           </p>
-          <div
-            v-for="(message, index) in detailContext.messages"
-            :key="index"
-            class="context-message"
-          >
-            <small
-              >{{ message.nickname }} ·
-              {{ humanValue("createdAt", message.createdAt) }}</small
+          <div v-if="detailContext.conversation?.length" class="evidence-block">
+            <h4>会话时间线</h4>
+            <p v-for="(c, index) in detailContext.conversation" :key="index">
+              建立：{{ humanValue("createdAt", c.createdAt) }} · 最近消息：{{
+                humanValue("lastMessageAt", c.lastMessageAt)
+              }}
+            </p>
+          </div>
+          <div v-if="detailContext.creditEvents?.length" class="evidence-block">
+            <h4>双方履约信用事件</h4>
+            <p
+              v-for="(e, index) in detailContext.creditEvents"
+              :key="index"
             >
-            <p>{{ message.content }}</p>
+              {{ humanValue("createdAt", e.createdAt) }} · {{ e.nickname }} ·
+              {{ humanValue("kind", e.kind) }} · {{ e.delta > 0 ? "+" : ""
+              }}{{ e.delta }}（{{ e.scoreAfter }}）
+            </p>
+          </div>
+          <div v-if="detailContext.ticketHistory?.length" class="evidence-block">
+            <h4>关联工单记录</h4>
+            <p
+              v-for="(t, index) in detailContext.ticketHistory"
+              :key="index"
+            >
+              {{ humanValue("createdAt", t.createdAt) }} ·
+              {{ humanValue("title", t.type) }} · {{ stateText(t) }} ·
+              {{ t.reason }}
+            </p>
           </div>
           <div v-for="(content, index) in detailContext.content" :key="index">
             <dl>
@@ -287,7 +297,7 @@ const tokenInput = ref(""),
   authenticated = ref(false),
   loading = ref(false),
   error = ref("");
-const current = ref("NEED"),
+const current = ref("REPORT"),
   rows = ref([]),
   summary = ref({}),
   query = ref("");
@@ -305,34 +315,24 @@ const localHost = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|10\.\d+\.\d+\.\d+|192\.16
   location.hostname
 );
 const menus = [
-  { key: "NEED", name: "需求管理", icon: "▤" },
-  { key: "APPLICATION", name: "申请文案", icon: "▧" },
-  { key: "STATUS", name: "临时状态", icon: "◉" },
-  { key: "REPORT", name: "举报处理", icon: "⚑" },
-  { key: "DISPUTE", name: "履约纠纷", icon: "⚖" },
-  { key: "CREDIT", name: "用户信用", icon: "♧" },
+  { key: "REPORT", name: "举报处理", icon: "⚑", countKey: "reports" },
+  { key: "DISPUTE", name: "履约纠纷", icon: "⚖", countKey: "disputes" },
+  { key: "CRISIS", name: "危机预警", icon: "◈", countKey: "crisis" },
   { key: "AUDIT", name: "处置日志", icon: "▥" },
-  { key: "CRISIS", name: "危机预警", icon: "⚑" },
 ];
 const stats = [
-  { key: "needs", name: "开放需求", icon: "▤", color: "sky" },
-  { key: "applications", name: "搭子申请", icon: "↗", color: "gold" },
-  { key: "reports", name: "待处理举报", icon: "⚑", color: "coral" },
-  { key: "matches", name: "成功匹配", icon: "♧", color: "mint" },
-  { key: "attended", name: "双方已到场", icon: "✓", color: "mint" },
-  { key: "fulfillmentRate", name: "履约率(%)", icon: "◎", color: "mint" },
+  { key: "reports", name: "待处理举报", icon: "⚑", color: "coral", target: "REPORT" },
+  { key: "disputes", name: "待处理纠纷", icon: "⚖", color: "gold", target: "DISPUTE" },
+  { key: "crisis", name: "待复核危机", icon: "◈", color: "coral", target: "CRISIS" },
+  { key: "closed7d", name: "近 7 天已结案", icon: "✓", color: "mint", target: "AUDIT" },
 ];
 const actionNames = {
-  HIDE: "移除内容",
-  RESTORE: "恢复内容",
   RESOLVE: "处理并结案",
   DISMISS: "驳回工单",
   NO_SHOW: "核实失约",
 };
-const title = computed(() =>
-  current.value === "NEED"
-    ? "需求审核与运营总览"
-    : menus.find((x) => x.key === current.value)?.name,
+const title = computed(
+  () => menus.find((x) => x.key === current.value)?.name || "争议处置",
 );
 const tableTitle = computed(
   () =>
@@ -370,36 +370,32 @@ async function api(path, method = "GET", data) {
 const fieldNames = {
   id: "记录编号",
   userId: "同学编号",
-  title: "类型 / 活动",
-  content: "内容",
-  status: "业务状态",
-  deleted: "是否下架",
+  title: "对象类型",
+  content: "举报理由 / 处置依据",
+  status: "状态",
   createdAt: "创建时间",
-  expiresAt: "失效时间",
+  resolvedAt: "结案时间",
   resolution: "处理结论",
-  score: "信用分",
   objectId: "关联对象",
   action: "处置动作",
-  scene: "活动类型",
-  remark: "活动说明",
-  mood: "状态词",
-  text: "状态文案",
+  creditScore: "当前信用分",
+  kind: "信用事件",
+  delta: "分值变化",
+  scoreAfter: "变更后信用分",
 };
 function humanValue(key, value) {
   if (value == null) return "—";
-  if (key === "deleted") return value ? "已下架" : "可见";
   if (key.endsWith("At")) return String(value).replace("T", " ");
   return (
     {
       CONVERSATION: "对话",
       NEED: "搭子需求",
       STATUS: "临时状态",
-      PROFILE: "画像申请",
-      NEEDS: "需求申请",
-      OPEN: "开放",
-      PENDING: "等待回应",
-      ACCEPTED: "已接受",
-      REJECTED: "已婉拒",
+      REPORT: "举报",
+      DISPUTE: "履约纠纷",
+      ATTENDANCE: "双方到场",
+      NO_SHOW: "核实失约",
+      OPEN: "待处理",
       RESOLVED: "已结案",
       DISMISSED: "已驳回",
       ...actionNames,
@@ -420,24 +416,14 @@ async function openDetail(row) {
   }
 }
 function stateText(row) {
-  if (current.value === "NEED" && !row.deleted)
-    return row.status === "OPEN" ? "招募中" : "已关闭";
-  if (row.deleted) return "已下架";
   return (
     {
       OPEN: "待处理",
-      PENDING: "待回应",
-      ACCEPTED: "已接受",
-      REJECTED: "已婉拒",
       RESOLVED: "已结案",
       DISMISSED: "已驳回",
     }[row.status] ||
-    row.action ||
-    (current.value === "CREDIT"
-      ? "信用记录"
-      : current.value === "STATUS"
-        ? "展示中"
-        : "可见")
+    actionNames[row.action] ||
+    "已记录"
   );
 }
 async function refresh() {
@@ -747,7 +733,7 @@ h2 {
 }
 .stats {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   margin-bottom: 28px;
 }
@@ -760,6 +746,14 @@ h2 {
   border-radius: 14px;
   padding: 22px 18px;
   box-shadow: 0 3px 14px #46677805;
+}
+.stat-link {
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.stat-link:hover {
+  border-color: #78b7a6;
+  transform: translateY(-1px);
 }
 .stat-icon {
   width: 42px;
@@ -1088,17 +1082,19 @@ td small {
   margin-top: 20px;
   padding-top: 14px;
 }
-.context-message {
+.evidence-block {
   padding: 10px 12px;
   background: #f4f9f8;
   border-radius: 8px;
   margin: 8px 0;
 }
-.context-message small {
-  color: #80959f;
+.evidence-block h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #466778;
 }
-.context-message p {
-  margin: 5px 0;
+.evidence-block p {
+  margin: 4px 0;
   white-space: pre-wrap;
 }
 </style>

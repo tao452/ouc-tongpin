@@ -16,11 +16,10 @@ function responses(status = 200) {
           ? {
               data: url.includes("summary")
                 ? {
-                    needs: 3,
-                    applications: 2,
-                    matches: 1,
-                    reports: 0,
-                    attended: 1,
+                    reports: 1,
+                    disputes: 2,
+                    crisis: 0,
+                    closed7d: 3,
                   }
                 : [
                     {
@@ -116,18 +115,26 @@ describe("运营后台服务端授权与真实数据", () => {
     expect(wrapper.find(".modal-mask").exists()).toBe(false);
     expect(localStorage.getItem("ouc_ops_token")).toBe("second-admin");
   });
-  it("通过授权后展示真实统计并能切换审核对象", async () => {
+  it("通过授权后只展示争议待办并能切换处置对象", async () => {
     responses();
     localStorage.setItem("ouc_ops_token", "synthetic-admin-token");
     const wrapper = mount(App);
     await flushPromises();
-    expect(wrapper.findAll(".nav-item")).toHaveLength(8);
+    expect(wrapper.findAll(".nav-item")).toHaveLength(4);
+    expect(wrapper.findAll(".stat-link")).toHaveLength(4);
+    expect(wrapper.text()).toContain("待处理举报");
+    expect(wrapper.text()).toContain("近 7 天已结案");
     expect(wrapper.text()).toContain("一起去图书馆");
     await wrapper.findAll(".nav-item")[1].trigger("click");
     await flushPromises();
     expect(
-      fetch.mock.calls.some(([url]) => url.endsWith("/items?type=APPLICATION")),
+      fetch.mock.calls.some(([url]) => url.endsWith("/items?type=DISPUTE")),
     ).toBe(true);
+    expect(
+      fetch.mock.calls.some(([url]) => url.endsWith("/items?type=NEED")),
+    ).toBe(false);
+    await wrapper.findAll(".stat-link")[2].trigger("click");
+    expect(wrapper.text()).toContain("危机预警");
   });
   it("处置必须填写原因，携带服务端令牌并刷新列表", async () => {
     responses();
@@ -140,9 +147,9 @@ describe("运营后台服务端授权与真实数据", () => {
     await flushPromises();
     const call = fetch.mock.calls.find(([url]) => url.endsWith("/actions"));
     expect(JSON.parse(call[1].body)).toEqual({
-      type: "NEED",
+      type: "REPORT",
       id: 9,
-      action: "HIDE",
+      action: "DISMISS",
       reason: "合成审核依据",
     });
     expect(call[1].headers.Authorization).toBe("Bearer synthetic-admin-token");
@@ -153,7 +160,7 @@ describe("运营后台服务端授权与真实数据", () => {
     const wrapper = mount(App);
     await flushPromises();
     responses(403);
-    await wrapper.findAll(".nav-item").at(-1).trigger("click");
+    await wrapper.findAll(".nav-item").at(2).trigger("click");
     await flushPromises();
     expect(wrapper.text()).toContain("登录已失效或无管理员权限，请重新登录");
     expect(localStorage.getItem("ouc_ops_token")).toBeNull();
