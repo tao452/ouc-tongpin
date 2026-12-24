@@ -640,9 +640,8 @@ test('搭子簿按活动分组、保留私有备注且对方注销不白屏', as
   assert.equal(message.data.groups[2].buddies[0].nickname, '已注销同学');
   assert.equal(message.data.groups[2].buddies[0].note, '老朋友');
   assert.equal(message.data.groups[0].buddies[0].noteText, '备注：周三球场');
-  message.openBuddyBook();
+  message.switchTab({ currentTarget: { dataset: { tab: 'buddies' } } });
   assert.equal(message.data.tab, 'buddies');
-  assert.equal(message.data.bookMode, true);
 });
 
 test('搭子簿备注与分组保存走私有接口，再约带上活动上下文', async () => {

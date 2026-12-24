@@ -2,15 +2,6 @@
   <view class="page-title">消息</view>
   <view class="subtitle">从一句你好，到一起同行</view>
 
-  <!-- 搭子簿入口：按活动分组查看搭子、写私有备注、再约一次 -->
-  <view class="book-banner row between" bindtap="openBuddyBook">
-    <view>
-      <view class="strong">▤ 搭子簿</view>
-      <text class="small muted">按活动分组 · 写仅自己可见的备注 · 一键再约</text>
-    </view>
-    <text class="arrow">›</text>
-  </view>
-
   <view class="applications-banner row between" bindtap="applications">
     <view>
       <view class="strong">▤ 我的申请</view>
@@ -31,7 +22,7 @@
       class="tab {{tab === 'buddies' ? 'active' : ''}}"
       data-tab="buddies"
       bindtap="switchTab"
-    >我的搭子</view>
+    >搭子簿</view>
   </view>
 
   <!-- 加载状态 -->

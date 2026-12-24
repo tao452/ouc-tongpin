@@ -4,8 +4,7 @@ const GROUPS = ['运动', '学习', '美食', '娱乐', '其他'];
 
 screen({
   data: {
-    tab: 'chat', // chat=最近对话（含尚未加为搭子的会话）, buddies=我的搭子/搭子簿（显式好友清单）
-    bookMode: false, // 从顶部「搭子簿」入口进入时开启分组视图
+    tab: 'chat', // chat=最近对话（含尚未加为搭子的会话）, buddies=搭子簿（显式好友清单，按活动分组+私有备注）
     groupsList: GROUPS,
     groups: [],
     items: [],
@@ -100,20 +99,10 @@ screen({
     return this.load();
   },
 
-  // 打开搭子簿（同频对话页顶部入口）
-  openBuddyBook() {
-    this.setData({
-      tab: 'buddies',
-      bookMode: true,
-    });
-  },
-
-  // 切换 Tab
+  // 切换 Tab（搭子簿即「我的搭子」升级：分组 + 私有备注，不再另设重复入口）
   switchTab(e) {
-    const tab = e.currentTarget.dataset.tab;
     this.setData({
-      tab,
-      bookMode: tab === 'buddies',
+      tab: e.currentTarget.dataset.tab,
     });
   },
 
