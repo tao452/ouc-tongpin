@@ -10,7 +10,7 @@
     <text class="arrow">›</text>
   </view>
 
-  <!-- 对话 / 我的搭子 切换 -->
+  <!-- 对话 / 搭子簿切换 -->
   <view class="tabs row">
     <view
       class="tab {{tab === 'chat' ? 'active' : ''}}"
@@ -22,7 +22,7 @@
       class="tab {{tab === 'buddies' ? 'active' : ''}}"
       data-tab="buddies"
       bindtap="switchTab"
-    >我的搭子</view>
+    >搭子簿</view>
   </view>
 
   <!-- 加载状态 -->
@@ -88,79 +88,117 @@
     </view>
   </block>
 
-  <!-- 视图二：我的搭子（显式好友清单） -->
+  <!-- 视图二：搭子簿（按活动类型分组，备注仅自己可见） -->
   <block wx:if="{{tab === 'buddies'}}">
     <view class="section-head section">
-      <text class="section-title">我的搭子</text>
-      <text class="small muted">已添加 {{buddies.length}} 人</text>
+      <text class="section-title">搭子簿</text>
+      <text class="small muted">按活动分组 · {{buddies.length}} 位搭子</text>
     </view>
 
-    <!-- 平铺展示搭子列表 -->
-    <view
-      wx:for="{{buddies}}"
-      wx:key="id"
-      class="buddy-card card"
+    <block
+      wx:for="{{groups}}"
+      wx:for-item="group"
+      wx:for-index="gi"
+      wx:key="name"
     >
+      <view class="group-head row between">
+        <text class="group-title">{{group.name}}</text>
+        <text class="small muted">{{group.count}} 位</text>
+      </view>
+
       <view
-        class="row"
-        data-id="{{item.conversationId}}"
-        bindtap="open"
+        wx:for="{{group.buddies}}"
+        wx:for-item="item"
+        wx:for-index="bi"
+        wx:key="id"
+        class="buddy-card card"
       >
-        <view class="avatar tone-{{index%3}}">
-          {{item.initial}}
-        </view>
-
-        <view class="grow">
-          <view class="row between">
-            <text class="strong">
-              {{item.nickname}}
-              <text wx:if="{{item.verified}}" class="verified">✓</text>
-            </text>
-
-            <text
-              wx:if="{{item.credit !== null && item.credit !== undefined}}"
-              class="credit"
-            >
-              信用 {{item.credit}}
-            </text>
-          </view>
-
-          <view class="tagline small muted">
-            {{item.tagText}}
-          </view>
-
-          <view class="row between meta">
-            <text class="small muted">
-              {{item.addedAt}} 添加
-            </text>
-            <text class="small muted">发消息 ›</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 再约一次 / 删除搭子 -->
-      <view class="buddy-actions">
-        <button
-          wx:if="{{item.conversationId}}"
-          class="outline compact"
-          catchtap="reInvite"
+        <view
+          wx:if="{{!item.unavailable}}"
+          class="row"
           data-id="{{item.conversationId}}"
-          data-name="{{item.nickname}}"
+          bindtap="open"
         >
-          再约一次
-        </button>
-        <button
-          class="danger-button compact"
-          catchtap="removeBuddy"
-          data-userid="{{item.userId}}"
-          data-name="{{item.nickname}}"
-        >
-          删除搭子
-        </button>
-      </view>
-    </view>
+          <view class="avatar tone-{{(gi + bi)%3}}">
+            {{item.initial}}
+          </view>
 
-    <!-- 我的搭子空状态 -->
+          <view class="grow">
+            <view class="row between">
+              <text class="strong">
+                {{item.nickname}}
+                <text wx:if="{{item.verified}}" class="verified">✓</text>
+              </text>
+
+              <text
+                wx:if="{{item.credit !== null && item.credit !== undefined}}"
+                class="credit"
+              >
+                信用 {{item.credit}}
+              </text>
+            </view>
+
+            <view class="tagline small muted">
+              {{item.tagText}}
+            </view>
+
+            <view class="row between meta">
+              <text class="small muted">
+                {{item.addedAt}} 添加
+              </text>
+              <text class="small muted">发消息 ›</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 对方已注销：不提供聊天/再约入口，但保留本人备注与删除入口 -->
+        <view wx:else class="row">
+          <view class="avatar tone-2">{{item.initial}}</view>
+          <view class="grow">
+            <view class="row between">
+              <text class="strong">{{item.nickname}}</text>
+              <text class="pill closed">对方已注销</text>
+            </view>
+            <view class="tagline small muted">{{item.tagText}}</view>
+          </view>
+        </view>
+
+        <view class="note-line small {{item.hasNote ? 'note-filled' : 'muted'}}">
+          {{item.noteText}}
+        </view>
+
+        <!-- 写备注 / 再约一次 / 删除搭子 -->
+        <view class="buddy-actions">
+          <button
+            class="outline compact"
+            catchtap="openNote"
+            data-userid="{{item.userId}}"
+          >
+            {{item.hasNote ? '改备注' : '写备注'}}
+          </button>
+          <button
+            wx:if="{{!item.unavailable && item.conversationId}}"
+            class="outline compact"
+            catchtap="reInvite"
+            data-id="{{item.conversationId}}"
+            data-name="{{item.nickname}}"
+            data-scene="{{item.groupName}}"
+          >
+            再约一次
+          </button>
+          <button
+            class="danger-button compact"
+            catchtap="removeBuddy"
+            data-userid="{{item.userId}}"
+            data-name="{{item.nickname}}"
+          >
+            删除搭子
+          </button>
+        </view>
+      </view>
+    </block>
+
+    <!-- 搭子簿空状态 -->
     <view
       wx:if="{{!loading && !error && !buddies.length}}"
       class="empty card"
@@ -169,7 +207,7 @@
       还没有搭子
 
       <view class="small">
-        到「最近对话」里选择聊得来的同学，点「加为搭子」
+        到「最近对话」里选择聊得来的同学，点「加为搭子」，就能在搭子簿里分组记备注
       </view>
 
       <button class="outline section" bindtap="match">
@@ -185,5 +223,52 @@
     <button class="outline compact" bindtap="retry">
       重新加载
     </button>
+  </view>
+
+  <!-- 备注与分组编辑弹窗 -->
+  <view wx:if="{{editing}}" class="modal-mask" catchtap="closeNote">
+    <view class="note-dialog" catchtap="noop">
+      <view class="row between">
+        <text class="strong">备注 · {{editing.nickname}}</text>
+        <text class="small muted">仅自己可见</text>
+      </view>
+      <view class="small muted note-hint">
+        备注只服务于复约，不进入公开画像，也不影响匹配分数
+      </view>
+
+      <view class="small muted note-label">活动分组</view>
+      <view class="group-chips row">
+        <view
+          wx:for="{{groupsList}}"
+          wx:key="*this"
+          class="chip {{editGroup === item ? 'active' : ''}}"
+          data-group="{{item}}"
+          bindtap="selectEditGroup"
+        >
+          {{item}}
+        </view>
+      </view>
+
+      <view class="small muted note-label">我的备注（最多 100 字）</view>
+      <textarea
+        class="note-input"
+        value="{{editNote}}"
+        maxlength="100"
+        placeholder="比如：周三傍晚常在篮球场、喜欢安静自习…"
+        bindinput="onNoteInput"
+      />
+      <view class="note-count small muted">{{editNote.length}}/100</view>
+
+      <view class="row dialog-buttons">
+        <button class="outline compact" bindtap="closeNote">取消</button>
+        <button
+          class="primary compact"
+          disabled="{{saving}}"
+          bindtap="saveNote"
+        >
+          {{saving ? '保存中…' : '保存备注'}}
+        </button>
+      </view>
+    </view>
   </view>
 </view>

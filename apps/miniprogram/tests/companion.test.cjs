@@ -625,3 +625,51 @@ test('首页未认证时主动拦截搭子申请，不打开弹窗且不发送�
   assert.equal(calls.length, 0);
   assert.equal(hideTabBarCount, 0);
 });
+
+test('搭子簿按活动分组、保留私有备注且对方注销不白屏', async () => {
+  const { page: message } = page('message/index.js', async (url) => {
+    if (url === '/api/companion/conversations') return [];
+    return [
+      { userId: 2, nickname: '球友', note: '周三球场', groupName: '运动', unavailable: false, addedAt: '2026-12-20T10:00:00' },
+      { userId: 3, nickname: '自习搭', note: '', groupName: '学习', unavailable: false, addedAt: '2026-12-21T10:00:00' },
+      { userId: 4, note: '老朋友', groupName: '美食', unavailable: true, addedAt: '2026-12-19T10:00:00' },
+    ];
+  });
+  await message.load();
+  assert.deepEqual(Array.from(message.data.groups, (g) => g.name), ['运动', '学习', '美食']);
+  assert.equal(message.data.groups[2].buddies[0].nickname, '已注销同学');
+  assert.equal(message.data.groups[2].buddies[0].note, '老朋友');
+  assert.equal(message.data.groups[0].buddies[0].noteText, '备注：周三球场');
+  message.switchTab({ currentTarget: { dataset: { tab: 'buddies' } } });
+  assert.equal(message.data.tab, 'buddies');
+});
+
+test('搭子簿备注与分组保存走私有接口，再约带上活动上下文', async () => {
+  const calls = [];
+  const { page: message, wx } = page('message/index.js', async (url, method, data) => {
+    calls.push({ url, method, data });
+    if (url === '/api/companion/conversations') return [];
+    return [{ userId: 2, nickname: '球友', conversationId: 9, note: '周三球场', groupName: '运动', addedAt: '2026-12-20T10:00:00' }];
+  });
+  await message.load();
+  message.openNote({ currentTarget: { dataset: { userid: '2' } } });
+  assert.equal(message.data.editing.userId, 2);
+  assert.equal(message.data.editNote, '周三球场');
+  message.selectEditGroup({ currentTarget: { dataset: { group: '娱乐' } } });
+  message.onNoteInput({ detail: { value: '周末看电影' } });
+  await message.saveNote();
+  const put = calls.find((c) => c.method === 'PUT');
+  assert.equal(put.url, '/api/companion/buddies/2/note');
+  assert.equal(put.data.note, '周末看电影');
+  assert.equal(put.data.groupName, '娱乐');
+  assert.equal(message.data.editing, null);
+
+  let inviteUrl = '';
+  wx.navigateTo = (options) => { inviteUrl = options.url; };
+  message.reInvite({ currentTarget: { dataset: { id: '9', name: '球友', scene: '运动' } } });
+  assert.ok(inviteUrl.includes('scene=' + encodeURIComponent('运动')));
+
+  const { page: reinvite } = page('reinvite/index.js', async () => ({ id: 1 }));
+  reinvite.onLoad({ conversationId: '9', nickname: '球友', scene: '学习' });
+  assert.equal(reinvite.data.selectedScene, '学习');
+});

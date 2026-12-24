@@ -63,6 +63,11 @@ class CompanionAcceptanceTest {
   return mvc.perform(req).andReturn();
  }
  int postCode(long user,String path,String body)throws Exception{return postAs(user,path,body).getResponse().getStatus();}
+ int putCode(long user,String path,String body)throws Exception{
+  var req=put(path).contentType(MediaType.APPLICATION_JSON).content(body);
+  if(user>0)req.header("Authorization","Bearer "+jwt.generateToken(user));
+  return mvc.perform(req).andReturn().getResponse().getStatus();
+ }
  int count(String table){return db.queryForObject("SELECT COUNT(*) FROM "+table,Integer.class);}
  int score(long user){return ((Number)service.credit(user).get("score")).intValue();}
  long pair(){return service.ensureConversation(1,2);}
@@ -286,6 +291,47 @@ class CompanionAcceptanceTest {
   assertEquals(1,count("companion_message"),"删除搭子不删除聊天消息（保留取证链路）");
   assertEquals(200,postCode(1,"/api/companion/buddies","{\"conversationId\":"+id+"}"));
   assertTrue(service.isBuddy(1,2),"解除后可重新添加");
+ }
+ @Test void buddyBookNoteAndGroupArePrivatePerSideAndPersisted()throws Exception{
+  long id=service.ensureConversation(1,2);
+  assertEquals(200,postCode(1,"/api/companion/buddies","{\"conversationId\":"+id+"}"));
+  assertEquals("其他",service.buddies(1).get(0).get("groupName"));
+  String path="/api/companion/buddies/2/note";
+  assertEquals(200,putCode(1,path,"{\"note\":\"周三球场见\",\"groupName\":\"运动\"}"));
+  assertEquals(200,putCode(2,"/api/companion/buddies/1/note","{\"note\":\"记得带水\",\"groupName\":\"学习\"}"));
+  var mine=service.buddies(1).get(0);
+  var theirs=service.buddies(2).get(0);
+  assertEquals("周三球场见",mine.get("note"));assertEquals("运动",mine.get("groupName"));
+  assertEquals("记得带水",theirs.get("note"));assertEquals("学习",theirs.get("groupName"));
+  String profiles=mvc.perform(get("/api/companion/profiles/2").header("Authorization","Bearer "+jwt.generateToken(1L))).andReturn().getResponse().getContentAsString();
+  assertFalse(profiles.contains("周三球场见"));assertFalse(profiles.contains("记得带水"));
+ }
+ @Test void buddyNoteBoundariesAndGhostCounterpartAreSafe()throws Exception{
+  long id=service.ensureConversation(1,2);
+  service.addBuddy(1,id);
+  String path="/api/companion/buddies/2/note";
+  assertEquals(400,putCode(1,path,json.writeValueAsString(Map.of("note","好".repeat(101),"groupName","运动"))));
+  assertEquals(400,putCode(1,path,"{\"note\":\"正常\",\"groupName\":\"未知分组\"}"));
+  assertEquals(404,putCode(1,"/api/companion/buddies/3/note","{\"note\":\"\",\"groupName\":\"运动\"}"));
+  assertEquals(200,putCode(1,path,json.writeValueAsString(Map.of("note","好".repeat(100),"groupName","美食"))));
+  assertEquals(100,String.valueOf(service.buddies(1).get(0).get("note")).codePointCount(0,String.valueOf(service.buddies(1).get(0).get("note")).length()));
+  assertEquals(200,postCode(1,"/api/companion/buddies","{\"conversationId\":"+id+"}"),"重复添加必须幂等且保留备注");
+  assertEquals("美食",service.buddies(1).get(0).get("groupName"));
+  db.update("UPDATE users SET deleted=1 WHERE id=2");
+  var response=mvc.perform(get("/api/companion/buddies").header("Authorization","Bearer "+jwt.generateToken(1L))).andReturn().getResponse();
+  assertEquals(200,response.getStatus(),"对方注销不能让搭子簿白屏");
+  var data=json.readTree(response.getContentAsByteArray()).get("data").get(0);
+  assertEquals(true,data.get("unavailable").asBoolean());
+  assertEquals("美食",data.get("groupName").asText());
+  assertEquals("好".repeat(100),data.get("note").asText(),"对方注销后本人备注仍可读可编辑");
+ }
+ @Test void buddyGroupDefaultsFromAcceptedDemandScene()throws Exception{
+  db.update("INSERT INTO buddy_demand(user_id,scene,event_time,location_address,status,deleted,created_at) VALUES(2,'运动',NOW(),'篮球场','OPEN',0,NOW())");
+  assertEquals(200,postCode(1,"/api/match/applications","{\"source\":\"NEEDS\",\"targetUserId\":2,\"demandId\":1}"));
+  assertEquals(200,postCode(2,"/api/match/applications/1/accept","{}"));
+  long id=service.ensureConversation(1,2);
+  service.addBuddy(1,id);
+  assertEquals("运动",service.buddies(1).get(0).get("groupName"));
  }
  private List<Integer> concurrent(Callable<Integer> action)throws Exception{
   var pool=Executors.newFixedThreadPool(10);var barrier=new CyclicBarrier(10);List<Future<Integer>> jobs=new ArrayList<>();

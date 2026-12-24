@@ -198,9 +198,13 @@ CREATE TABLE IF NOT EXISTS companion_conversation (
  created_at TIMESTAMP NOT NULL, UNIQUE(user_low,user_high)
 );
 -- 好友关系独立于会话：新建空卷直接建表；已有库执行 20261223-add-buddy-relation.sql 回填。
+-- 搭子簿：备注与活动分组按双方各自保存（仅自己可见，不进公开画像与匹配算法）。
 CREATE TABLE IF NOT EXISTS buddy_relation (
  id BIGINT AUTO_INCREMENT PRIMARY KEY, user_low BIGINT NOT NULL, user_high BIGINT NOT NULL,
- created_at TIMESTAMP NOT NULL, UNIQUE(user_low,user_high), CHECK(user_low < user_high)
+ created_at TIMESTAMP NOT NULL,
+ note_low VARCHAR(100) NOT NULL DEFAULT '', group_low VARCHAR(16) NOT NULL DEFAULT '其他',
+ note_high VARCHAR(100) NOT NULL DEFAULT '', group_high VARCHAR(16) NOT NULL DEFAULT '其他',
+ UNIQUE(user_low,user_high), CHECK(user_low < user_high)
 );
 CREATE TABLE IF NOT EXISTS companion_message (
  id BIGINT AUTO_INCREMENT PRIMARY KEY, conversation_id BIGINT NOT NULL, sender_id BIGINT NOT NULL,

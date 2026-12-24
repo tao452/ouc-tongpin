@@ -22,6 +22,9 @@ public class CompanionService {
     public static final Map<String,List<String>> STATUS_WORDS = Map.of(
         "MOOD", List.of("开心", "想静静", "有点累", "摸鱼中", "放空"),
         "INTENT", List.of("想打球", "求饭搭", "找自习搭", "想看电影", "缺个搭子", "散步", "看海"));
+    /** 搭子簿的活动分组：与再约页、广场/首页口径一致。 */
+    public static final List<String> BUDDY_GROUPS = List.of("运动", "学习", "美食", "娱乐", "其他");
+    public static final int BUDDY_NOTE_MAX = 100;
     public static final List<String> TOPICS = List.of("最近想参加什么活动？", "这周哪天有空？", "最喜欢校园里的哪个角落？",
         "你通常在哪个食堂吃饭？", "最近在看什么书？", "想一起尝试什么运动？", "你更喜欢清晨还是傍晚？",
         "下次一起去看海吗？", "有什么想推荐的电影？", "自习时喜欢安静还是讨论？", "今天有什么开心的小事？", "我们约在哪里见面？");
@@ -154,16 +157,28 @@ public class CompanionService {
         return ids;
     }
 
-    /** 我的搭子好友清单（档案视角）：与最近对话完全解耦，只包含显式添加的关系。 */
+    /** 我的搭子簿（档案视角）：与最近对话完全解耦；备注/分组按双方各自保存，仅自己可见。 */
     public List<Map<String,Object>> buddies(long user){
-        var rows=db.queryForList("SELECT id,user_low,user_high,created_at AS addedAt FROM buddy_relation "
-                + "WHERE user_low=? OR user_high=? ORDER BY id DESC LIMIT 100",user,user);
+        var rows=db.queryForList("SELECT * FROM buddy_relation WHERE user_low=? OR user_high=? ORDER BY id DESC LIMIT 100",user,user);
         List<Map<String,Object>> result=new ArrayList<>();
         for(var row:rows){
-            long target=number(row,"user_low")==user?number(row,"user_high"):number(row,"user_low");
-            Map<String,Object> item=new LinkedHashMap<>(profile(target));
+            boolean amLow=number(row,"user_low")==user;
+            long target=amLow?number(row,"user_high"):number(row,"user_low");
+            Map<String,Object> item=new LinkedHashMap<>();
+            var live=db.queryForList("SELECT id,nickname,avatar AS avatarUrl,bio FROM users WHERE id=? AND deleted=0",target);
+            if(live.isEmpty()){
+                // 对方已注销：不抛 404 拖垮整个列表，只返回占位卡片与本人私有备注。
+                item.put("userId",target);
+                item.put("nickname","已注销同学");
+                item.put("unavailable",true);
+            }else{
+                item.putAll(profile(target));
+                item.put("unavailable",false);
+            }
             item.put("id",number(row,"id"));
             item.put("addedAt",row.get("addedAt"));
+            item.put("note",amLow?row.get("note_low"):row.get("note_high"));
+            item.put("groupName",amLow?row.get("group_low"):row.get("group_high"));
             item.put("conversationId",conversationIdOf(user,target));
             result.add(item);
         }
@@ -177,20 +192,61 @@ public class CompanionService {
         return rows.isEmpty()?null:rows.get(0);
     }
 
+    /** 初始分组取两人最近一次通过的招募活动类型；无记录则归入「其他」，用户可自行调整。 */
+    private String inferBuddyGroup(long a,long b){
+        var rows=db.queryForList("SELECT d.scene FROM match_application a JOIN buddy_demand d ON d.id=a.demand_id "
+            + "WHERE a.deleted=0 AND a.status='ACCEPTED' AND a.demand_id>0 "
+            + "AND ((a.applicant_user_id=? AND a.target_user_id=?) OR (a.applicant_user_id=? AND a.target_user_id=?)) "
+            + "ORDER BY a.id DESC LIMIT 1",a,b,b,a);
+        if(!rows.isEmpty()){
+            String scene=String.valueOf(rows.get(0).get("scene"));
+            if(BUDDY_GROUPS.contains(scene)) return scene;
+        }
+        return "其他";
+    }
+
     /** 从已有会话添加搭子：校验会话归属后幂等写入好友关系，不改变聊天记录。 */
     @Transactional public Map<String,Object> addBuddy(long user,long conversationId){
         var conversation=member(user,conversationId,false);
         long target=other(conversation,user);
         long low=Math.min(user,target),high=Math.max(user,target);
+        String group=inferBuddyGroup(low,high);
         if(db.queryForObject("SELECT COUNT(*) FROM buddy_relation WHERE user_low=? AND user_high=?",
                 Integer.class,low,high)==0){
-            try { insert("INSERT INTO buddy_relation(user_low,user_high,created_at) VALUES(?,?,?)",low,high,now()); }
-            catch(org.springframework.dao.DuplicateKeyException ignored){ /* 并发重复添加，按幂等处理 */ }
+            try {
+                insert("INSERT INTO buddy_relation(user_low,user_high,created_at,note_low,group_low,note_high,group_high) "
+                    + "VALUES(?,?,?,'',?,'',?)",low,high,now(),group,group);
+            } catch(org.springframework.dao.DuplicateKeyException ignored){ /* 并发重复添加，按幂等处理 */ }
         }
-        Map<String,Object> item=new LinkedHashMap<>(profile(target));
+        Map<String,Object> item=new LinkedHashMap<>();
+        var live=db.queryForList("SELECT id,nickname,avatar AS avatarUrl,bio FROM users WHERE id=? AND deleted=0",target);
+        if(live.isEmpty()){
+            item.put("userId",target);item.put("nickname","已注销同学");item.put("unavailable",true);
+        }else{
+            item.putAll(profile(target));item.put("unavailable",false);
+        }
+        var relation=one("SELECT note_low,group_low,note_high,group_high FROM buddy_relation WHERE user_low=? AND user_high=?",low,high);
+        boolean amLow=low==user;
+        item.put("note",amLow?relation.get("note_low"):relation.get("note_high"));
+        item.put("groupName",amLow?relation.get("group_low"):relation.get("group_high"));
         item.put("addedAt",now());
         item.put("conversationId",conversationId);
         return item;
+    }
+
+    /** 更新我在搭子簿里的私有备注与活动分组：只写自己一侧，永不进入公开画像或匹配算法。 */
+    @Transactional public Map<String,Object> updateBuddyNote(long user,long targetUserId,String note,String groupName){
+        require(user!=targetUserId,HttpStatus.BAD_REQUEST,"不能给自己写备注");
+        require(note!=null && note.codePointCount(0,note.length())<=BUDDY_NOTE_MAX,
+            HttpStatus.BAD_REQUEST,"备注不能超过100字");
+        require(BUDDY_GROUPS.contains(groupName),HttpStatus.BAD_REQUEST,"请选择有效的活动分组");
+        long low=Math.min(user,targetUserId),high=Math.max(user,targetUserId);
+        String trimmed=note.trim();
+        int changed=user==low
+            ? db.update("UPDATE buddy_relation SET note_low=?,group_low=? WHERE user_low=? AND user_high=?",trimmed,groupName,low,high)
+            : db.update("UPDATE buddy_relation SET note_high=?,group_high=? WHERE user_low=? AND user_high=?",trimmed,groupName,low,high);
+        require(changed==1,HttpStatus.NOT_FOUND,"搭子关系不存在，请先添加为搭子");
+        return map("userId",targetUserId,"note",trimmed,"groupName",groupName);
     }
 
     /** 删除搭子只解除好友关系；会话、消息、到场与互评记录全部保留，便于取证与再匹配。 */
