@@ -236,7 +236,8 @@ def run_checks(context, acceptance, stack):
                 Decimal("0.01"), rounding=ROUND_HALF_UP) if matches else Decimal(0)
             summary = code(context["admin"], "/api/admin/companion/summary", method="GET")
             expect(set(summary), {"reports", "disputes", "crisis", "closed7d"})
-            return {"matches": matches, "attended": attended, "rate": float(rate), "backlog": summary}
+            return {"matches": matches, "attended": attended, "rate": float(rate),
+                    "backlog": summary}
 
         initial = snapshot()
         cid = context["create_pair"](f, b)
