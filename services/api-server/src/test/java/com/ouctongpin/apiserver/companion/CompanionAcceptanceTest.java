@@ -171,6 +171,17 @@ class CompanionAcceptanceTest {
   long id=pair();long ticket=service.ticket(1,"DISPUTE","CONVERSATION",id,"对方未到场，申请核查");String body="{\"type\":\"DISPUTE\",\"id\":"+ticket+",\"action\":\"NO_SHOW\",\"reason\":\"合成核查证据\"}";
   assertEquals(200,postCode(20,"/api/admin/companion/actions",body));assertEquals(75,score(2));assertEquals(409,postCode(20,"/api/admin/companion/actions",body));assertEquals(75,score(2));assertEquals(1,count("companion_audit"));
  }
+ @Test void adminSurfaceOnlyExposesDispositionBacklog()throws Exception{
+  String admin="Bearer "+jwt.generateToken(20L);
+  var response=mvc.perform(get("/api/admin/companion/summary").header("Authorization",admin)).andReturn().getResponse();
+  assertEquals(200,response.getStatus());JsonNode s=json.readTree(response.getContentAsByteArray()).get("data");
+  Set<String> keys=new HashSet<>();s.fieldNames().forEachRemaining(keys::add);
+  assertEquals(Set.of("reports","disputes","crisis","closed7d"),keys);
+  assertEquals(400,mvc.perform(get("/api/admin/companion/items?type=NEED").header("Authorization",admin)).andReturn().getResponse().getStatus());
+  assertEquals(400,mvc.perform(get("/api/admin/companion/items?type=CREDIT").header("Authorization",admin)).andReturn().getResponse().getStatus());
+  assertEquals(200,mvc.perform(get("/api/admin/companion/items?type=AUDIT").header("Authorization",admin)).andReturn().getResponse().getStatus());
+  assertEquals(400,postCode(20,"/api/admin/companion/actions","{\"type\":\"NEED\",\"id\":1,\"action\":\"HIDE\",\"reason\":\"不应允许二次人工下架\"}"));
+ }
  @Test void duplicateReportsCannotFloodQueue(){long id=pair();service.ticket(1,"REPORT","CONVERSATION",id,"合成举报");assertThrows(ResponseStatusException.class,()->service.ticket(1,"REPORT","CONVERSATION",id,"重复举报"));assertEquals(1,count("companion_ticket"));}
  @Test void onlyAdminCanReadReportedConversationContext()throws Exception{
   long id=pair();service.send(1,id,"context-001","合成核查消息");service.attend(1,id);
@@ -180,7 +191,8 @@ class CompanionAcceptanceTest {
   var response=mvc.perform(get(path).header("Authorization","Bearer "+jwt.generateToken(20L))).andReturn().getResponse();
   assertEquals(200,response.getStatus());JsonNode data=json.readTree(response.getContentAsByteArray()).get("data");
   assertEquals(2,data.get("participants").size());assertEquals(1,data.get("attendance").size());
-  assertEquals("合成核查消息",data.get("messages").get(0).get("content").asText());
+  assertFalse(data.has("messages"));
+  assertFalse(response.getContentAsString().contains("合成核查消息"));
   assertFalse(response.getContentAsString().contains("student_no"));
  }
  @Test void nullStatusFieldsAreClientError()throws Exception{assertEquals(400,mvc.perform(put("/api/companion/status").header("Authorization","Bearer "+jwt.generateToken(1L)).contentType(MediaType.APPLICATION_JSON).content("{}")).andReturn().getResponse().getStatus());}

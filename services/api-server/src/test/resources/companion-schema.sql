@@ -49,3 +49,12 @@ CREATE TABLE IF NOT EXISTS companion_audit (
  object_id BIGINT NOT NULL, action VARCHAR(24) NOT NULL, reason VARCHAR(500) NOT NULL,
  created_at TIMESTAMP NOT NULL
 );
+CREATE TABLE IF NOT EXISTS crisis_alert (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, dedupe_key VARCHAR(128) NOT NULL UNIQUE,
+ actor_id BIGINT NOT NULL, source VARCHAR(20) NOT NULL, level INT NOT NULL,
+ reason_codes VARCHAR(200) NOT NULL, rule_version VARCHAR(20) NOT NULL,
+ body_cipher VARCHAR(600), body_expires_at TIMESTAMP NOT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'OPEN', occurrences INT NOT NULL DEFAULT 1,
+ assigned_to BIGINT, created_at TIMESTAMP NOT NULL, last_seen_at TIMESTAMP NOT NULL,
+ resolved_at TIMESTAMP
+);

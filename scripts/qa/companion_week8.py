@@ -235,9 +235,9 @@ def run_checks(context, acceptance, stack):
             rate = (Decimal(100 * attended) / matches).quantize(
                 Decimal("0.01"), rounding=ROUND_HALF_UP) if matches else Decimal(0)
             summary = code(context["admin"], "/api/admin/companion/summary", method="GET")
-            expect((summary["matches"], summary["attended"], summary["fulfillmentRate"]),
-                   (matches, attended, float(rate)))
-            return {"matches": matches, "attended": attended, "rate": float(rate)}
+            expect(set(summary), {"reports", "disputes", "crisis", "closed7d"})
+            return {"matches": matches, "attended": attended, "rate": float(rate),
+                    "backlog": summary}
 
         initial = snapshot()
         cid = context["create_pair"](f, b)
