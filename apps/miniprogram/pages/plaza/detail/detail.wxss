@@ -168,8 +168,12 @@ page {
   color: #ffffff;
   font-size: 30rpx;
   border-radius: 999rpx;
-  line-height: 84rpx;
   height: 84rpx;
+
+  line-height: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .apply-btn.applied {
