@@ -286,4 +286,64 @@ class MatchScorerTest {
         assertEquals(0, b.getTabooHits());
         assertTrue(b.isCompatible());
     }
+
+    // ---------- 扩充词表：剧本杀 / 桌游等树内关联 ----------
+
+    @Test void expandedTreeRecognizesTabletopAndBoardGames() {
+        assertEquals(0.5, TagSemantics.similarity("剧本杀", "桌游"));
+        assertEquals(0.5, TagSemantics.similarity("剧本杀", "狼人杀"));
+        assertEquals(0.25, TagSemantics.similarity("剧本杀", "电影"));
+        assertEquals(0, TagSemantics.similarity("剧本杀", "篮球"));
+        assertEquals(1.0, TagSemantics.similarity("玩剧本杀", "剧本杀"));
+        assertEquals("桌游", TagSemantics.canonical("桌游局"));
+        assertEquals("密室逃脱", TagSemantics.canonical("密室"));
+        ScoreBreakdown b = score(List.of("剧本杀"), List.of(), List.of(),
+                List.of("桌游"), List.of(), List.of(), null);
+        assertEquals(50, b.getScore());
+        assertEquals(1, b.getSharedInterests());
+    }
+
+    @Test void expandedTreeCoversFourActivityRoots() {
+        assertEquals(0.5, TagSemantics.similarity("自习", "考研"));
+        assertEquals(0.5, TagSemantics.similarity("火锅", "烧烤"));
+        assertEquals(0.25, TagSemantics.similarity("散步", "篮球"));
+        assertEquals(0.25, TagSemantics.similarity("阅读", "电影"));
+        assertEquals(0.5, TagSemantics.similarity("台球", "篮球"));
+        assertEquals(0.5, TagSemantics.similarity("动漫", "电影"));
+        assertEquals(0, TagSemantics.similarity("火锅", "篮球"));
+        assertEquals(0, TagSemantics.similarity("剧本杀", "冷门词"));
+    }
+
+    @Test void expandedSynonymsNormalizeWritingVariants() {
+        assertEquals("吃饭", TagSemantics.canonical("约饭"));
+        assertEquals("追剧", TagSemantics.canonical("刷剧"));
+        assertEquals("编程", TagSemantics.canonical("敲代码"));
+        assertEquals("音乐", TagSemantics.canonical("听歌"));
+        assertEquals("唱歌", TagSemantics.canonical("唱k"));
+        assertEquals("ktv", TagSemantics.canonical("去KTV"));
+        assertEquals("uno", TagSemantics.canonical("UNO"));
+        assertEquals("摄影", TagSemantics.canonical("拍照"));
+    }
+
+    @Test void expandedTreeDomainsClassifyNewRoots() {
+        assertEquals(TagSemantics.Domain.STUDY, TagSemantics.domain("考研"));
+        assertEquals(TagSemantics.Domain.FOOD, TagSemantics.domain("火锅"));
+        assertEquals(TagSemantics.Domain.ENTERTAINMENT, TagSemantics.domain("剧本杀"));
+        assertEquals(TagSemantics.Domain.SPORT, TagSemantics.domain("台球"));
+        assertEquals(TagSemantics.Domain.UNKNOWN, TagSemantics.domain("冷门词"));
+    }
+
+    @Test void expandedTreeIsStillConstantTime() {
+        String[] tags = {"剧本杀", "桌游", "篮球", "跑步", "火锅", "自习", "电影", "冷门词"};
+        long t0 = System.nanoTime();
+        int checks = 0;
+        for (int i = 0; i < 2000; i++) {
+            for (String a : tags) for (String b : tags) {
+                TagSemantics.similarity(a, b);
+                checks++;
+            }
+        }
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        assertTrue(ms < 500, "概念树比对耗时异常: " + ms + "ms / " + checks + " 次");
+    }
 }
