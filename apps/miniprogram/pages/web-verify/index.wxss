@@ -11,13 +11,13 @@
   box-shadow: 0 16rpx 52rpx rgba(34, 95, 83, .08);
   text-align: center;
 }
-.preview { color: #885c1b; background: #fff4df; padding: 10rpx 24rpx; border-radius: 32rpx; display: inline-block; font-size: 24rpx; margin-bottom: 32rpx; }
+.preview { color: #885c1b; background: #fff4df; padding: 10rpx 24rpx; border-radius: 32rpx; display: inline-block; font-size: 28rpx; margin-bottom: 32rpx; }
 .check { width: 120rpx; line-height: 120rpx; margin: 0 auto 32rpx; border-radius: 50%; background: #def7ec; color: #21845e; font-size: 68rpx; }
 .headline { font-size: 42rpx; color: #203f39; font-weight: 700; }
 .explain { margin: 24rpx 0 48rpx; line-height: 1.7; font-size: 28rpx; color: #58716f; }
 .result-card .outline { margin-top: 20rpx; }
 
-.intro, .tip, .sandbox { text-align: left; line-height: 1.6; font-size: 24rpx; color: #617b80; margin-top: 12rpx; }
+.intro, .tip, .sandbox { text-align: left; line-height: 1.6; font-size: 28rpx; color: #617b80; margin-top: 12rpx; }
 .intro { margin: 24rpx 0; font-size: 27rpx; }
 .label { text-align: left; font-weight: 600; margin: 32rpx 0 12rpx; }
 .entry { display: flex; align-items: center; background: #f4f8fa; border: 2rpx solid #e1ebea; border-radius: 18rpx; padding: 0 18rpx; min-height: 90rpx; font-size: 27rpx; }

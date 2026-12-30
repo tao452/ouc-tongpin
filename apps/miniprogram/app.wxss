@@ -34,7 +34,7 @@ page {
   color: #85949f;
 }
 .small {
-  font-size: 23rpx;
+  font-size: 26rpx;
 }
 .section {
   margin-top: 36rpx;
@@ -56,7 +56,7 @@ page {
 }
 .subtitle {
   color: #82979e;
-  font-size: 24rpx;
+  font-size: 28rpx;
   margin-bottom: 28rpx;
 }
 .primary,
@@ -91,7 +91,7 @@ page {
 }
 .compact {
   padding: 13rpx 18rpx;
-  font-size: 23rpx;
+  font-size: 26rpx;
   flex: 1;
   border-radius: 16rpx;
 }
@@ -105,7 +105,7 @@ page {
   background: #e7f8ef;
   border-radius: 12rpx;
   padding: 3rpx 12rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #228b69;
   margin-top: 6rpx;
 }
@@ -133,7 +133,7 @@ page {
   color: #5f936a;
 }
 .text-link {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #33977f;
 }
 .empty {
@@ -144,7 +144,7 @@ page {
 }
 .footer {
   text-align: center;
-  font-size: 21rpx;
+  font-size: 24rpx;
   letter-spacing: 3rpx;
   color: #9eb1b5;
   margin-top: 45rpx;
@@ -154,7 +154,7 @@ page {
   color: #b26450;
   border-radius: 16rpx;
   padding: 20rpx;
-  font-size: 24rpx;
+  font-size: 28rpx;
   margin: 18rpx 0;
 }
 .info-banner {
@@ -162,7 +162,7 @@ page {
   color: #5286ad;
   border-radius: 16rpx;
   padding: 18rpx 22rpx;
-  font-size: 23rpx;
+  font-size: 26rpx;
   margin-bottom: 24rpx;
 }
 .form-label {
@@ -219,7 +219,7 @@ page {
   margin-bottom: 12rpx;
 }
 .field-text {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #74828e;
   line-height: 1.8;
   word-break: break-all;
@@ -253,7 +253,7 @@ page {
 .count {
   color: #8d9aa3;
   text-align: right;
-  font-size: 22rpx;
+  font-size: 26rpx;
   margin-top: 8rpx;
 }
 .floating-add {

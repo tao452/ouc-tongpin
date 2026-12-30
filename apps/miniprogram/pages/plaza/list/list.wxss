@@ -22,7 +22,7 @@ page {
   border: 1rpx solid #ffe0a3;
   border-radius: 12rpx;
   color: #a06a00;
-  font-size: 24rpx;
+  font-size: 28rpx;
 }
 
 /* 后端不可用：红色强调，避免把示例误认为真实数据 */
@@ -45,7 +45,7 @@ page {
   border-radius: 50%;
   background: #f5b72e;
   color: #ffffff;
-  font-size: 22rpx;
+  font-size: 26rpx;
   flex-shrink: 0;
 }
 
@@ -54,7 +54,7 @@ page {
   padding: 24rpx 0 8rpx;
   text-align: center;
   color: #9aa0aa;
-  font-size: 24rpx;
+  font-size: 28rpx;
 }
 
 /* 搜索栏 */
@@ -148,7 +148,7 @@ page {
   background: #f5f7fa;
   border-radius: 10rpx;
   color: #596475;
-  font-size: 23rpx;
+  font-size: 26rpx;
   text-align: center;
 }
 
@@ -172,7 +172,7 @@ page {
   border-radius: 24rpx;
   background: #f5f7fa;
   color: #7b8492;
-  font-size: 22rpx;
+  font-size: 26rpx;
   flex-shrink: 0;
 }
 
@@ -191,7 +191,7 @@ page {
 
 .sort-item {
   color: #8992a0;
-  font-size: 24rpx;
+  font-size: 28rpx;
 }
 
 .sort-item.sort-active {
@@ -204,7 +204,7 @@ page {
   padding: 28rpx 0;
   color: #929baa;
   text-align: center;
-  font-size: 23rpx;
+  font-size: 26rpx;
 }
 
 /* 空状态 */
@@ -227,7 +227,7 @@ page {
 .empty-description {
   margin-top: 12rpx;
   color: #a0a8b4;
-  font-size: 23rpx;
+  font-size: 26rpx;
 }
 
 /* 虚拟列表上下占位区域 */

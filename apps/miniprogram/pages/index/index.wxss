@@ -5,7 +5,7 @@
   margin: 12rpx 0 32rpx;
 }
 .eyebrow {
-  font-size: 17rpx;
+  font-size: 22rpx;
   letter-spacing: 3rpx;
   color: #78a29e;
 }
@@ -39,11 +39,11 @@
 }
 .hero-kicker {
   color: #3b8bb8;
-  font-size: 20rpx;
+  font-size: 24rpx;
   letter-spacing: 3rpx;
 }
 .hero-sub {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #4e809b;
   line-height: 1.7;
 }
@@ -97,7 +97,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8rpx;
-  font-size: 21rpx;
+  font-size: 24rpx;
   flex: 1;
   color: #647782;
   border-radius: 18rpx;
@@ -123,7 +123,7 @@
   min-width: 0;
 }
 .daily-bio {
-  height: 66rpx;
+  height: 78rpx;
   overflow: hidden;
   margin: 20rpx 0;
   line-height: 1.5;
@@ -136,7 +136,7 @@
   margin-bottom: 14rpx;
 }
 .score-badge {
-  font-size: 21rpx;
+  font-size: 24rpx;
   white-space: nowrap;
   color: #13886f;
   background: #e1f8ef;
@@ -191,12 +191,12 @@
 }
 
 .match-context {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #667e8b;
   margin-bottom: 20rpx;
 }
 .match-reason {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #20856c;
   margin-top: 10rpx;
   line-height: 1.5;
@@ -212,7 +212,7 @@
   border-radius: 14rpx;
   background: #f0f5f2;
   color: #477d68;
-  font-size: 24rpx;
+  font-size: 28rpx;
   font-weight: 600;
 }
 
@@ -243,7 +243,7 @@
   padding: 14rpx 0;
   border-bottom: 1rpx solid #e9eeea;
   color: #626d66;
-  font-size: 23rpx;
+  font-size: 26rpx;
 }
 
 /* 匹配标签 */
@@ -254,7 +254,7 @@
   border-radius: 20rpx;
   background: #e4f0e8;
   color: #477d68;
-  font-size: 22rpx;
+  font-size: 26rpx;
 }
 
 /* 雷点冲突提示 */
@@ -264,7 +264,7 @@
   border-radius: 10rpx;
   background: #fff1e9;
   color: #bd633f;
-  font-size: 23rpx;
+  font-size: 26rpx;
 }
 
-.guest-hint { text-align: center; color: #426e68; font-size: 24rpx; margin: 12rpx 0; }
+.guest-hint { text-align: center; color: #426e68; font-size: 26rpx; margin: 12rpx 0; }
