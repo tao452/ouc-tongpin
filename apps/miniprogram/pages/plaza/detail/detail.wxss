@@ -34,7 +34,7 @@ page {
 }
 
 .state-hint {
-  font-size: 24rpx;
+  font-size: 28rpx;
   margin-bottom: 32rpx;
 }
 
@@ -57,12 +57,12 @@ page {
   color: #426b7a;
   border-radius: 8rpx;
   padding: 6rpx 16rpx;
-  font-size: 24rpx;
+  font-size: 28rpx;
 }
 
 .status {
   color: #2f8f6b;
-  font-size: 24rpx;
+  font-size: 26rpx;
 }
 
 .title {
@@ -89,7 +89,7 @@ page {
   color: #4a69bd;
   border-radius: 999rpx;
   padding: 8rpx 20rpx;
-  font-size: 24rpx;
+  font-size: 28rpx;
 }
 
 .section-title {
@@ -149,7 +149,7 @@ page {
 
 .hint {
   color: #9aa0aa;
-  font-size: 24rpx;
+  font-size: 28rpx;
   line-height: 1.6;
 }
 
@@ -206,7 +206,7 @@ page {
 
 .dialog-subtitle {
   color: #8b95a5;
-  font-size: 24rpx;
+  font-size: 28rpx;
   text-align: center;
   margin: 12rpx 0 24rpx;
 }

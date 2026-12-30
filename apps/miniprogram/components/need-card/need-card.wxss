@@ -23,7 +23,7 @@
 
   .need-category {
     padding: 6rpx 14rpx;
-    font-size: 22rpx;
+    font-size: 26rpx;
     color: #5478a8;
     background-color: #edf3fa;
     border-radius: 20rpx;
@@ -46,7 +46,7 @@
     margin-right: 12rpx;
     margin-bottom: 10rpx;
     padding: 6rpx 14rpx;
-    font-size: 22rpx;
+    font-size: 26rpx;
     color: #668b78;
     background-color: #edf5f0;
     border-radius: 20rpx;
@@ -61,7 +61,7 @@
   }
 
   .info-item {
-    font-size: 24rpx;
+    font-size: 28rpx;
     color: #777777;
   }
 
@@ -78,11 +78,11 @@
   }
 
   .publish-time {
-    font-size: 22rpx;
+    font-size: 26rpx;
     color: #999999;
   }
 
   .people-count {
-    font-size: 24rpx;
+    font-size: 28rpx;
     color: #668b78;
   }
