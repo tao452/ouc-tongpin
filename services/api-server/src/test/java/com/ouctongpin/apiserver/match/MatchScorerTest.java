@@ -306,7 +306,8 @@ class MatchScorerTest {
     @Test void expandedTreeCoversFourActivityRoots() {
         assertEquals(0.5, TagSemantics.similarity("自习", "考研"));
         assertEquals(0.5, TagSemantics.similarity("火锅", "烧烤"));
-        assertEquals(0.25, TagSemantics.similarity("散步", "篮球"));
+        assertEquals(0, TagSemantics.similarity("散步", "篮球"));
+        assertEquals(0.25, TagSemantics.similarity("散步", "跑步"));
         assertEquals(0.25, TagSemantics.similarity("阅读", "电影"));
         assertEquals(0.5, TagSemantics.similarity("台球", "篮球"));
         assertEquals(0.5, TagSemantics.similarity("动漫", "电影"));
