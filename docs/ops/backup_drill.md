@@ -19,7 +19,7 @@ docker compose exec -T mysql mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" \
 
 演练过一遍，确认了几件事：dump 出来非空、表齐全；导回去之后行数对得上，api 连上能正常起，`/internal/health` 返回正常。
 
-迁移脚本也要顺手核对：新环境由 `infra/db/init/01-schema.sql` 建表，存量库的 11 个 migration 大多靠 `CREATE TABLE IF NOT EXISTS` 或先查 `information_schema` 保持幂等；但 `20261109-checkin-unique.sql` 里那条 `ADD UNIQUE KEY` 是无条件执行的，重跑前得先确认 `uk_checkin_user_date` 已在，别整批直接重放。
+迁移脚本也要顺手核对：新环境由 `infra/db/init/01-schema.sql` 建表，存量库的 14 个 migration 大多靠 `CREATE TABLE IF NOT EXISTS` 或先查 `information_schema` 保持幂等；但 `20261109-checkin-unique.sql` 里那条 `ADD UNIQUE KEY` 是无条件执行的，重跑前得先确认 `uk_checkin_user_date` 已在，别整批直接重放。
 
 回滚代码就是切回上一个稳定提交、重新 build api 镜像再起。要是这次连表结构也改了，先按备份把数据还原，再部署旧版本，别倒过来。
 
